@@ -23,7 +23,8 @@ body { display: flex; flex-direction: column; font: 14px/1.4 var(--mg-font, Aria
 #dp-add[hidden] { display: none; }
 #dp-pages { flex: 1 1 auto; min-height: 0; position: relative; }
 #dp-pages iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-#dp-pages iframe[hidden] { display: none; }
+/* Out of sight but still its full size: a page that loads with no size lays its side panel out wrongly, and stays that way */
+#dp-pages iframe[hidden] { display: block; visibility: hidden; }
 .dp-right { display: flex; align-items: center; gap: 12px; }
 #dp-pop { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; background: none; color: #fff; cursor: pointer; }
 #dp-pop:hover { background: rgba(255, 255, 255, .12); }
