@@ -10,7 +10,7 @@
  * On a public server, Watch opens the recording on the Pages demo so a visitor doesn't hold a simulator while watching.
  */
 var MG_LIVE_DEMO = "https://haris-moongazer.fly.dev/";
-var MG_PAGES_DEMO = "https://williamhunt518.github.io/harismoongazer-site/app/";
+var MG_PAGES_DEMO = "https://harismoongazer.uk/app/";
 
 function menuInit() {
     var demo = !!window.MG_DEMO;
