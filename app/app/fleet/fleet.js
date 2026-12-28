@@ -451,11 +451,87 @@
             el("strong", {}, yours ? "Your turn" : "HARIS is working"), text, yours ? null : el("span", {}, "Nothing for you to do yet."));
     }
 
+    /** Which stick does what. Throttle on the left is what most remotes have ("mode 2"); the choice is kept in this browser. */
+    var STICK_SIDE = {left: {throttle: "left", yaw: "left", pitch: "right", roll: "right"}, right: {throttle: "right", yaw: "left", pitch: "left", roll: "right"}};
+    var PUSH = {up: [0, -1, "all the way up"], down: [0, 1, "all the way down"], left: [-1, 0, "all the way to the left"], right: [1, 0, "all the way to the right"],
+        forward: [0, -1, "all the way forward, away from you"], middle: [0, 0, ""]};
+
+    function throttleSide() {
+        try { return localStorage.getItem("fl-throttle-side") === "right" ? "right" : "left"; } catch (e) { return "left"; }
+    }
+
+    /** What the picture shows, in words: also read out, and written under the picture. */
+    function stickWords(stick, side) {
+        var which = (side === "left" ? "Left" : "Right") + " stick";
+        if (stick.to !== "middle") return which + ", " + PUSH[stick.to][2] + ".";
+        return stick.function === "throttle" ? which + ", halfway between up and down. Leave it there." : which + ": let go, and it springs back to the middle.";
+    }
+
+    /** The remote from above with its two sticks. The one to move is coloured, with an arrow to where it goes; stick is what remote_check.py sent. */
+    function remotePicture(stick, layout) {
+        var side = STICK_SIDE[layout][stick.function], rest = stick.throttle === "middle" ? 0 : 1, travel = 24;
+        var g = svg("svg", {viewBox: "0 0 320 196", class: "fl-remote", role: "img", "aria-label": "The remote from above. " + stickWords(stick, side)});
+        g.append(svg("path", {class: "case", d: "M40 30 H280 Q304 30 306 56 L314 150 Q316 184 286 184 H236 Q222 184 214 170 H106 Q98 184 84 184 H34 Q4 184 6 150 L14 56 Q16 30 40 30 Z"}),
+            svg("rect", {class: "screen", x: 130, y: 132, width: 60, height: 28, rx: 4}),
+            svg("path", {class: "aerial", d: "M160 30 V8"}));
+        ["left", "right"].forEach(function (s) {
+            var cx = s === "left" ? 90 : 230, cy = 90, mine = s === side, push = mine ? PUSH[stick.to] : [0, 0];
+            // The throttle stick stays where it was left; the others spring back to the middle
+            var held = STICK_SIDE[layout].throttle === s && !(mine && stick.function === "throttle") ? rest : 0;
+            var x = cx + push[0] * travel, y = cy + (push[1] || held) * travel;
+            g.append(svg("circle", {class: "well" + (mine ? " mine" : ""), cx: cx, cy: cy, r: 46}),
+                svg("path", {class: "cross", d: "M" + (cx - 30) + " " + cy + " H" + (cx + 30) + " M" + cx + " " + (cy - 30) + " V" + (cy + 30)}),
+                svg("text", {class: mine ? "mine" : "", x: cx, y: 22}, (s === "left" ? "LEFT" : "RIGHT") + " STICK"));
+            if (mine && stick.to !== "middle") {
+                var fx = cx, fy = cy + held * travel, hx = x + push[0] * 19, hy = y + push[1] * 19, nx = push[1] * 8, ny = push[0] * 8;
+                g.append(svg("path", {class: "ghost", d: "M" + fx + " " + fy + " L" + x + " " + y}),
+                    svg("path", {class: "arrow", d: "M" + (hx - push[0] * 10 + nx) + " " + (hy - push[1] * 10 - ny) + " L" + hx + " " + hy + " L" + (hx - push[0] * 10 - nx) + " " + (hy - push[1] * 10 + ny)}));
+            }
+            g.append(svg("circle", {class: "knob" + (mine ? " mine" : ""), cx: x, cy: y, r: 13}));
+        });
+        return g;
+    }
+
+    /** Counts the seconds down on the page while a stick is held, then says to wait: the check itself decides when it has seen enough. */
+    function holdCount(seconds) {
+        var number = el("strong", {}, String(seconds)), bar = el("span", {class: "bar", style: "animation-duration:" + seconds + "s"});
+        var box = el("p", {class: "fl-hold", role: "timer", "aria-live": "off"}, number, el("span", {class: "what"}, "Hold it there", el("span", {class: "track"}, bar)));
+        var end = Date.now() + seconds * 1000, tick = setInterval(function () {
+            var left = Math.ceil((end - Date.now()) / 1000);
+            if (!box.isConnected || left <= 0) clearInterval(tick);
+            number.textContent = left > 0 ? String(left) : "✓";
+        }, 100);
+        return box;
+    }
+
+    /** The picture, its words, and the one question it needs: which stick is the throttle on this person's remote. */
+    function remoteGuide(stick, hold) {
+        var box = el("div", {class: "fl-remote-guide"});
+        var pick = el("select", {}, el("option", {value: "left"}, "Left stick (most remotes)"), el("option", {value: "right"}, "Right stick"));
+        var count = hold ? holdCount(hold) : null;
+        var draw = function () {
+            var layout = throttleSide();
+            pick.value = layout;
+            box.replaceChildren(remotePicture(stick, layout), el("div", {},
+                el("p", {class: "fl-remote-words"}, stickWords(stick, STICK_SIDE[layout][stick.function])),
+                count,
+                el("p", {class: "fl-small"}, "The " + stick.function + " stick is the coloured one."),
+                el("label", {class: "fl-small"}, "The throttle on my remote is the ", pick)));
+        };
+        pick.addEventListener("change", function () {
+            try { localStorage.setItem("fl-throttle-side", pick.value); } catch (e) { /* the picture still changes for now */ }
+            draw();
+        });
+        draw();
+        return box;
+    }
+
     /** Under way. The bars are filled in by show(), so that the Stop button isn't redrawn while someone presses it. */
     function calibrating(c, ask) {
         return [
             c.place ? el("p", {class: "fl-place", role: "status"}, el("span", {}, c.position + " of " + c.of), c.place) : null,
             turn(c.yours, c.message),
+            c.stick && STICK_SIDE.left[c.stick.function] && PUSH[c.stick.to] ? remoteGuide(c.stick, c.hold) : null,
             (c.compasses || []).map(function (i) {
                 return el("label", {class: "fl-bar"}, "Compass " + (Number(i) + 1), el("progress", {max: 100, value: 0, "data-bar": c.key + "/" + i}), el("span", {}));
             }),
