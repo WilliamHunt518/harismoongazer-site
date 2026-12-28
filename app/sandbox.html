@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="author" content="Feng Wu">
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+    <meta name="viewport"
+          content="initial-scale=1.0, maximum-scale=1.0, user-scalable=no, width=device-width"/>
+
+    <title>HARIS Moongazer</title>
+
+    <link rel="stylesheet" href="style.css"/>
+    <link rel="stylesheet" href="lib/spop/spop.css">
+
+    <script>window.HARIS_MAPS_KEY = "%HARIS_MAPS_KEY%";</script>
+    <script src="theme/mapsapi.js" data-params="v=3.64&amp;libraries=drawing,geometry,visualization"></script>
+    <script src="theme/basemap.js"></script>
+    <script src="theme/touch.js"></script>
+    <script type="text/javascript" src="lib/lab/LAB-2.0.3.min.js"></script>
+    <script type="text/javascript" src="loadMain.js"></script>
+
+    <!-- HARIS Moongazer theme: restyles only, loaded last -->
+    <link rel="stylesheet" href="theme/tokens.css" data-mg-theme/>
+    <link rel="stylesheet" href="theme/sandbox.css" data-mg-theme/>
+    <link rel="stylesheet" href="theme/lens.css"/>
+    <link rel="stylesheet" href="theme/viewer.css" data-mg-theme/>
+    <!-- Classic look (?look=classic or the launch page switch) turns the two theme stylesheets off -->
+    <script src="theme/look.js"></script>
+    <script src="theme/embed.js"></script>
+    <!-- ?tutorial=<name>: a short step-by-step guide at the bottom of the map -->
+    <script src="app/tutorial.js"></script>
+    <script src="app/voice.js"></script>
+    <script src="app/field.js"></script>
+    <script src="app/weather.js"></script>
+    <link rel="icon" href="theme/hare.svg" type="image/svg+xml"/>
+    <!-- 20230822_1501h - Ayo Abioye (a.o.abioye@soton.ac.uk) added loading spinner to completion time prediction -->
+    <style>
+        .loader {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .loader:before,
+        .loader:after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            animation: pulsOut 1.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 0.7rem rgba(255, 255, 255, 0.75));
+        }
+        .loader:before {
+            width: 100%;
+            padding-bottom: 100%;
+            box-shadow: inset 0 0 0 0.7rem #fff;
+            animation-name: pulsIn;
+        }
+        .loader:after {
+            width: calc(100% - 1.4rem);
+            padding-bottom: calc(100% - 1.4rem);
+            box-shadow: 0 0 0 0 #fff;
+        }
+
+        @keyframes pulsIn {
+            0% {
+                box-shadow: inset 0 0 0 0.7rem #fff;
+                opacity: 1;
+            }
+            50%, 100% {
+                box-shadow: inset 0 0 0 0 #fff;
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulsOut {
+            0%, 50% {
+                box-shadow: 0 0 0 0 #fff;
+                opacity: 0;
+            }
+            100% {
+                box-shadow: 0 0 0 0.7rem #fff;
+                opacity: 1;
+            }
+        }
+
+        .indicator_text_v2 {
+            /* change font/size/etc here */
+            font: 40px "Tahoma", Arial, Serif;
+            text-align : center;
+            color: #000000;
+            top : 50%;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted black;
+            margin-top: 40px;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: visible;
+            background-color: black;
+            color: #fff;
+            text-align: center;
+            font-size: 0.9rem;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 150%;
+            left: 50%;
+            width: 40px;
+        }
+
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: black transparent transparent transparent;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- Map Panel -->
+<div class="ui-layout-center">
+    <div id="bannerContainer"></div>
+    <div id="map_canvas"></div>
+    <div id="review_panel" style="display: none">
+        <button type="button" id="rev_false" class="rev_buttons">No Casualty</button>
+        <div id="scan_buttons" style="display: none">
+            <button type="button" id="rev_real" class="rev_buttons">Casualty Present</button>
+            <button type="button" id="rev_deep" class="rev_buttons" style="display: none;">Request Uncompressed Image (requires new scan)</button>
+        </div>
+        <div id="triage_buttons" style="display: none">
+            <button type="button" id="rev_high" class="rev_buttons">Triage - High Priority</button>
+            <button type="button" id="rev_med" class="rev_buttons">Triage - Medium Priority</button>
+            <button type="button" id="rev_low" class="rev_buttons">Triage - Low Priority</button>
+        </div>
+    </div>
+    <!-- Modern look: the sensor viewer (app/views/sensorViewer.js) replaces image_review and review_panel -->
+    <div id="sensor_viewer" class="mg-modern-only" style="display: none;"></div>
+    <div id="image_review" style="display: none;">
+        <canvas id="image_review_canvas" style="display:inline-block;"></canvas>
+    </div>
+    <!-- Swarm degradation study (scenario "episodes"); shown by MapView.updateEpisodePanel -->
+    <div id="episode_panel" style="display: none;">
+        <div>Press <b>Space</b> as soon as a drone disappears.</div>
+        <button type="button" id="episode_report">Drone disappeared (Space)</button>
+    </div>
+    <!-- Progressive-resolution scouting score (AAMAS 2023 demo); shown by MapView.updateScoutPanel -->
+    <div id="scout_score" style="display: none; position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 5;
+         background: var(--mg-navy-900, #0d2a40); color: #fff; border-radius: 8px; padding: 8px 14px; font: 14px/1.4 sans-serif;
+         box-shadow: 0 2px 8px rgba(0,0,0,.3); text-align: center; min-width: 260px;">
+        <div style="font-size: 12px; opacity: .8;">Scouting score · <span id="scout_time"></span> left</div>
+        <div style="font-size: 26px; font-weight: 700; color: var(--mg-orange-300, #ffaf46);"><span id="scout_points">0</span> pts</div>
+        <div id="scout_found"></div>
+        <div id="scout_rate" style="opacity: .85;"></div>
+        <div id="scout_split" style="opacity: .85;"></div>
+    </div>
+    <!-- <div id="camera_canvas" style="display: none;"></div> -->
+
+    <!-- Added by Y submapviews -->
+    <!-- 		<div id="smallcameraview" >
+                <div id="smallcamera_btn"></div>
+                <div id="smallcamera_container" style="display: none;">
+                    <ul></ul>
+                </div>
+            </div>
+     -->
+    <div id="optimise">
+        <button type="button" id="optimal" style="display:none">Optimise</button>
+    </div>
+</div>
+
+<!-- Control Panel -->
+<div class="ui-layout-east">
+    <div id="control">
+        <a class="mg-panel-brand mg-modern-only" href="./" title="Back to scenarios">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M19.2 0H64V32.2L35.1 56.2H8.2C4.6 52.9 2.4 48.8 2.4 44.5C2.4 39.5 3.6 35.4 5.2 31.4Z" fill="#0d2a40"/><g transform="translate(-2.5 0)"><path d="M16.89 29.47C20.45 29.85 28.33 23.53 29.54 23.76C32.13 24.24 29.80 28.42 27.85 29.88C26.31 31.05 24.53 31.82 22.80 32.67C20.73 33.69 18.44 34.67 16.57 36.02C12.59 38.90 10.76 43.88 10.32 48.57C9.75 48.59 9.34 48.26 8.74 48.36C5.20 48.99 7.19 54.27 10.55 52.09C13.05 55.37 22.12 54.54 25.89 54.54C28.11 54.54 30.39 54.69 32.60 54.52C32.93 50.78 32.29 46.83 33.03 43.14C33.46 40.96 35.01 38.93 35.79 36.84C36.94 33.75 37.40 30.48 38.28 27.32C38.80 25.44 39.18 23.26 40.10 21.53C40.85 20.10 42.15 19.05 42.69 17.49C43.09 16.30 42.89 15.54 42.02 14.71C41.87 14.56 41.85 14.41 41.63 14.39C41.29 14.39 40.12 15.11 39.50 15.22C38.21 15.45 36.88 15.49 35.61 15.83C32.87 16.55 31.79 19.11 29.39 20.31C26.68 21.68 23.58 21.80 20.97 23.50C19.62 24.38 15.50 27.57 16.89 29.47Z" fill="#ffaf46" fill-rule="evenodd"/><rect x="11" y="54.6" width="21.5" height="1.45" fill="#0d2a40"/><path d="M21.6 46C22.3 49.6 21.6 52.9 21.1 55.4M27.4 45.6V55.4" fill="none" stroke="#0d2a40" stroke-width="1.1" stroke-linecap="round"/><path d="M43.1 16.1C42.5 16.9 41.7 17.4 40.8 17.5" fill="none" stroke="#0d2a40" stroke-width="0.67" stroke-linecap="round"/><circle cx="35.57" cy="19.18" r="1.28" fill="#0d2a40"/></g><path d="M47 6.5L47.84 8.66L50.0 9.5L47.84 10.34L47 12.5L46.16 10.34L44.0 9.5L46.16 8.66Z" fill="#fff"/><path d="M37 2.9L37.448 4.052L38.6 4.5L37.448 4.948L37 6.1L36.552 4.948L35.4 4.5L36.552 4.052Z" fill="#fff"/><path d="M58 9.5L58.42 10.58L59.5 11L58.42 11.42L58 12.5L57.58 11.42L56.5 11L57.58 10.58Z" fill="#fff"/><path d="M27.5 3.0L27.78 3.7199999999999998L28.5 4L27.78 4.28L27.5 5.0L27.22 4.28L26.5 4L27.22 3.7199999999999998Z" fill="#fff"/><path d="M54 2.4L54.308 3.192L55.1 3.5L54.308 3.808L54 4.6L53.692 3.808L52.9 3.5L53.692 3.192Z" fill="#fff"/><path d="M41 11.5L41.28 12.22L42.0 12.5L41.28 12.78L41 13.5L40.72 12.78L40.0 12.5L40.72 12.22Z" fill="#fff"/><path d="M61.5 4.1L61.752 4.748L62.4 5L61.752 5.252L61.5 5.9L61.248 5.252L60.6 5L61.248 4.748Z" fill="#fff"/><path d="M32 8.7L32.224 9.276L32.8 9.5L32.224 9.724L32 10.3L31.776 9.724L31.2 9.5L31.776 9.276Z" fill="#fff"/><path d="M51.5 13.2L51.724 13.776L52.3 14L51.724 14.224L51.5 14.8L51.276 14.224L50.7 14L51.276 13.776Z" fill="#fff"/></svg>
+            <span><strong>HARIS</strong> Moongazer</span>
+            <span class="mg-panel-home">← Scenarios</span>
+        </a>
+        <!--Added by Y -->
+        <!-- view mode change buttons -->
+        <form>
+            <div id="view_mode" class="fixed-top">
+                <div class="form-group" id="monitor_wrapper">
+                    <input type="radio" id="monitor" style="display: none" name="radio" value="monitor" ><label
+                        for="monitor">Monitor</label>
+                </div>
+                <div class="form-group" id="editmode_wrapper">
+                    <input type="radio" id="editmode" name="radio" value="editmode"><label
+                        for="editmode">Task Edit</label>
+                </div>
+                <div class="form-group" id="scan_button_group">
+                    <input type="radio" id="scanmode" name="radio" value="scanmode"><label for="scanmode">View Scans</label>
+                </div>
+            </div>
+        </form>
+        <!-- END Y -->
+        <!-- camera and detail -->
+        <div id="monitor_accordions">
+            <div id="accordion_smallview">
+                <h3>Monitor view</h3>
+                <div class="canvas_small">
+                    <div id="canvas_small_info">
+                        <div id="canvas_small_info_agentid"></div>
+                        <div id="canvas_small_info_tasks_box">
+                            <span class="title">Assigned Tasks</span>
+                            <div id="canvas_small_info_tasks">
+                            </div>
+                        </div>
+                        <div id="canvas_small_info_speed_box">
+                            <span class="title"> Speed </span>
+                            <div id="canvas_small_info_speed_val"></div>
+                        </div>
+                        <div id="canvas_small_info_battery_box">
+                            <span class="title">Battery</span>
+                            <div id="canvas_small_info_battery">
+                                <img id="img"/>
+                                <span id="canvas_small_info_battery_text"></span>
+                            </div>
+                        </div>
+
+                        <div id="canvas_small_info_mode">
+                            <span class="title">Mode</span>
+                            <div id="canvas_small_info_mode_val"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div id="camera_canvas_s"></div>
+                        <div id="map_canvas_s" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="prediction_canvas">
+                <h3>Allocation Success Chance</h3>
+                <div>
+                    <div class="indicator_circle" id="prediction_circle">
+                        <div class="indicator_text" id="prediction_text"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="mission_prediction_canvas">
+                <h3>Mission Success Chance</h3>
+                <div>
+                    <div class="indicator_circle" id="mission_prediction_circle">
+                        <div class="indicator_text" id="mission_prediction_text"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screenshot" style="position: absolute; top: 0px; left: 0px; display: none;">
+                <img src='icons/camera.png'/>
+            </div>
+
+            <div id="bounded_prediction_canvas">
+                <h3>Bounded Success Chance</h3>
+                <div>
+                    <div class="indicator_circle" id="bounded_prediction_circle">
+                        <div class="indicator_text" id="bounded_prediction_text"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 20230815_2107h - Ayo Abioye (a.o.abioye@soton.ac.uk) added mission cost & progress bars -->
+            <div id="mission_cost_canvas" style="display: none">
+                <h3>Mission Cost</h3>
+                <div>
+
+                    <div id="mission_cost_progress_marker" style="margin: 5px;">
+                        <div class="tooltip" style="margin-left: 0%;">
+                            <span class="tooltiptext">0%</span>
+                        </div>
+                    </div>
+                    <div id="mission_cost_progress_container" style="margin-left: 7%; margin-right: 7%; background-color: #ddd; border-radius: 6px; background-image: linear-gradient(0.25turn, #228b22 55%, #D79334 55%, #D79334 65%, #7E191B 65%, #7E191B);">
+                        <div class="mission_cost_progress_bar" style="width: 0%; height: 18px; border-radius: 6px; background-size: 400px 100%; /* background-color: #01386a; */ background-image: linear-gradient(0.25turn, #228b22 70%, #D79334 70%, #D79334 80%, #7E191B 80%, #7E191B); line-height: 18px; text-align: center; color: white; font-size: 0.95rem;"></div>
+                    </div>
+                    <div style="margin-left: 62.5%; border: solid 1px black; background: black; width: 0.5%; height: 26px; margin-top: -22px;"></div>
+                    <p style="margin-top: 0px; margin-bottom: -10px; margin-left: 57%; font-size: 0.95rem; font-weight: bold;">£ 2,000</p>
+                    <!-- <p style="margin-top: 5px; text-align: center; font-size: 0.95rem; font-weight: bold;">Budget: £ 2000</p>-->
+                    <div id="mission_cost_background" style="background-color: #228b22; border: solid 2px #013220; border-radius: 25px; margin: 20px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                        <div id="mission_cost" style="color: white; text-align: center; font-weight: bold; font-size: 2rem;">£ 0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="accordion_agent_schedule_m" style="display: none">
+                <h3>Agent Schedule</h3>
+                <div>
+                    <canvas id="schedule"></canvas>
+                </div>
+            </div>
+
+
+            <div id="accordion_sotp_m" style="display: none">
+                <h3>Summary of the Operation</h3>
+                <table border="1">
+                    <tr>
+                        <td class="soho_title">Remaining Distance</td>
+                        <td><span id="remaining_dist">0.00km</span></td>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Estimated Remaining Time</td>
+                        <td><span id="remaining_time">00:00</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div id="addRemAgentButton" style="text-align: center;" class="edit_accordion">
+                <button class="edit_mode_buttons add_remove_agent_button" id="add_agent">Add Agent</button>
+                <button class="edit_mode_buttons add_remove_agent_button" id="remove_agent">Remove Agent</button>
+            </div>
+
+        </div> <!-- end of monitor accordions-->
+
+        <div id="edit_contexts">
+
+            <div id="accordion_score">
+                <h3>Score</h3>
+                <table border="1">
+                    <tr>
+                        <td class="soho_title">Time Remaining</td>
+                        <td><span id="score_timeLeft">0</span></td>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Progress</td>
+                        <td>
+                            <div id="score_progress" style="margin-right: 5px; margin-left: 5px; background-color: #ddd; border-radius: 6px;">
+                                <div class="progress-bar" style="width: 0%; height: 18px; text-align: center; border-radius: 6px; background-color: #01386a; line-height: 18px; color: white; font-size: 0.95rem;">0.00%</div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Upkeep (pts/second)</td>
+                        <td><span id="score_upkeep">0</span></td>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Points Earned so Far</td>
+                        <td><span id="score_earned">0</span></td>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Score</td>
+                        <td><span id="score_score">0</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div id="accordion_agent_schedule_e" class="edit_accordion" style="display: none">
+                <h3>Agent Schedule</h3>
+                <div>
+                    <canvas id="edit_schedule"></canvas>
+                </div>
+            </div>
+
+            <div id="accordion_sotp_e" class="edit_accordion" style="display: none">
+                <h3>Summary of the Operation</h3>
+                <table border="1">
+                    <tr>
+                        <th></th>
+                        <th>Original
+                        </th>
+                        <th>New
+                        </th>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Total Distance</td>
+                        <td><span id="total_dist_orig">0.00km</span></td>
+                        <td><span id="total_dist_new">0.00km</span></td>
+                    </tr>
+                    <tr>
+                        <td class="soho_title">Estimated Time</td>
+                        <td><span id="flight_time_orig">00:00</span></td>
+                        <td><span id="flight_time_new">00:00</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="text-align: center;" class="edit_accordion">
+                <div style="display: none"> <!---"text-align: left; width: 95%">--->
+                    <input title="Undo allocation change" type="image" src="icons/undo.png" class="edit_mode_icon_buttons" id="allocation_undo"/>
+                    <input title="Redo allocation change" type="image" src="icons/redo.png" class="edit_mode_icon_buttons" id="allocation_redo"/>
+                    <input title="Reset allocation" type="image" src="icons/reset.png" class="edit_mode_icon_buttons" id="allocation_reset"/>
+                </div>
+                <button class="edit_mode_buttons" id="run_auto_allocation">Run Auto Allocation</button>
+                <button class="edit_mode_buttons" id="confirm_allocation">Confirm Allocation</button>
+                <button class="edit_mode_buttons" id="cancel_allocation">Cancel</button>
+            </div>
+
+            <div id = "wk_sld_wrapper" style="width: 350px; margin-right: auto; margin-left: auto; border: solid 1px black; text-align: left; padding: 10px;">
+                <div id="accordion_slider">
+                    <h3 style="margin-top: 5px; margin-bottom: 5px;">Workload</h3>
+                    <div class="slidecontainer" style="font-size:0.9rem;">
+                        <input type="range" min="1" max="5" value="3" step="1" class="wl_slider" id="workload_slider" list="level_markers" style="width: 300px; margin: 0;">
+                        <datalist id="level_markers" style="display: flex; flex-direction: row; justify-content: space-between; width: 300px;">
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>4</option>
+                            <option>5</option>
+                        </datalist>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="scan_view">
+            <div id="scan_gallery" class="mg-modern-only"></div>
+            <div id="scans_list">
+                <div id="pending_title">
+                    <h3>Pending High Resolution Scans (Agents scheduled to take images. Scan will appear soon)</h3>
+                    <div id = "pending_scans"></div>
+                </div>
+                <h3>Scans</h3>
+                <div id = "button_panel"></div>
+            </div>
+        </div>
+
+        <div id="controller" style="display: none;">
+            <!--                <div id="controller">-->
+            <div>
+                <button id="switch_view">Camera</button>
+                <button id="change_mode">Teleoperate</button>
+            </div>
+
+            <br/>
+
+            <div id="auto">
+                <p class="ui-state-default ui-corner-all ui-helper-clearfix" style="margin-bottom: 10px;">
+                    <b>Speed:</b> <span id="speed_value">1.0</span>
+                </p>
+                <div id="speed_slider"></div>
+
+                <p class="ui-state-default ui-corner-all ui-helper-clearfix" style="margin-bottom: 10px;">
+                    <b>Altitude:</b> <span id="altitude_value">3</span>
+                </p>
+
+                <div id="altitude_slider"></div>
+                <p class="ui-state-default ui-corner-all ui-helper-clearfix" style="margin-bottom: 10px;">
+                    <b>Allocation</b>
+                </p>
+                <div>
+                    <select id="allocation_options"
+                            style="width:100%;height:25px;text-align:center;font-size:18px;">
+                    </select>
+                </div>
+            </div>
+            <div id="manual" style="display: none;">
+                <div id="joystick"></div>
+                <br/>
+                <div id="ardrone_ctrl">
+                    <div id="pfdview" style="background-color: gray;"></div>
+                    <br/>
+                    <table style="text-align:left;">
+                        <tr>
+                            <td>
+                                <button id="takeoff_btn" style="width:150px;margin-bottom:10px;">Take Off
+                                </button>
+                            </td>
+                            <td>
+                                <button id="togglecam_btn"
+                                        style="width:150px;margin-bottom:10px;">Toggle Cam
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button id="moveup_btn"
+                                        style="width:150px;margin-bottom:10px;">Move Up
+                                </button>
+                            </td>
+                            <td>
+                                <button id="movedown_btn"
+                                        style="width:150px;margin-bottom:10px;">Move Down
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <button id="turnleft_btn"
+                                        style="width:150px;margin-bottom:10px;">Turn Left
+                                </button>
+                            </td>
+                            <td>
+                                <button id="turnright_btn"
+                                        style="width:150px;margin-bottom:10px;">Turn Right
+                                </button>
+                            </td>
+                        </tr>
+                        <!--
+                        <tr>
+                        <td><button id="hover_btn" style="width:150px;margin-bottom:10px;">Hover</button></td>
+                        <td><button id="reset_btn" style="width:150px;margin-bottom:10px;">Reset</button></td>
+                        </tr>
+                        -->
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="groups"></div>
+
+</div>
+
+<!-- map content -->
+<div style="display: none;">
+
+    <div id="camera"></div>
+    <div id="cross" style="position: absolute; top: 50%; left: 50%;">
+        <img src='icons/cross.gif'/>
+    </div>
+
+    <div id="camerainfo" style="position: absolute; top: 0px; left: 50%; display: none;
+							font-size: 16px; padding: 5px; margin: 15px -150px;
+							background-color: rgba(0,0,0,0.3);">
+    </div>
+
+    <!-- time goes to button -->
+    <div id="game_info" style="margin: 2px;">
+        <div id="game_id" class="game_info_item"></div>
+        <div id="game_time" class="game_info_item">Time: 00:00:00</div>
+        <div id="sim_time" class="game_info_item">Sim Time: 00:00:00</div>
+        <div class="game_info_item", style="text-align: left;">
+            <div id="explored_wrapper_div" class="edit_buttons_sub" style="display:none">
+                <input id="explored_overlay_toggle" type="checkbox">Explored Overlay</input><br>
+            </div>
+            <div id="hazard_wrapper_div" class="edit_buttons_sub" style="display:none">
+                <input id="hazard_overlay_toggle" type="checkbox">Hazard Overlay</input><br>
+            </div>
+            <div id="terrain_wrapper_div" class="edit_buttons_sub" style="display:none">
+                <input id="terrain_overlay_toggle" type="checkbox">Roads and water</input><br>
+            </div>
+            <div id="uncertainties_wrapper_div" class="edit_buttons_sub" style="display:none">
+                <input id="uncertainties_toggle" type="checkbox">Show Uncertainty Radius</input><br>
+            </div>
+            <div id="ranges_wrapper_div" class="edit_buttons_sub" style="display:none">
+                <input id="ranges_toggle" type="checkbox">Show Communication Range</input><br>
+            </div>
+
+            <div id="prediction_wrapper_div" class="edit_buttons_sub" style="display:none">
+                <input id="prediction_slider" type="range" min="0" max="20" value="0" class="slider">Path Prediction Length</input><br>
+            </div>
+
+        </div>
+        <!-- Live simulation timing (app/timing.js) -->
+        <div id="sim_timing" class="game_info_item" style="text-align: left;">
+            <label class="mg-timing-row" title="Simulated seconds per real second">
+                <span>Speed</span>
+                <input id="sim_speed" type="range" min="0" max="5" step="1" value="1">
+                <output id="sim_speed_val">×0.5</output>
+            </label>
+            <label class="mg-timing-row" title="Engine tick rate setting: updates per simulated second. Higher is smoother; behaviour per second is the same.">
+                <span>Tick rate</span>
+                <input id="sim_tickrate" type="range" min="2" max="30" step="1" value="10">
+                <output id="sim_tickrate_val">10 Hz</output>
+            </label>
+        </div>
+    </div>
+
+    <div id="map_buttons_sub">
+        <div id="edit_buttons_sub" style="margin-bottom: 30px">
+            <div id="pan_mode" class="map_sub_button"></div>
+            <div id="add_waypoint_task_mode" class="map_sub_button"></div>
+            <div id="add_monitor_task_mode" class="map_sub_button"></div>
+            <div id="add_patrol_task_mode" class="map_sub_button"></div>
+            <div id="add_region_task_mode" class="map_sub_button"></div>
+        </div>
+
+        <div id="sandbox_buttons_sub" class="edit_buttons_sub">
+            <div id="add_agent_mode" class="map_sub_button"></div>
+        </div>
+    </div>
+
+    <script type="text/template" id="description_panel">
+        <div style="margin: 10px;">
+            <h><%= title %></h>
+            <p><%= description %></p>
+            <button id="start_scenario" style="cursor: pointer;">Start Scenario</button>
+        </div>
+    </script>
+
+    <script type="text/template" id="scenario_end_panel">
+        <div style="margin: 10px;">
+            <h><%= title %></h>
+            <p><%= description %></p>
+            <!--<button id="end_scenario" style="cursor: pointer;">Close</button> -->
+        </div>
+    </script>
+
+    <script type="text/template" id="scenario_passthrough_panel">
+        <div style="margin: 10px;">
+            <h><%= title %></h>
+            <p><%= description %></p>
+            <button id="next_scenario" style="cursor: pointer;">Next Scenario</button>
+        </div>
+    </script>
+
+
+    <script type="text/template" id="popup_left_right">
+        <div style="margin: 0px 10px 0px 0px;">
+            <div style="float: left;">
+                <%= left_content %>
+            </div>
+            <div style="float: right;">
+                <a id=<%= uid %> style="cursor: pointer;" data-spop="close">
+                    <%= right_content %>
+                </a>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/template" id="task_edit">
+        <table style="border: 1px solid #CCCCCC; margin: 5px; width: 30%; height: 40px;">
+            <tr>
+                <td colspan="2">Task</td>
+            </tr>
+            <tr>
+                <td>Task Id:</td>
+                <td><input type="text" value="<%= task_id %>" readonly/></td>
+            </tr>
+            <!--<table style="border: 1px solid #CCCCCC; margin: 5px; width: 98%; height: 100px;">
+                <tr>
+                    <td colspan="2">Task</td>
+                </tr>
+
+                <tr>
+                    <td>Task Id:</td>
+                    <td><input type="text" value="<%= task_id %>" readonly/></td>
+                </tr>
+                <tr>
+                    <td>Priority:</td>
+                    <td><input type="text" id="task_priority" value="<%= task_priority %>"/></td>
+                </tr>
+                <tr>
+                    <td>Group Size:</td>
+                    <td><input type="number" min="0" max="<%= max_size %>" step="1" id="group_size"
+                               value="<%= group_size %>"/></td>
+                </tr>
+                -->
+        </table>
+        <div style="margin: 0px 1px 0px 5px;">
+            <!--
+            <div style="float: left;">
+                <button id="task_edit_update">Update</button>
+            </div>
+            -->
+            <div style="float: right;">
+                <button id="task_edit_delete">Delete</button>
+            </div>
+        </div>
+    </script>
+
+    <!-- Popup window when targets are selected-->
+    <script type="text/template" id="target_scan_edit">
+        <div>
+            <div> This task has been scanned, <br> a low-res image should be in the scans window </div>
+        </div>
+        <!--
+        <div style="margin: 0px 1px 0px 5px;">
+                <button id="scan_shallow">Quick (Compressed) Scan</button>
+            </div>
+        </div>
+        -->
+    </script>
+
+    <!-- AAMAS demo (scouting): popup when a target is clicked; the image sharpens live -->
+    <script type="text/template" id="target_scout_popup">
+        <div style="max-width: 480px;">
+            <p style="font-size: 15px; margin: 0 0 6px;">There may be a casualty here. A drone will check, but you can decide early.</p>
+            <canvas id="scout_popup_canvas" width="480" height="270" style="display: block;"></canvas>
+            <div id="scout_popup_level" style="font-size: 12px; opacity: .75; margin: 4px 0 6px;"></div>
+            <div style="display: flex; gap: 6px;">
+                <button class="side-by-side-buttons" id="decide_casualty">Casualty</button>
+                <button class="side-by-side-buttons" id="decide_no_casualty">No Casualty</button>
+            </div>
+        </div>
+    </script>
+
+    <!-- Popup window when targets are selected-->
+    <script type="text/template" id="target_scan_edit_dp">
+
+        <div style="margin: 0px 1px 0px 5px;">
+            <!--
+            <div style="float: left;">
+                <button id="scan_shallow_dp">Quick (Compressed) Scan</button>
+            </div>
+            -->
+            <div>
+                <div> This task has been scanned, <br> a low-res image should be in the scans window </div>
+            </div>
+            <div>
+                <button id="scan_deep_dp">Request better scan</button>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/template" id="agent_edit">
+        <table style="border: 1px solid #CCCCCC; margin: 5px; width: 97%; height: 98%;">
+            <tr>
+                <td colspan="2">Agent</td>
+            </tr>
+            <tr>
+                <td>Agent Id:</td>
+                <td style="width:100px;"><%= agent_id %></td>
+            </tr>
+            <tr>
+                <td>Simulated:</td>
+                <td style="text-transform: capitalize"><%= simulated %></td>
+            </tr>
+        </table>
+        <div style="margin: 0px 1px 0px 5px;">
+            <div style="float: left;">
+                <button id="agent_edit_dropout">Trigger Blackout</button>
+            </div>
+            <div style="float: right;">
+                <button id="agent_edit_delete">Delete</button>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/template" id="allocation_edit">
+        <table style="border: 1px solid #CCCCCC; margin: 5px; width: 97%; height: 98%;">
+            <tr>
+                <td colspan="2">Allocation</td>
+            </tr>
+            <tr>
+                <td>Agent Id:</td>
+                <td style="width:100px;"><%= agent_id %></td>
+            </tr>
+            <tr>
+                <td>Task Id:</td>
+                <td style="width:100px;"><%= task_id %></td>
+            </tr>
+        </table>
+        <div style="margin: 0px 1px 0px 5px;">
+            <div style="float: right;">
+                <button id="allocation_edit_delete">Delete</button>
+            </div>
+        </div>
+    </script>
+
+    <script type="text/template" id="waypoint_remove">
+        <div>
+            <button id="waypoint_remove_button">Remove Waypoint</button>
+        </div>
+    </script>
+
+    <script type="text/template" id="target_iw">
+        <table style="border: 1px solid #CCCCCC; margin: 5px; width: 98%; height: 100px;">
+            <tr>
+                <td>Choose target category:</td>
+                <td>
+                    <select id="target_list">
+                        <option value="0">Water Source</option>
+                        <option value="1">Infrastructure damage</option>
+                        <option value="2">Medical care, Injury</option>
+                        <option value="3">Crime, Unrest</option>
+                        <option value="4">Invalid</option>
+                    </select>
+                </td>
+            </tr>
+        </table>
+        <div align="right" style="margin: 5px;">
+            <button id="target_update">Update</button>
+            <button id="target_delete" style="float: left">Remove</button>
+        </div>
+    </script>
+    <!-- End Jack -->
+</div>
+
+<!-- login content -->
+<div id="login" style="display: none;">
+    <h1><font color="white">Welcome!</font></h1>
+    <div style="text-align: center;">
+        <input id="start_btn" type="button" value="Start Demo" style="margin: 2px;"/>
+    </div>
+</div>
+
+<div id="dialog" title="Add new target" style="display:none;">
+    <p>Do you want to add a target?</p>
+    <p style="font-size:small;">Please select the target type.</p>
+    <form id="dialog_target_list">
+        <select name="dialog_target_list_select">
+            <option value="0">Water Source</option>
+            <option value="1">Infrastructure damage</option>
+            <option value="2">Medical care, Injury</option>
+            <option value="3">Crime, Unrest</option>
+        </select>
+    </form>
+</div>
+
+<!-- Degradation study questionnaire, over the whole page -->
+    <div id="episode_review" style="display: none;">
+        <div class="episode_review_card">
+            <div id="episode_colour_q" style="display: none;">
+                <h3>Which colour disappeared?</h3>
+                <div class="episode_scale episode_colours"></div>
+            </div>
+            <h3>How mentally demanding was it?</h3>
+            <div class="episode_scale"><span class="episode_scale_end">Very low</span>
+                <label><input type="radio" name="ep_workload" value="1"><span>1</span></label>
+                <label><input type="radio" name="ep_workload" value="2"><span>2</span></label>
+                <label><input type="radio" name="ep_workload" value="3"><span>3</span></label>
+                <label><input type="radio" name="ep_workload" value="4"><span>4</span></label>
+                <label><input type="radio" name="ep_workload" value="5"><span>5</span></label>
+                <label><input type="radio" name="ep_workload" value="6"><span>6</span></label>
+                <label><input type="radio" name="ep_workload" value="7"><span>7</span></label>
+                <span class="episode_scale_end">Very high</span></div>
+            <h3>How confident are you that you were correct?</h3>
+            <div class="episode_scale"><span class="episode_scale_end">Not at all</span>
+                <label><input type="radio" name="ep_performance" value="1"><span>1</span></label>
+                <label><input type="radio" name="ep_performance" value="2"><span>2</span></label>
+                <label><input type="radio" name="ep_performance" value="3"><span>3</span></label>
+                <label><input type="radio" name="ep_performance" value="4"><span>4</span></label>
+                <label><input type="radio" name="ep_performance" value="5"><span>5</span></label>
+                <label><input type="radio" name="ep_performance" value="6"><span>6</span></label>
+                <label><input type="radio" name="ep_performance" value="7"><span>7</span></label>
+                <span class="episode_scale_end">Completely</span></div>
+            <button type="button" id="episode_review_submit" disabled>Continue</button>
+        </div>
+    </div>
+</body>
+</html>

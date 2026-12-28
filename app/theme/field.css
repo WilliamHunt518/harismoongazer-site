@@ -1,0 +1,83 @@
+/* The "Mission from here" panel in the sandbox (app/field.js, sandbox.html?field=1). */
+#fm-panel { margin: 8px; padding: 10px 12px 12px; background: var(--mg-surface, #fff); border: 1px solid var(--mg-line, #d4dee1); border-radius: var(--mg-radius-sm, 6px); font: 14px/1.4 var(--mg-font, Arial, Helvetica, sans-serif); color: var(--mg-ink, #10202b); text-align: left; }
+#fm-panel h2 { margin: 0 0 8px; font-size: 17px; }
+#fm-panel h4 { margin: 10px 0 4px; font-size: 13px; }
+#fm-panel [hidden] { display: none !important; }
+.fm-turn { margin: 0 0 8px; padding: 9px 11px; border-radius: var(--mg-radius-sm, 6px); border-left: 5px solid var(--mg-line-strong, #a9c0c8); background: var(--mg-surface-2, #f6f8fa); font-size: 15px; }
+.fm-turn strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.fm-turn.you { border-color: var(--mg-orange-300, #ffaf46); background: var(--mg-orange-50, #fff4e5); }
+.fm-turn.you strong { color: #7a4500; }
+.fm-turn.haris { border-color: var(--mg-blue, #2a6f97); background: var(--mg-blue-50, #e8f1f7); }
+.fm-turn.haris strong { color: var(--mg-navy, #0d2a40); }
+.fm-turn span, .fm-small { display: block; font-size: 13px; color: var(--mg-muted, #4d6370); }
+.fm-small { margin: 6px 0 0; }
+.fm-foot .fm-small { display: inline; margin-left: 8px; }
+.fm-note { margin: 0 0 8px; padding: 8px 11px; border-radius: var(--mg-radius-sm, 6px); background: #fdecea; border-left: 5px solid #c62828; color: #6b1010; }
+.fm-card { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--mg-line, #d4dee1); border-radius: var(--mg-radius-sm, 6px); }
+.fm-card > summary { cursor: pointer; font-weight: 700; margin: -2px 0 6px; }
+.fm-card:not([open]) > summary { margin-bottom: -2px; }
+.fm-buttons, .fm-row, .fm-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.fm-row input[type=text] { flex: 1 1 120px; min-width: 0; }
+#fm-panel button { font: inherit; font-size: 13px !important; padding: 6px 10px; min-height: 34px; border: 1px solid var(--mg-line-strong, #a9c0c8); border-radius: var(--mg-radius-sm, 6px); background: #fff; color: inherit; cursor: pointer; }
+#fm-panel button.main { background: var(--mg-navy, #0d2a40); border-color: var(--mg-navy, #0d2a40); color: #fff; font-weight: 700; }
+#fm-panel button:disabled { opacity: .5; cursor: default; }
+#fm-panel input { font: inherit; padding: 5px 7px; border: 1px solid var(--mg-line-strong, #a9c0c8); border-radius: 4px; box-sizing: border-box; }
+.fm-field { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.fm-field span { flex: 0 0 110px; }
+.fm-field input { width: 84px; }
+.fm-field em { font-style: normal; color: var(--mg-muted, #4d6370); }
+#fm-fence-go { margin-top: 10px; }
+.fm-drone { padding: 6px 0; border-top: 1px solid var(--mg-line, #d4dee1); }
+.fm-drone:first-child { border-top: 0; padding-top: 0; }
+.fm-head a { margin-left: auto; font-size: 13px; }
+.fm-pill { padding: 1px 8px; border-radius: 10px; font-size: 12px; background: var(--mg-surface-2, #f6f8fa); border: 1px solid var(--mg-line, #d4dee1); }
+.fm-pill.ok { background: #e3f4ea; border-color: #9fd2b4; }
+.fm-pill.warn { background: var(--mg-orange-50, #fff4e5); border-color: var(--mg-orange-300, #ffaf46); }
+.fm-pill.bad { background: #fdecea; border-color: #e5a3a3; }
+.fm-saved { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--mg-line, #d4dee1); }
+/* A real mission has no score, and nobody is being measured */
+.field-mode #accordion_score, .field-mode #accordion_slider { display: none !important; }
+.fm-guesses { margin-top: 8px; }
+.fm-guesses > summary { cursor: pointer; font-size: 13px; }
+.fm-guesses > button { margin-top: 6px; }
+
+/* Battery packs */
+.fm-small.fm-bad { color: #8a1c1c; font-weight: 600; }
+.fm-packs { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--mg-line, #d4dee1); }
+.fm-packs > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.fm-pack { padding: 6px 0; font-size: 13px; }
+.fm-pack b { display: block; }
+.fm-pack label { display: inline-block; margin: 2px 6px 2px 0; }
+.fm-pack input { width: 64px; padding: 3px 5px; border: 1px solid var(--mg-line-strong, #a9c0c8); border-radius: 4px; font: inherit; }
+
+.fm-check { display: block; margin-top: 10px; font-size: 13px; }
+
+/* A plotted path: the check before take-off, and the stop button */
+.fm-plan { margin: 4px 0 8px; padding-left: 20px; font-size: 13px; }
+.fm-plan li { margin: 3px 0; }
+.fm-plan li.fm-good { list-style-type: "\2713  "; }
+.fm-plan li.fm-bad { list-style-type: "\2717  "; color: #a4262c; font-weight: 600; }
+#fm-panel button.fm-stop { background: #a4262c; border-color: #7d1c21; color: #fff; font-weight: 700; padding: 10px 14px; font-size: 15px; }
+.fm-plan li.fm-note-line { list-style-type: "!  "; }
+.fm-why { margin: 8px 0 0; padding: 8px 10px; border: 2px solid #a4262c; border-radius: 6px; background: #fdf1f1; color: #6e1414; font-size: 13.5px; }
+.fm-why ul { margin: 4px 0 0; padding-left: 18px; }
+.fm-why li { margin: 2px 0; font-weight: 600; }
+#fm-plot-speed-row { margin: 8px 0 0; }
+
+/* ---- Layout of the side panel in a mission from here ----
+ * Top to bottom: the three views (Monitor, Task Edit, View Scans), the mission's cards, and the allocation buttons, which stay
+ * in sight at the bottom however long the cards are. The parts are the page's own, only put in this order. */
+.field-mode #control { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; }
+.field-mode #control > * { order: 2; flex: none; }
+.field-mode #control > .mg-panel-brand { order: 0; }
+.field-mode #control > form { order: 1; }
+.field-mode #view_mode { padding-bottom: 2px; }
+.field-mode #control > #edit_contexts { order: 3; margin-top: auto; position: sticky; bottom: 0; z-index: 3; padding: 6px 8px 8px; background: var(--mg-bg, #eef2f5); border-top: 1px solid var(--mg-line, #d4dee1); box-shadow: 0 -3px 8px rgba(13, 42, 64, .08); }
+.field-mode #edit_contexts > .edit_accordion[style*="text-align: center"] { display: flex; gap: 6px; }
+.field-mode #edit_contexts .edit_mode_buttons { flex: 1 1 0; width: auto !important; margin: 0 !important; padding: 9px 6px !important; font-size: 13.5px !important; }
+.field-mode #edit_contexts #cancel_allocation { flex: 0 0 auto; padding: 9px 12px !important; }
+/* A real mission runs in real time: the simulator's second clock and its speed and tick-rate sliders are left out */
+.field-mode #sim_time, .field-mode #sim_timing { display: none !important; }
+/* In the deployment window the bar above already carries the name, the tab's title and the way out */
+.in-deploy .mg-panel-brand, .in-deploy #fm-panel > h2 { display: none !important; }
+.fm-sound > summary { font-weight: 600; }

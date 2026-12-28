@@ -1,0 +1,42 @@
+name: Publish
+
+# Publishes this repository as the website at https://williamhunt518.github.io/harismoongazer-site/.
+# The files arrive from the HARIS Moongazer project's own workflow, without its Google Maps key. This puts the key into
+# the demo's pages as they are published, from the HARIS_MAPS_KEY_PAGES secret, so the key is never in a file here.
+#
+# One-time setup: the secret HARIS_MAPS_KEY_PAGES (without it the site still publishes, but the demo map shows Google's
+# error) and Settings > Pages > Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the Maps key into the demo's pages
+        env:
+          MAPS_KEY: ${{ secrets.HARIS_MAPS_KEY_PAGES }}
+        run: |
+          rm -rf .git README.md
+          find . -name '*.html' -exec perl -pi -e 's/%HARIS_MAPS_KEY%/$ENV{MAPS_KEY}/g' {} +
+          [ -n "$MAPS_KEY" ] || echo "::warning::HARIS_MAPS_KEY_PAGES is not set: the demo map will show Google's error."
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

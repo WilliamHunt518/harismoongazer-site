@@ -1,0 +1,799 @@
+var MapController = {
+    overrideVisible: true,
+    predictionLength: 0,
+    uncertaintyRadius: 10,
+    communicationRange: 100,
+    /**
+     * Binds all the methods to use the given context.
+     *  This means the methods can be called just using MapController.method() without
+     *  having to worry about calling from the correct context.
+     * @param context - Context to bind to.
+     */
+    bind: function (context) {
+        this.bindEvents = _.bind(this.bindEvents, context);
+        this.onRunAutoAllocationClick = _.bind(this.onRunAutoAllocationClick, context);
+        this.onAllocationUndoClick = _.bind(this.onAllocationUndoClick, context);
+        this.onAllocationRedoClick = _.bind(this.onAllocationRedoClick, context);
+        this.onAllocationResetClick = _.bind(this.onAllocationResetClick, context);
+        this.onConfirmAllocationClick = _.bind(this.onConfirmAllocationClick, context);
+        this.onViewModePressed = _.bind(this.onViewModePressed, context);
+        this.onMonitorModePressed = _.bind(this.onMonitorModePressed, context);
+        this.onScanModePressed = _.bind(this.onScanModePressed, context)
+        this.onEditModePressed = _.bind(this.onEditModePressed, context);
+        this.swapMode = _.bind(this.swapMode, context);
+        this.onTick = _.bind(this.onTick, context);
+        this.onMapLeftClick = _.bind(this.onMapLeftClick, context);
+        this.onMapRightClick = _.bind(this.onMapRightClick, context);
+        this.onMapMarkerComplete = _.bind(this.onMapMarkerComplete, context);
+        this.onMapPolylineComplete = _.bind(this.onMapPolylineComplete, context);
+        this.onMapRectangleComplete = _.bind(this.onMapRectangleComplete, context);
+        this.onTempAllocationChange = _.bind(this.onTempAllocationChange, context);
+        this.onUndoRedoAvailableChange = _.bind(this.onUndoRedoAvailableChange, context);
+        this.updateUIFeatures = _.bind(this.updateUIFeatures, context);
+        this.onCancelAllocationClick = _.bind(this.onCancelAllocationClick, context);
+        this.abortAllocation = _.bind(this.abortAllocation, context);
+        this.processWaypointChange = _.bind(this.processWaypointChange, context);
+        this.processWaypointDelete = _.bind(this.processWaypointDelete, context);
+        this.isHeatmapMode = _.bind(this.isHeatmapMode, context);
+        this.updateAllocationVisibility = _.bind(this.updateAllocationVisibility, context);
+        this.showPredictedPaths = _.bind(this.showPredictedPaths, context);
+        this.pushImage = _.bind(this.pushImage, context);
+        this.getCurrentImage = _.bind(this.getCurrentImage, context);
+        this.clearReviewImage = _.bind(this.clearReviewImage, context);
+        this.isToggleableUIOption = _.bind(this.isToggleableUIOption, context);
+        this.isEnabledUIOption = _.bind(this.isEnabledUIOption, context);
+        this.toggleUIOption = _.bind(this.toggleUIOption, context);
+
+        this.popUpRemovals = _.bind(this.popUpRemovals, context);
+    },
+    /**
+     * Bind listeners for map view.
+     */
+    bindEvents: function () {
+        var self = this;
+
+        $("#pan_mode").on('click', function () {
+            self.setMode(self.ModeEnum.PAN);
+        });
+        $("#add_waypoint_task_mode").on('click', function () {
+            self.setMode(self.ModeEnum.ADD_WAYPOINT_TASK);
+        });
+        $("#add_monitor_task_mode").on('click', function () {
+            self.setMode(self.ModeEnum.ADD_MONITOR_TASK);
+        });
+        $("#add_patrol_task_mode").on('click', function () {
+            self.setMode(self.ModeEnum.ADD_PATROL_TASK);
+        });
+        $("#add_region_task_mode").on('click', function () {
+            self.setMode(self.ModeEnum.ADD_REGION_TASK);
+        });
+        $("#add_agent_mode").on('click', function () {
+            self.setMode(self.ModeEnum.ADD_AGENT);
+        });
+        $("#allocation_undo").on('click', function () {
+            MapController.onAllocationUndoClick()
+        });
+        $("#allocation_redo").on('click', function () {
+            MapController.onAllocationRedoClick()
+        });
+        $("#allocation_reset").on('click', function () {
+            MapController.onAllocationResetClick()
+        });
+        $("#run_auto_allocation").on('click', function () {
+            MapController.onRunAutoAllocationClick()
+        });
+        $("#confirm_allocation").on('click', function () {
+            MapController.onConfirmAllocationClick()
+        });
+        $("#cancel_allocation").on('click', function () {
+            MapController.onCancelAllocationClick()
+        });
+        $("input:radio", "#view_mode").button().click(function () {
+            MapController.onViewModePressed($(this).val())
+        });
+        $("#add_agent").on('click', function () {
+            MapController.onAddAgentClick()
+        });
+        $("#remove_agent").on('click', function () {
+            MapController.onRemoveAgentClick()
+        });
+        this.state.on("change:scoreInfo", function () {
+            self.updateScorePanel();
+        });
+        this.state.on("change:scouting change:time", function () {
+            self.updateScoutPanel();
+        });
+        // Degradation study: Space (or the button) reports a disappearing drone; the questionnaire posts both answers
+        this.state.on("change:episode change:inProgress", function () {
+            self.updateEpisodePanel();
+        });
+        $(document).on("keydown", function (e) {
+            if ((e.key === " " || e.code === "Space") && self.state.get("episode") && !$(e.target).is("input, textarea")) {
+                e.preventDefault();
+                if (!e.originalEvent || !e.originalEvent.repeat) self.reportDegradation();
+            }
+        });
+        $("#episode_report").on("click", function () {
+            self.reportDegradation();
+        });
+        $("#episode_review").on("change", "input[type=radio]", function () {
+            var ready = $("input[name=ep_workload]:checked").length && $("input[name=ep_performance]:checked").length
+                && (!$("#episode_colour_q").is(":visible") || $("input[name=ep_colour]:checked").length);
+            $("#episode_review_submit").prop("disabled", !ready);
+        });
+        $("#episode_review_submit").on("click", function () {
+            $(this).prop("disabled", true);
+            $.post("/review/report/episode", {
+                workload: $("input[name=ep_workload]:checked").val(),
+                performance: $("input[name=ep_performance]:checked").val(),
+                colour: $("input[name=ep_colour]:checked").val() || ""
+            });
+        });
+        this.state.on("change:workloadLevel change:dynamicUIFeatures", function () {
+            // Adaptive interface: the map draws drones and tasks either as markers or as a heatmap, chosen as they
+            // are added (MapAgentController.onAgentAdd notes which), so when the workload level crosses into or out of
+            // a heatmap level, redraw the page.
+            var heat = MapController.isHeatmapMode();
+            if (MapController.heatmapModeAtLoad !== undefined && heat !== MapController.heatmapModeAtLoad
+                && self.state.isInProgress()) {
+                window.location.reload();
+                return;
+            }
+            $('#workload_slider').val(self.state.getWorkloadLevel());
+            MapAgentController.updateAllAgentMarkerIcons(true);
+            MapTaskController.updateAllTaskIcons(true);
+        });
+        // After a reload, show the level the server holds rather than the slider's default
+        this.state.once("sync", function () {
+            $('#workload_slider').val(self.state.getWorkloadLevel());
+        });
+        $('#prediction_slider').on('change', function() {
+            if ($(this).val() === $(this).prop('max')) {
+                MapController.showPredictedPaths(100);  // hardcoded max of 100 steps for performance simplicity
+            } else if ($(this).val() === $(this).prop('min')) {
+                MapController.showPredictedPaths(0);
+            } else {
+                MapController.showPredictedPaths($(this).val());
+            }
+        });
+        $('#workload_slider').on('change', function() {
+            // Report the new level; the next state update brings it back as workloadLevel (and redraws if needed)
+            $.post("/review/report/workload", {
+                level: parseInt($(this).val(), 10)
+            });
+            //console.log("level = " + MapController.workloadLevel)
+            MapAgentController.updateAllAgentMarkerIcons(true);
+            MapTaskController.updateAllTaskIcons(true);
+        });
+        $('#uncertainties_toggle').change(function () {
+            MapController.toggleUIOption('uncertainties', $(this).is(":checked"))
+        });
+        $('#ranges_toggle').change(function () {
+            MapController.toggleUIOption('ranges', $(this).is(":checked"))
+        });
+        $('#exit_button').on('click', function () {
+            var exitConfirmed = confirm("Only exit the scenario early if you are sure you have found and classified all " +
+                "of the targets \n Are you sure you want to exit?");
+            if (exitConfirmed) {
+                self.views.map.clearAll()
+                $.post("/reset");
+                var scenario_end_panel = document.createElement("div");
+                scenario_end_panel.innerHTML = _.template($("#scenario_end_panel").html(), {
+                    title: "Scenario Ended",
+                    description: "This scenario has ended, please close your browser tab"
+                });
+                $.blockWithContent(scenario_end_panel);
+                //$('#end_scenario').on('click', function () {
+                    //window.history.back();
+                //});
+            }
+        });
+
+        //State listeners
+        this.state.on("change:time", function () {
+            MapController.onTick();
+        });
+        this.state.on("change:gameId", function () {
+            // We don't display this, for fairness
+            //$("#game_id").html("" + self.state.getGameId());
+        });
+        this.state.on("change:gameType", function () {
+            var lat = self.state.getGameCentre().latitude;
+            var lng = self.state.getGameCentre().longitude;
+            if(lat !== 0 || lng !== 0)
+                self.map.setCenter(new google.maps.LatLng(lat, lng));
+        });
+        this.state.on("change:tempAllocation", function () {
+            MapController.onTempAllocationChange();
+        });
+        this.state.on("change:allocationUndoAvailable change:allocationRedoAvailable", function () {
+            MapController.onUndoRedoAvailableChange();
+        });
+        this.state.on("change:editMode", function () {
+            MapController.swapMode(self.state.getEditMode(), false);
+        });
+        this.state.on("change:uiOptions", function () {
+            MapController.updateUIFeatures();
+        });
+        this.state.on("change:scheduledRemovals", function () {
+            MapController.popUpRemovals()
+        });
+
+        //Map listeners
+        google.maps.event.addListener(this.map, "click", function (event) {
+            MapController.onMapLeftClick(event);
+        });
+        google.maps.event.addListener(this.map, "rightclick", function (event) {
+            MapController.onMapRightClick(event);
+        });
+        google.maps.event.addListener(this.drawing, "markercomplete", function (marker) {
+            MapController.onMapMarkerComplete(marker);
+        });
+        google.maps.event.addListener(this.drawing, "polylinecomplete", function (polyline) {
+            MapController.onMapPolylineComplete(polyline);
+        });
+        google.maps.event.addListener(this.drawing, "rectanglecomplete", function (rectangle) {
+            MapController.onMapRectangleComplete(rectangle);
+        });
+    },
+    showPredictedPaths: function (setting) {
+        //MapController.toggleUIOption('predictions', setting)
+        MapController.predictionLength = setting;
+    },
+    onRunAutoAllocationClick: function () {
+        $.post("/allocation/auto-allocate");
+    },
+    onAllocationUndoClick: function () {
+        var self = this;
+        $.post("/allocation/undo", function () {
+            self.state.fetch({});
+        });
+    },
+    onAllocationRedoClick: function () {
+        var self = this;
+        $.post("/allocation/redo", function () {
+            self.state.fetch({});
+        });
+    },
+    onAllocationResetClick: function () {
+        var self = this;
+        $.post("/allocation/reset", function () {
+            self.state.fetch({});
+        });
+    },
+    onConfirmAllocationClick: function () {
+        var self = this;
+        $.post("/allocation/confirm", function () {
+            self.state.fetch({
+                success: function () {
+                    MapController.swapMode(1, true);
+                }
+            });
+        });
+    },
+    onCancelAllocationClick: function () {
+        MapController.abortAllocation();
+    },
+    onAddAgentClick: function () {
+        $.post("/agents/hubspawn");
+    },
+    onRemoveAgentClick: function () {
+        $.post("/agents/hubdespawn");
+    },
+    onViewModePressed: function (viewModeValue) {
+        if (viewModeValue === "monitor")
+            MapController.onMonitorModePressed();
+        else if (viewModeValue === "editmode")
+            MapController.onEditModePressed();
+        else {
+            MapController.onScanModePressed();
+        }
+    },
+    onMonitorModePressed: function () {
+        if(this.state.getEditMode() === 2) {
+            var mainAllocation = this.state.getAllocation();
+            var tempAllocation = this.state.getTempAllocation();
+            if (_.compareAllocations(mainAllocation, tempAllocation))
+                MapController.swapMode(1, true);
+            else
+                MapController.abortAllocation();
+        } else if (this.state.getEditMode() !== 1) {
+            MapController.swapMode(1, true);
+        }
+    },
+    onEditModePressed: function () {
+        if(this.state.getEditMode() !== 2) {
+            try {
+                MapController.swapMode(2, true);
+            } catch (e) {
+                console.log("EMP : " + e);
+            }
+        }
+    },
+    updateAllocationVisibility: function (setting){
+        // An attempt to remove points of interest
+        /*
+        try {
+            var noPoi = [
+                {
+                    featureType: "poi",
+                    stylers: [
+                        {visibility: "off"}
+                    ]
+                }
+            ];
+
+            //this.$el.gmap.setOptions({styles: noPoi});
+            MapController.map.setOptions({styles: noPoi});
+        } catch (e) {
+            alert(e)
+        }
+         */
+        self = this;
+        try {
+            MapController.overrideVisible = setting;
+            this.state.agents.each(function (agent) {
+                var agentId = agent.getId();
+                var lineId = agentId + "main";
+
+                var polyline = self.$el.gmap("get", "overlays > Polyline", [])[lineId];
+                if(polyline)
+                    polyline.setOptions({visible: setting})
+                //alert("updating: " + agentId);
+            });
+        } catch (e) {
+            alert(e);
+        }
+    },
+    onScanModePressed: function () {
+        if(this.state.getEditMode() !== 3)
+            try {
+                MapController.swapMode(3, true);
+            } catch (e) {
+                console.log("SMP : " + e);
+            }
+    },
+    onTick: function () {
+        var time = $.fromTime(this.state.getTime());
+        if (MapController.overrideVisible)
+            this.updateAllocationRendering();
+        var limit = $.fromTime( this.state.getTimeLimit());
+        // a mission with no game speed of its own (a mission from here) runs in real time
+        var speed = Number(this.state.getGameSpeed());
+        var simTime = $.fromTime(this.state.getTime() * (isFinite(speed) && speed > 0 ? speed : 1));
+        //var simTimeLimit = $.fromTime( this.state.getTimeLimit() * this.state.getGameSpeed());
+        $("#game_time").html("Time: " + time + "/" + limit);
+        $("#sim_time").html("Sim Time: " + simTime);
+        if (this.state.isInProgress()) {
+            this.updateAllocationRendering();
+        }
+        MapTerrainController.drawRoutes();
+        if (MapController.predictionLength > 0) {
+            this.drawPredictedPath(MapController.predictionLength);
+            this.drawPredictedGhostPath(MapController.predictionLength);
+        } else {
+            this.clearPredictions();
+        }
+        if (MapController.isEnabledUIOption('uncertainties')) {
+            this.drawUncertainties(MapController.uncertaintyRadius);
+        } else {
+            this.clearUncertainties();
+        }
+        if (MapController.isEnabledUIOption('ranges')) {
+            this.drawRanges(MapController.communicationRange);
+        } else {
+            this.clearRanges();
+        }
+
+        this.drawMarkers();
+        this.clearHandledTargetMarkers();
+        if (MapController.isHeatmapMode() && !HeatmapUI.isDynamic())
+            HeatmapUI.tick();
+
+        MapHazardController.updateHeatmap(-1);
+        MapHazardController.updateHeatmap(0);
+        MapHazardController.updateHeatmap(1);
+
+        this.views.camera.miniUpdate();
+    },
+    onMapLeftClick: function (event) {
+        if (this.views.clickedAgent != null)
+            this.updateClickedAgent(null);
+    },
+    onMapRightClick: function (event) {
+        var lat = event.latLng.lat();
+        var lng = event.latLng.lng();
+        console.log('Right click on map event at ' + lat + ", " + lng);
+    },
+    onMapMarkerComplete: function (marker) {
+        //Uses created marker to post a create message to the server.
+        //Then deletes original marker to be replaced by newly created marker when server responds.
+        var latlng = _.coordinate(marker.getPosition());
+        if (this.mapMode === this.ModeEnum.ADD_WAYPOINT_TASK) {
+            $.post("/tasks", {
+                type: this.state.tasks.TASK_WAYPOINT,
+                lat: latlng.latitude,
+                lng: latlng.longitude
+            });
+        }
+        else if (this.mapMode === this.ModeEnum.ADD_MONITOR_TASK) {
+            $.post("/tasks", {
+                type: this.state.tasks.TASK_MONITOR,
+                lat: latlng.latitude,
+                lng: latlng.longitude
+            });
+        }
+        else if (this.mapMode === this.ModeEnum.ADD_AGENT) {
+            $.post("/agents", {
+                lat: latlng.latitude,
+                lng: latlng.longitude,
+                heading: 0.0
+            });
+        }
+        marker.setMap(null);
+        delete marker;
+    },
+    onMapPolylineComplete: function (polyline) {
+        if (this.mapMode === this.ModeEnum.ADD_PATROL_TASK) {
+            var path = [];
+            for (var i = 0; i < polyline.getPath().length; i++) {
+                var point = polyline.getPath().getAt(i);
+                path.push(point.lat(), point.lng());
+            }
+            $.post("/tasks/patrol", {path: path.toString()});
+            polyline.setMap(null);
+            delete polyline;
+        }
+    },
+    onMapRectangleComplete: function (rectangle) {
+        if (this.mapMode === this.ModeEnum.ADD_REGION_TASK) {
+            var corners = [];
+            var bounds = rectangle.getBounds();
+            var ne = bounds.getNorthEast();
+            var sw = bounds.getSouthWest();
+            var nw = new google.maps.LatLng(ne.lat(), sw.lng());
+            var se = new google.maps.LatLng(sw.lat(), ne.lng());
+            corners.push(nw.lat(), nw.lng());
+            corners.push(ne.lat(), ne.lng());
+            corners.push(se.lat(), se.lng());
+            corners.push(sw.lat(), sw.lng());
+            $.post("/tasks/region", {corners: corners.toString()});
+            rectangle.setMap(null);
+            delete rectangle;
+        }
+    },
+    onTempAllocationChange: function () {
+        if (this.state.isInProgress()) {
+            this.updateAllocationRendering();
+        }
+    },
+    onUndoRedoAvailableChange: function () {
+        $("#allocation_undo").prop('disabled', !this.state.isAllocationUndoAvailable());
+        $("#allocation_redo").prop('disabled', !this.state.isAllocationRedoAvailable());
+    },
+    updateUIFeatures: function () {
+        const arrayOfPairs = [
+            ['monitor', ['monitor_wrapper']],
+            ['editmode', ['editmode_wrapper']],
+            ['scans', ['scan_button_group']],
+            ['explored', ['explored_wrapper_div'], "explored_overlay_toggle"],
+            ['hazard', ['hazard_wrapper_div'], "hazard_overlay_toggle"],
+            ['terrain', ['terrain_wrapper_div'], "terrain_overlay_toggle"],
+            ['predictions', ['prediction_wrapper_div']],
+            ['uncertainties', ['uncertainties_wrapper_div'], "uncertainties_toggle"],
+            ['ranges', ['ranges_wrapper_div'], "ranges_toggle"],
+            ['workloadSlider', ['wk_sld_wrapper']],
+            ['reviewPanel', ['review_panel', 'image_review', 'scan_button_group']],
+            ['scanButtons', ['scan_buttons']],
+            ['triageButtons', ['triage_buttons']]
+        ];
+
+        arrayOfPairs.forEach((pair) => {
+            if (Array.isArray(pair[1])) {
+                pair[1].forEach((p) => {
+                    if (MapController.isToggleableUIOption(pair[0])) {
+                        $("#" + p).show()
+                    } else {
+                        $("#" + p).hide();
+                    }
+                });
+            } else {
+                const p = pair[1];
+                if (MapController.isToggleableUIOption(pair[0])) {
+                    $("#" + p).show()
+                } else {
+                    $("#" + p).hide();
+                }
+            }
+
+            if (MapController.isToggleableUIOption(pair[0]) && pair.length > 2) {
+                // means we have a box to check
+                $("#" + pair[2]).prop("checked", MapController.isEnabledUIOption(pair[0]))
+            }
+
+        });
+
+        MapHazardController.setHeatmapVisibility(-1, MapController.isEnabledUIOption("explored"));
+        MapHazardController.setHeatmapVisibility(0, MapController.isEnabledUIOption("hazard"));
+        MapHazardController.setHeatmapVisibility(1, MapController.isEnabledUIOption("hazard"));
+        console.log("Made UI changes in exp to " + MapController.isEnabledUIOption("explored"));
+
+
+        // Boxes to be shown or not as per modes
+        if (this.state.getModelStyle() === "off") {
+            $("#prediction_canvas").hide();
+            $("#mission_prediction_canvas").hide();
+            $("#bounded_prediction_canvas").hide();
+            $("#accordion_smallview").accordion({
+                collapsible: true
+            });
+            $("#addRemAgentButton").hide()
+        } else {
+            $("#prediction_canvas").show();
+            $("#mission_prediction_canvas").show();
+            $("#bounded_prediction_canvas").show();
+            $("#accordion_smallview").accordion({
+                collapsible: true,
+                active: false
+            });
+            $("#addRemAgentButton").show()
+        }
+
+        // PFM (predictive formal modelling) missions: mission cost and add/remove agent buttons, plus the estimated
+        // completion time when the scenario enables "verification". The older success-chance panels stay hidden.
+        if (MapController.isEnabledUIOption("missionCost")) {
+            $("#prediction_canvas").hide();
+            $("#mission_prediction_canvas").hide();
+            $("#mission_cost_canvas").show().accordion("refresh");
+            // As in the study: the score sits under the mission cost, and there is no selected-drone view
+            $("#accordion_score").insertAfter("#mission_cost_canvas").show();
+            $("#accordion_smallview").hide();
+            $("#addRemAgentButton").show();
+            if (MapController.isEnabledUIOption("verification")) {
+                this.views.boundedPrediction.activate();
+                $("#bounded_prediction_canvas h3").first().text("Estimated Completion Time");
+                $("#bounded_prediction_canvas").show();
+            } else {
+                this.views.boundedPrediction.deactivate();
+                $("#bounded_prediction_canvas").hide();
+            }
+        } else {
+            $("#mission_cost_canvas").hide();
+        }
+
+        /*
+        this.state.getUiOptions().forEach(function (option) {
+            if (option === "predictions") {
+                $("#prediction_wrapper_div").show();
+            } else if (option === "uncertainties") {
+                $("#uncertainties_wrapper_div").show();
+            } else if (option === "ranges") {
+                $("#ranges_wrapper_div").show();
+            } else if (option === "verification") {
+                self.views.boundedPrediction.activate()
+                $("#bounded_prediction_canvas").show();
+            }
+        });
+
+        if (this.state.getShowReviewPanel()) {
+            $("#review_panel").show();
+            $("#image_review").show();
+            $("#scan_button_group").show()
+        } else {
+            $("#review_panel").hide();
+            $("#image_review").hide();
+            $("#scan_button_group").hide()
+        }
+
+        //if (this.state.getUiOptions().includes("workloadSlider")) {
+        if (MapController.isToggleableUIOption("workloadSlider")) {
+            $("#wk_sld_wrapper").show();
+        } else {
+            $("#wk_sld_wrapper").hide();
+        }
+
+
+        */
+        MapController.uncertaintyRadius = this.state.getUncertaintyRadius();
+        MapController.communicationRange = this.state.getCommunicationRange();
+    },
+    /**
+     * Swaps the UI mode (typically monitor/task view)
+     * I have added a check for UI options specified in the scenario file -WH
+     * @param modeFlag
+     * @param sendUpdate
+     */
+    swapMode: function (modeFlag, sendUpdate) {
+        // modeflag 1 = monitor
+        //          2 = edit
+        //          3 = images
+        self = this;
+
+        if(modeFlag === 2) {  // edit
+            $("#monitor_accordions").hide();
+            $("#edit_contexts").show();
+            $("#edit_buttons_sub").show();
+            $("#sandbox_buttons_sub").show();
+            MapController.onUndoRedoAvailableChange();
+            $("#scan_view").hide();
+
+            $("#map_canvas").show();
+            $("#sensor_viewer").hide();
+            $("#image_review").hide();
+            $("#review_panel").hide();
+
+
+            $('#scanmode').prop("checked", false);
+            $('#editmode').prop("checked", true);
+            $('#monitor').prop("checked", false);
+        } else if (modeFlag === 1) { // monitor
+            $("#monitor_accordions").show();
+            $("#edit_contexts").hide();
+            $("#edit_buttons_sub").hide();
+            $("#sandbox_buttons_sub").hide();
+            $("#scan_view").hide();
+
+            $("#map_canvas").show();
+            $("#sensor_viewer").hide();
+            $("#image_review").hide();
+            $("#review_panel").hide();
+
+            $('#scanmode').prop("checked", false);
+            $('#editmode').prop("checked", false);
+            $('#monitor').prop("checked", true);
+        } else {  // scans
+            $("#monitor_accordions").hide();
+            $("#edit_contexts").hide();
+            $("#edit_buttons_sub").hide();
+            $("#sandbox_buttons_sub").hide();
+            $("#scan_view").show();
+
+            $("#map_canvas").hide();
+            if (self.views.sensorViewer) {
+                $("#sensor_viewer").show();
+                self.views.sensorViewer.onShow();
+            } else {
+                $("#image_review").show();
+                $("#review_panel").show();
+
+                self.views.images.checkAndUpdateDeepButton();
+                MapImageController.resetCurrentImageData();
+                self.views.review.update();
+            }
+
+            $('#scanmode').prop("checked", true);
+            $('#editmode').prop("checked", false);
+            $('#monitor').prop("checked", false);
+        }
+
+        // The corner notices are about the map (their links pan it) and would cover the scan
+        $("body").toggleClass("mg-scans-open", modeFlag === 3 && !!self.views.sensorViewer);
+
+        this.drawing.setDrawingMode(null);
+        this.hideForGametype();
+        MapAgentController.updateAllAgentMarkerIcons(true)
+        if(sendUpdate)
+            this.state.pushMode(modeFlag);
+    },
+    pushImage: function (id, iRef, update) {
+        this.views.review.displayImage(id, iRef, update);
+    },
+    getCurrentImage: function () {
+        return this.views.review.currentImageRef;
+    },
+    clearReviewImage : function () {
+        this.views.review.clearImage();
+    },
+    popUpRemovals: function () {
+        console.log("rems = " + this.state.getScheduledRemovals())
+        if (this.state.getScheduledRemovals() > 0) {
+            var uid = "removal_pop"
+            var content = _.template($("#popup_left_right").html(), {
+                left_content: "Scheduled to remove " + this.state.getScheduledRemovals() + " UAV",
+                right_content: "View",
+                uid: uid
+            });
+
+            spop({
+                template: content,
+                style: 'error'
+            });
+        }
+    },
+    abortAllocation: function() {
+        var mainAllocation = this.state.getAllocation();
+        var cancelConfirmed;
+        if(Object.keys(mainAllocation).length)
+            cancelConfirmed = confirm("Return to the original allocation?");
+        else
+            cancelConfirmed = confirm("This will result with an empty allocation. Continue?");
+        if(cancelConfirmed)
+            MapController.swapMode(1, true);
+    },
+    processWaypointChange: function(agentId, polyline, vertex, insert) {
+        var path = polyline.getPath();
+        var pathSize = path.length;
+
+        //Hide undo button
+        var undoImgEl = $('img[src=\"http://maps.gstatic.com/mapfiles/undo_poly.png\"]');
+        if (undoImgEl)
+            undoImgEl.hide();
+
+        //If start waypoint dragged, insert new point at beginning of route
+        // (route doesn't include start point hence index zero not one)
+        if (vertex === 0) {
+            $.post("/agents/route/add/" + agentId, {
+                index: 0,
+                lat: path.getAt(0).lat(),
+                lng: path.getAt(0).lng()
+            });
+        }
+        //If last waypoint dragged, insert new point before last point in route
+        else if (vertex === pathSize - 1) {
+            $.post("/agents/route/add/" + agentId, {
+                index: pathSize - 2,
+                lat: path.getAt(pathSize - 1).lat(),
+                lng: path.getAt(pathSize - 1).lng()
+            });
+        }
+        //If any other point is dragged, add or edit vertex as required.
+        // Index passed to server is one less than index on client as server route doesn't include the start point
+        // (current agent position)
+        else {
+            if (insert) {
+                $.post("/agents/route/add/" + agentId, {
+                    index: vertex - 1,
+                    lat: path.getAt(vertex).lat(),
+                    lng: path.getAt(vertex).lng()
+                });
+            }
+            else {
+                $.post("/agents/route/edit/" + agentId, {
+                    index: vertex - 1,
+                    lat: path.getAt(vertex).lat(),
+                    lng: path.getAt(vertex).lng()
+                });
+            }
+        }
+    },
+    processWaypointDelete: function(agentId, vertex) {
+        $.ajax({
+            url: "/agents/route/" + agentId,
+            type: 'DELETE',
+            data: {
+                index: vertex - 1
+            }
+        });
+    },
+    isHeatmapMode: function () {
+        if (this.state.getDynamicUIFeatures() !== null && this.state.getDynamicUIFeatures().length > 0) {
+            return this.state.getDynamicUIFeatures()[this.state.getWorkloadLevel() - 1].includes("heatmap")
+        }
+        return false
+    },
+    isToggleableUIOption: function (featureName) {
+        if (this.state.getUiOptions().hasOwnProperty(featureName)) {
+            // Return the value associated with the key
+            return this.state.getUiOptions()[featureName][1];
+        }
+        return false;
+    },
+    isEnabledUIOption: function (featureName) {
+        if (this.state.getUiOptions().hasOwnProperty(featureName)) {
+            // Return the value associated with the key
+            return this.state.getUiOptions()[featureName][0];
+        }
+        return false;
+    },
+    toggleUIOption: function (featureName, setting) {
+        $.post("ui/toggle", {
+            name: featureName,
+            status: setting.toString(),
+        });
+
+
+
+        //this.state.getUiOptions()[name][0] = setting
+        //console.log(name + " is " + this.state.getUiOptions()[name][0])
+    },
+};

@@ -1,0 +1,138 @@
+{
+  "_comment": "Tiles on the launch page (index.html). Each tile launches a scenario file from web/scenarios/. Variants are alternative files for the same feature, e.g. study conditions.",
+  "tiles": [
+    {
+      "id": "pfm",
+      "title": "Predictive formal modelling",
+      "showcasing": "Runtime formal modelling with PRISM",
+      "description": "A delivery mission with live estimates of when it will finish. Before you add or remove a drone, the panel shows how the finish time and mission cost would change.",
+      "image": "showcase/img/pfm_amber.webp",
+      "file": "PFM_SFV.json",
+      "variants": [
+        {"label": "Live PRISM", "file": "PFM_SFV.json"},
+        {"label": "Placebo predictor", "file": "PFM_SDV.json"},
+        {"label": "No prediction", "file": "PFM_SNV.json"},
+        {"label": "Tutorial", "file": "PFM_Tutorial.json"}
+      ],
+      "papers": [
+        {"cite": "Abioye, Hunt, Gu et al.", "venue": "ACM THRI", "year": 2025},
+        {"cite": "Abioye et al.", "venue": "HRI Companion", "year": 2024}
+      ],
+      "note": "Live estimates need PRISM 4.8 (set PRISM_HOME)."
+    },
+    {
+      "id": "lenses",
+      "title": "Operator lenses",
+      "showcasing": "Switchable situational-awareness overlays",
+      "description": "Turn map lenses on and off: position uncertainty, communication range, path prediction, and the explored and hazard overlays.",
+      "image": "showcase/img/overview.webp",
+      "file": "AllUITest.json",
+      "papers": [
+        {"cite": "Soorati, Naiseh, Hunt et al.", "venue": "Putting AI in the Critical Loop (book chapter)", "year": 2024}
+      ]
+    },
+    {
+      "id": "triage",
+      "title": "Scan review and triage",
+      "showcasing": "Human triage directing ground vehicles",
+      "description": "Drones scan the area and the images arrive for review. Triage each find as high, medium or low priority, and ground vehicles respond in that order.",
+      "image": "showcase/img/triaged.webp",
+      "file": "usecase.json",
+      "papers": [
+        {"cite": "Soorati, Naiseh, Hunt et al.", "venue": "Putting AI in the Critical Loop (book chapter)", "year": 2024}
+      ]
+    },
+    {
+      "id": "sea-air-land",
+      "title": "Sea, air and land",
+      "showcasing": "Drones, rescue trucks and rescue boats on real terrain",
+      "description": "The triage use case with ground and water assets. Trucks drive fast on roads, slower on tracks and crawl over open ground; boats keep to rivers, lakes and the sea. Their routes come from an OpenStreetMap terrain file made before the mission. Tick Roads and water to see it and the planned routes.",
+      "image": "showcase/img/sea-air-land.webp",
+      "file": "SeaAirLand/Itchen.json",
+      "variants": [
+        {"label": "River Itchen: river, sea and town", "file": "SeaAirLand/Itchen.json"},
+        {"label": "Beachy Head: cliffs and sea", "file": "SeaAirLand/BeachyHead.json"},
+        {"label": "Windermere: lake and island", "file": "SeaAirLand/Windermere.json"},
+        {"label": "Lyndhurst: village roads, no boats", "file": "SeaAirLand/Lyndhurst.json"},
+        {"label": "Southampton Common: roads and tracks", "file": "SeaAirLand/Common.json"}
+      ]
+    },
+    {
+      "id": "scouting",
+      "title": "Progressive-resolution scouting",
+      "showcasing": "Human-swarm teaming against the clock",
+      "description": "Five drones fly to twelve reported casualties. Click a target to open its image on the map: it sharpens live as a drone closes in. Decide as soon as you are sure and that drone moves on; leave it and the drone decides on arrival, right 80% of the time. 90 seconds, scored on correct finds per minute times accuracy.",
+      "image": "showcase/img/scouting.webp",
+      "file": "ScoutingDemo.json",
+      "papers": [
+        {"cite": "Hunt et al.", "venue": "AAMAS (best demo)", "year": 2023}
+      ]
+    },
+    {
+      "id": "resolution",
+      "title": "Resolution study",
+      "showcasing": "Compressed scans and high-resolution revisits",
+      "description": "Send your five drones to search areas of Southampton Common. Each find sends a compressed image to the scans window. Classify it, or when you are unsure request a better scan and a drone goes back for a high-resolution image. Eight minutes to find as many casualties as you can.",
+      "image": "showcase/img/resolution.webp",
+      "file": "ResolutionStudy_ComplexHigh.json",
+      "variants": [
+        {"label": "Complex, revisits allowed", "file": "ResolutionStudy_ComplexHigh.json"},
+        {"label": "Complex, compressed only", "file": "ResolutionStudy_ComplexLow.json"},
+        {"label": "Simple, revisits allowed", "file": "ResolutionStudy_SimpleHigh.json"},
+        {"label": "Simple, compressed only", "file": "ResolutionStudy_SimpleLow.json"},
+        {"label": "Tutorial", "file": "ResolutionStudy_Tutorial.json"},
+        {"label": "With camera feeds", "file": "VideoFeeds_Demo.json"},
+        {"label": "Trained detector on real drone frames", "file": "SARD_Demo.json", "needs": "images/SARD/detections.json"}
+      ]
+    },
+    {
+      "id": "strattac",
+      "title": "Strategic and tactical assistants",
+      "showcasing": "Trust in a two-tier team of assistants",
+      "description": "Search-and-rescue calls arrive one after another. Decide how many Fast, Lifter and Camera drones each mission gets, with a Strategic Assistant offering two strategies, then plan which drone does which task in a second window, where a Tactical Assistant can fill in the plan. Drones fail along the way. Includes the guided tutorial, the surveys and the full study flow.",
+      "image": "showcase/img/strattac.webp",
+      "file": "StratTac_Study.json",
+      "note": "Opens the strategic view. Open the tactical view in a second window from its start screen."
+    },
+    {
+      "id": "relay-rescue",
+      "title": "Relay Rescue",
+      "showcasing": "A two-player drone rescue game, with an AI partner",
+      "description": "One player sends teams of Fast, Camera, Lifter and Medic drones from the hub; the other plans what each drone does. Missions uncover new tasks that need a drone the team lacks, so the two roles have to ask each other for help. Play either role with an AI partner, or both on one computer. Six minutes, then three quick questions and a leaderboard.",
+      "image": "showcase/img/relay-rescue.webp",
+      "file": "RelayRescue.json",
+      "note": "Choose your role on the start screen. The two-player option opens the second role in a new tab."
+    },
+    {
+      "id": "programmer",
+      "title": "Drone programmer",
+      "showcasing": "Programmed agents under communication limits",
+      "description": "Agents run their own programmed policies. With limited communication, the operator sees their last known positions and the targets relayed back to the hub.",
+      "image": "showcase/img/prog_c.webp",
+      "file": "ProggedNoCom.json",
+      "variants": [
+        {"label": "Limited comms", "file": "ProggedNoCom.json"},
+        {"label": "Full comms", "file": "ProggedWithCom.json"}
+      ],
+      "papers": [
+        {"cite": "Soorati, Naiseh, Hunt et al.", "venue": "Putting AI in the Critical Loop (book chapter)", "year": 2024}
+      ]
+    },
+    {
+      "id": "heatmap",
+      "title": "Adaptive abstraction",
+      "showcasing": "Heatmaps that reduce operator workload",
+      "description": "A high-workload mission where agents and tasks are drawn as heatmaps instead of individual markers. Each team has its own colour, and each mission shows which of its tasks are covered. Drag a team onto a mission to send it there.",
+      "image": "showcase/img/heat5.webp",
+      "file": "Heatmap/AllocationLens.json",
+      "variants": [
+        {"label": "Allocation lens", "file": "Heatmap/AllocationLens.json"},
+        {"label": "Fixed teams (2024)", "file": "Heatmap/FixedTeams.json"},
+        {"label": "Original study", "file": "CurrentNonFixed/DynamicTaskingShiftHeatmap.json"}
+      ],
+      "papers": [
+        {"cite": "Abioye, Landowska, Hunt et al.", "venue": "arXiv (fNIRS workload study)", "year": 2024}
+      ]
+    }
+  ]
+}
