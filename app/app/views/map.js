@@ -767,7 +767,7 @@ App.Views.Map = Backbone.View.extend({
                 if (agentId in mainAllocation) {
                     if (self.state.getEditMode() === 1)
                         MapTaskController.updateTaskRendering(mainAllocation[agentId], self.MarkerColourEnum.GREEN);
-                    if (!agent.isWorking())
+                    if (!agent.isWorking() || agent.isOrderWaiting())
                         self.drawAllocation(mainLineId, "green", agentId, mainAllocation[agentId]);
                     else
                         self.hidePolyline(mainLineId);
@@ -863,7 +863,9 @@ App.Views.Map = Backbone.View.extend({
         var polyline = this.$el.gmap("get", "overlays > Polyline", [])[lineId];
 
 
-        var route = agent ? (isTempLine ? agent.getTempRoute() : agent.getRoute()) : null;
+        // A drone that hasn't had its order yet still flies its old route: draw the one it is told to fly, fainter
+        var ordered = !!agent && !isTempLine && agent.isOrderWaiting() && this.state.getEditMode() !== 2;
+        var route = agent ? (isTempLine || ordered ? agent.getTempRoute() : agent.getRoute()) : null;
         // An allocation can exist before its route does (for example a high-res revisit allocated while another is
         // still running): hide the line until there is a route, instead of throwing and stopping the state updates
         if (!route || !route.length) {
@@ -894,6 +896,8 @@ App.Views.Map = Backbone.View.extend({
             } else {
                 polyline.setOptions({icons: [this.polylineIcon]});
             }
+
+            if (agent.getContact() && !isTempLine) polyline.setOptions({strokeOpacity: ordered ? 0.35 : 0.8});
 
             //Show polyline if currently hidden.
             if (!polyline.getMap())

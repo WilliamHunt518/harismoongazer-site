@@ -46,15 +46,16 @@ App.Views.Graph = Backbone.View.extend({
                 var tempTime = 0;
 
                 if(!agent.isWorking()) {
+                    // An allocation can be there before its route is
                     var dist, endPoint;
-                    if (mainTask) {
+                    if (mainTask && agent.getRoute().length) {
                         endPoint = agent.getRoute()[agent.getRoute().length - 1];
                         dist = google.maps.geometry.spherical.computeDistanceBetween(agent.getPosition(), _.position(endPoint.latitude, endPoint.longitude));
                         mainTime = dist / agent.getSpeed();
                         if (mainTime > maxTime)
                             maxTime = mainTime;
                     }
-                    if (tempTask) {
+                    if (tempTask && agent.getTempRoute().length) {
                         endPoint = agent.getTempRoute()[agent.getTempRoute().length - 1];
                         dist = google.maps.geometry.spherical.computeDistanceBetween(agent.getPosition(), _.position(endPoint.latitude, endPoint.longitude));
                         tempTime = dist / agent.getSpeed();

@@ -22,6 +22,7 @@ App.Models.Agent = App.Models.MObject.extend({
         type: "standard",
         visible: false,
         coordQueue: [],
+        contact: null,
         agentTeam: [],
 
     },
@@ -61,6 +62,16 @@ App.Models.Agent = App.Models.MObject.extend({
     },
     isTimedOut: function () {
         return this.get("timedOut");
+    },
+    /**
+     * With a link model (the scenario's "communication"): {up, age, orderWaiting}. up: a message could reach it now;
+     * age: how many seconds old what we know of it is; orderWaiting: it hasn't answered the last order. Otherwise null.
+     */
+    getContact: function () {
+        return this.get("contact");
+    },
+    isOrderWaiting: function () {
+        return !!this.get("contact") && this.get("contact").orderWaiting;
     },
     getManuallyControlled: function () {
         return this.get("manuallyControlled");

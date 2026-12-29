@@ -139,6 +139,15 @@ div.labels {
 	background-color: rgba(255, 255, 255, 0.75);
 }
 
+/* A drone not heard from lately, or that hasn't answered an order (MapAgentController.updateAgentContact) */
+div.labels_contact {
+	font-size: 12px;
+	line-height: 1.25;
+	color: #7a3e00;
+	background-color: rgba(255, 244, 224, 0.92);
+	border-left: 3px solid #e08a00;
+}
+
 div.labels_select {
 	border: 1px #717B87 solid;
 	-moz-box-shadow: rgba(0, 0, 0, 0.4) 0 2px 4px;

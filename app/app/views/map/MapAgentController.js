@@ -25,6 +25,7 @@ var MapAgentController = {
         this.onAgentMarkerDragEnd = _.bind(this.onAgentMarkerDragEnd, context);
         this.taskNear = _.bind(this.taskNear, context);
         this.updateAgentMarkerIcon = _.bind(this.updateAgentMarkerIcon, context);
+        this.updateAgentContact = _.bind(this.updateAgentContact, context);
         this.updateAgentMarkerVisibility = _.bind(this.updateAgentMarkerVisibility, context);
         this.updateAllAgentMarkerIcons = _.bind(this.updateAllAgentMarkerIcons, context);
         this.drawAgentBattery = _.bind(this.drawAgentBattery, context);
@@ -476,7 +477,25 @@ var MapAgentController = {
             });
             MapAgentController.drawAgentBattery(markerImgEl.parent(), agent);
         }
-
+        MapAgentController.updateAgentContact(agent, marker);
+    },
+    /**
+     * A drone that nobody has heard from lately is drawn where it was then, and fades; its label says how long ago that
+     * was, and whether it still has an order coming. Only with a link model: otherwise a drone has no contact.
+     */
+    updateAgentContact: function (agent, marker) {
+        var contact = agent.getContact();
+        if (!contact) return;
+        var old = contact.age >= 1, label = agent.getId();
+        if (old) label += "<br>heard " + (contact.age < 60 ? Math.floor(contact.age) + " s" : Math.floor(contact.age / 60) + " min") + " ago";
+        if (contact.orderWaiting) label += "<br>order waiting";
+        if (marker.contactLabel === label) return;
+        marker.contactLabel = label;
+        marker.setOptions({
+            labelContent: label,
+            labelClass: old || contact.orderWaiting ? "labels labels_contact" : "labels",
+            opacity: old ? Math.max(0.35, 0.8 - contact.age / 100) : 1
+        });
     },
     updateAgentMarkerVisibility: function (agent) {
         var marker = this.$el.gmap("get", "markers")[agent.getId()];
