@@ -19,7 +19,7 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 a:hover{color:var(--accent-ink)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
@@ -42,7 +42,11 @@ header.top .wrap{display:flex;align-items:center;gap:24px;padding-block:8px}
 .brand{display:flex;align-items:center;gap:14px;flex:none}
 .brand img{display:block;width:auto;height:76px}
 .brand .haris{height:80px}
-@media (max-width:860px){.brand{gap:10px}.brand img{height:61px}.brand .haris{height:64px}}
+/* Eardstapa joins the other two from its own section on */
+.brand .eard{visibility:hidden;opacity:0;margin-left:calc(-14px - var(--ew));--ew:72px;transform:translateY(8px);transition:opacity .35s,transform .35s,margin-left .35s,visibility .35s}
+.brand.has-eard .eard{visibility:visible;opacity:1;margin-left:0;transform:none}
+@media (prefers-reduced-motion:reduce){.brand .eard{transition:none}}
+@media (max-width:860px){.brand{gap:10px}.brand img{height:61px}.brand .haris{height:64px}.brand .eard{margin-left:calc(-10px - 58px)}}
 nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
 nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
 nav a:hover{color:var(--ink)}
@@ -76,11 +80,13 @@ nav a:hover{color:var(--ink)}
 .hero-bg video{position:absolute;top:0;height:100%;object-fit:cover;object-position:70% 70%}
 .hero-bg .b1{left:0;width:40%;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
 .hero-bg .b2{left:30%;width:40%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
-.hero-bg .b3{left:60%;width:40%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.hero-bg .b3{left:60%;width:40%;object-position:60% 60%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.74) 0%,rgba(255,255,255,.7) 42%,rgba(255,255,255,.4) 58%,rgba(255,255,255,.25) 100%)}
-@media (max-width:860px){.hero-bg{position:relative;inset:auto;z-index:0;aspect-ratio:12/5}.hero-bg::after{display:none}}
+@media (max-width:860px){.hero-bg::after{background:rgba(255,255,255,.86)}}
 @media (prefers-reduced-motion:reduce){.hero-bg video{display:none}}
-@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:32px;padding-block:40px 24px}}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:28px;padding-block:36px 32px}.hero .console{aspect-ratio:4/3}}
+@media (max-width:600px){.hero .console{aspect-ratio:1}}
+.hero .eyebrow{margin-bottom:10px}
 
 .facts{border-block:1px solid var(--line)}
 .facts .wrap{padding-block:22px}
@@ -173,13 +179,15 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media (prefers-reduced-motion:reduce){.stage img{transition:none}}
 .fbrand{display:inline-flex;align-items:center;gap:12px}
 .fbrand img{flex:none}
+.sec-logo{display:block;margin-bottom:18px}
 </style>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img class="haris" src="img/haris.svg" width="80" height="80" alt="HARIS"><img src="img/moongazer.svg" width="72" height="76" alt="Moongazer"></a>
+    <a class="brand" href="#top"><img class="haris" src="img/haris.svg" width="80" height="80" alt="HARIS"><img src="img/moongazer.svg" width="72" height="76" alt="Moongazer"><img class="eard" src="img/eardstapa.svg" width="72" height="76" alt="Eardstapa"></a>
     <nav aria-label="Sections">
       <a href="#features">Features</a>
+      <a href="#eardstapa">3D</a>
       <a href="#showcase">Showcase</a>
       <a href="#research">Research</a>
       <a href="#start">Use it</a>
@@ -194,7 +202,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div class="hero-bg" aria-hidden="true">
     <video class="b1" src="media/hero_village.mp4" poster="media/hero_village.jpg" muted loop playsinline autoplay preload="metadata" tabindex="-1"></video>
     <video class="b2" src="media/hero_delivery.mp4" poster="media/hero_delivery.jpg" muted loop playsinline autoplay preload="metadata" tabindex="-1"></video>
-    <video class="b3" src="media/hero_cliffs.mp4" poster="media/hero_cliffs.jpg" muted loop playsinline autoplay preload="metadata" tabindex="-1"></video>
+    <video class="b3" src="media/hero_world.mp4" poster="media/hero_world.jpg" muted loop playsinline autoplay preload="metadata" tabindex="-1"></video>
   </div>
   <div class="wrap">
     <div>
@@ -220,12 +228,32 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   </div>
 </div>
 
-<div class="wrap shot">
+<div class="wrap shot" id="film">
   <figure>
-    <video src="media/overview.mp4" poster="media/overview.webp" width="1600" height="900" muted loop playsinline autoplay aria-label="HARIS operator view in recorded runs of several features, including trucks and boats at work on real terrain"></video>
-    <figcaption>The operator view, in recorded runs of several features. <a href="media/tour.mp4">Watch the feature tour</a></figcaption>
+    <video src="media/film.mp4" poster="media/film.jpg" width="1600" height="900" controls muted loop playsinline autoplay aria-label="The HARIS web app: planning a search with twelve drones, the camera wall, map lenses, scan triage, one drone in first person and a prediction for the mission"></video>
+    <figcaption>HARIS in use: twelve drones and one operator, in the browser.</figcaption>
   </figure>
 </div>
+
+<section class="block" id="places" style="padding-bottom:0">
+  <div class="wrap">
+    <article class="feature" id="seaairland">
+      <div class="text">
+        <span class="tag">Sea, air and land</span>
+        <h3>Drones, trucks and boats in real places</h3>
+        <p>HARIS builds its terrain from map data. Trucks are quick on roads and slow over open ground, boats keep to the water, and drones fly straight.</p>
+        <a class="paper" href="https://haris-moongazer.fly.dev/play?scenario=SeaAirLand/Itchen.json">Play it</a>
+      </div>
+      <div class="media">
+        <div class="seg" role="group" aria-label="View" data-switch="sal">
+          <button aria-pressed="true" data-src="media/sal_reel.mp4">On the map</button>
+          <button aria-pressed="false" data-src="media/place_3d.mp4">Unreal Engine visualisation</button>
+        </div>
+        <figure class="stage"><video id="sal" src="media/sal_reel.mp4" poster="media/sal_reel.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="Lyndhurst, Beachy Head and Windermere in turn, with drones, trucks and boats at work"></video><img id="sal-img" hidden width="1600" height="900" alt=""></figure>
+      </div>
+    </article>
+  </div>
+</section>
 
 <section class="block" id="features">
   <div class="wrap">
@@ -234,24 +262,12 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <h2>Experimentally validated design choices</h2>
       <p>The design choices in HARIS come from real experiments and work with partners. See some of them below.</p>
     </div>
-
-    <article class="feature" id="roles">
-      <div class="text">
-        <span class="tag">Multiple roles</span>
-        <h3>An operator and an analyst on one swarm</h3>
-        <p>Several people can work on one live simulation, each in their own role. In the hurricane response, the operator plans the search while the analyst reviews what the drones find. A blurry scan can be sent back for a sharper image, which pulls a drone off its search, and once the analyst triages a casualty, the rescue trucks set off on the operator's map.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the chapter</a>
-      </div>
-      <div class="media">
-        <figure class="stage"><video id="roles-v" src="media/roles.mp4" poster="media/roles.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="Two screens of one simulation, the one in use shown large: the operator draws search areas and allocates drones; the analyst asks for a sharper image of a blurry scan, a drone turns back for it, the detector marks the person in the sharp image, the analyst triages it and rescue trucks set off"></video></figure>
-      </div>
-    </article>
-    <article class="feature flip" id="predict">
+    <article class="feature" id="predict">
       <div class="text">
         <span class="tag">Predictive formal modelling</span>
         <h3>See the effect of adding or removing a drone</h3>
         <p>HARIS predicts when the mission will finish, and how that changes with one drone more or one fewer. See our study on how this affects operators.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-user-study-predictive-modelling/">Read the paper</a>
+        <a class="paper" href="https://williamhunt.uk/papers/paper-user-study-predictive-modelling/">Read the paper (ACM THRI 2025)</a>
       </div>
       <div class="media">
         <div class="seg" role="group" aria-label="Study condition" data-switch="pfm">
@@ -262,71 +278,48 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <figure class="stage"><video id="pfm" src="media/pfm_live.mp4" poster="media/pfm_live.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="Delivery mission with estimated completion time, mission cost and Add or Remove Agent buttons"></video></figure>
       </div>
     </article>
-
-    <article class="feature" id="seaairland">
-      <div class="text">
-        <span class="tag">Sea, air and land</span>
-        <h3>Drones, trucks and boats on real terrain</h3>
-        <p>Given some prep time, a script builds a road, track and water map of any area from OpenStreetMap, which can be checked and edited before use. Ground vehicles then drive fast on roads, slower on tracks and crawl over open ground; boats keep to rivers, lakes and the sea; drones fly straight.</p>
-        <p class="used"><b>New in Moongazer.</b> Five ready-made areas: the River Itchen, the cliffs at Beachy Head, Windermere, the village of Lyndhurst, and Southampton Common.</p>
-        <a class="paper" href="https://haris-moongazer.fly.dev/play?scenario=SeaAirLand/Itchen.json">Play it</a>
-      </div>
-      <div class="media">
-        <figure class="stage"><video id="sal" src="media/sal_reel.mp4" poster="media/sal_reel.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="Three areas in turn: in Lyndhurst the operator pans and draws a search area and trucks drive the village roads; at Beachy Head the operator draws patrols along the cliff edge for the boats; on Windermere boats sail to reports on the water"></video></figure>
-      </div>
-    </article>
-
-    <article class="feature flip" id="lenses">
-      <div class="text">
-        <span class="tag">Operator lenses</span>
-        <h3>Only the information the operator needs</h3>
-        <p>Fully configurable interface with layers for uncertainty, comms range, predicted paths, explored ground or hazards. Each can be locked on, locked off or left to the operator.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the paper</a>
-      </div>
-      <div class="media">
-        <div class="seg" role="group" aria-label="Lens" data-switch="lens" data-sync>
-          <button aria-pressed="false" data-src="media/lensloop_none.mp4">None</button>
-          <button aria-pressed="true" data-src="media/lensloop_uncertainty.mp4">Uncertainty</button>
-          <button aria-pressed="false" data-src="media/lensloop_commsrange.mp4">Comms range</button>
-          <button aria-pressed="false" data-src="img/lens_prediction.webp">Path prediction</button>
-          <button aria-pressed="false" data-src="media/lensloop_explored.mp4">Explored</button>
-          <button aria-pressed="false" data-src="media/lensloop_hazard.mp4">Hazards</button>
-        </div>
-        <figure class="stage"><video id="lens" src="media/lensloop_uncertainty.mp4" poster="media/lensloop_uncertainty.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="The same recorded run with the selected lens on the map"></video><img id="lens-img" hidden width="1100" height="935" alt="Map of the swarm with predicted paths drawn"></figure>
-      </div>
-    </article>
-
-    <article class="feature" id="triage">
+    <article class="feature flip" id="rescue">
       <div class="text">
         <span class="tag">Scan review and triage</span>
-        <h3>Subswarms with separate roles</h3>
-        <p>The operator commands an aerial swarm and triages casualties. Ground vehicles then serve them in that order on their own.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the paper</a>
+        <h3>Check each picture and set its priority</h3>
+        <p>Drones search and send back pictures. The operator, or a separate analyst, checks each one, asks for a sharper image if it is too blurry to call, and triages it. Rescue trucks then set off in that order.</p>
+        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the paper (Elsevier 2024)</a>
+        <a class="paper" href="https://williamhunt.uk/papers/paper-visualisation-quality/">Read the paper (IEEE RO-MAN 2023)</a>
       </div>
       <div class="media">
-        <figure class="stage"><video id="tri" src="media/tri.mp4" poster="media/tri.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="Drones scan possible casualties while ground vehicles drive to the targets the operator has triaged"></video></figure>
+        <div class="seg" role="group" aria-label="Part of the task" data-switch="rescue-v">
+          <button aria-pressed="true" data-src="media/roles.mp4">Two players</button>
+          <button aria-pressed="false" data-src="media/tri.mp4">One operator</button>
+          <button aria-pressed="false" data-src="media/resolution.mp4">Sharper images</button>
+        </div>
+        <figure class="stage"><video id="rescue-v" src="media/roles.mp4" poster="media/roles.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="An operator plans the search while an analyst checks scans"></video><img id="rescue-v-img" hidden width="1600" height="900" alt=""></figure>
       </div>
     </article>
-
-
-    <article class="feature flip" id="resolution">
+    <article class="feature" id="view">
       <div class="text">
-        <span class="tag">Variable information quality</span>
-        <h3>Sharper scans, at a cost</h3>
-        <p>Drones send back compressed images of what they find. We let operators request higher quality at an overhead.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-visualisation-quality/">Read the paper</a>
+        <span class="tag">Flexible interface</span>
+        <h3>Lenses that change on demand</h3>
+        <p>The operator switches lenses on the map to see uncertainty, radio range, explored ground or hazards, and only when they are needed. With a large swarm, another lens merges the drones into teams that can be commanded as one.</p>
+        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the paper (Elsevier 2024)</a>
+        <a class="paper" href="https://williamhunt.uk/papers/paper-adaptive-workload/">Read the paper (arXiv 2024)</a>
       </div>
       <div class="media">
-        <figure class="stage"><video id="res" src="media/resolution.mp4" poster="media/resolution.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="A drone finds a target, the operator opens its compressed image, requests a high-resolution one, then classifies it"></video></figure>
+        <div class="seg" role="group" aria-label="What the map shows" data-switch="view-v">
+          <button aria-pressed="true" data-src="media/lensloop_uncertainty.mp4">Uncertainty</button>
+          <button aria-pressed="false" data-src="media/lensloop_commsrange.mp4">Radio range</button>
+          <button aria-pressed="false" data-src="media/lensloop_explored.mp4">Explored</button>
+          <button aria-pressed="false" data-src="media/lensloop_hazard.mp4">Hazards</button>
+          <button aria-pressed="false" data-src="media/heat_lens.mp4">Teams</button>
+        </div>
+        <figure class="stage"><video id="view-v" src="media/lensloop_uncertainty.mp4" poster="media/lensloop_uncertainty.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="The map with the chosen layer"></video><img id="view-v-img" hidden width="1600" height="900" alt=""></figure>
       </div>
     </article>
-
-    <article class="feature" id="programmer">
+    <article class="feature flip" id="programmer">
       <div class="text">
         <span class="tag">Drone programmer</span>
         <h3>One simple behaviour for every robot</h3>
         <p>Robots can be given their own rules, with only local knowledge and limited communication range.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the paper</a>
+        <a class="paper" href="https://williamhunt.uk/papers/paper-digital-twin/">Read the paper (Elsevier 2024)</a>
       </div>
       <div class="media">
         <div class="seg" role="group" aria-label="Communication" data-switch="prog">
@@ -337,21 +330,61 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <figure class="stage"><video id="prog" src="media/prog_live.mp4" poster="media/prog_live.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="Programmed drones, close up, as the operator adds waypoints"></video></figure>
       </div>
     </article>
+  </div>
+</section>
 
-    <article class="feature flip" id="abstraction">
+<section class="block" id="eardstapa" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <img class="sec-logo" src="img/eardstapa.svg" width="99" height="105" alt="Eardstapa logo: a weary wanderer with a helmet and shield, looking down">
+      <p class="eyebrow">New in Moongazer</p>
+      <h2>Eardstapa: see the mission in 3D</h2>
+      <p>Eardstapa is an Unreal Engine companion to HARIS. The name is Old English for "earth-stepper", a wanderer.</p>
+    </div>
+    <article class="feature" id="world">
       <div class="text">
-        <span class="tag">Adaptive abstraction</span>
-        <h3>From single drones to whole teams</h3>
-        <p>A slider turns individual drones into heatmaps of teams. The operator can then command a whole team at once, which lightens their workload.</p>
-        <a class="paper" href="https://williamhunt.uk/papers/paper-adaptive-workload/">Read the paper</a>
+        <span class="tag">The mission in 3D</span>
+        <h3>The mission area in 3D, in any light or weather</h3>
+        <p>Eardstapa builds the real place, with its hills, trees, roads and houses, and draws every vehicle as the mission runs. What a drone sees depends on where it is, the light and the weather.</p>
       </div>
       <div class="media">
-        <div class="seg" role="group" aria-label="Heatmap version" data-switch="heat">
-          <button aria-pressed="true" data-src="media/heat_lens.mp4">Allocation lens</button>
-          <button aria-pressed="false" data-src="media/heat_teams.mp4">Fixed teams</button>
-          <button aria-pressed="false" data-src="media/heat_study.mp4">Original study</button>
+        <div class="seg" role="group" aria-label="Conditions" data-switch="world-v" data-sync>
+          <button aria-pressed="true" data-src="media/world_day.mp4">Day</button>
+          <button aria-pressed="false" data-src="media/world_night.mp4">Night</button>
+          <button aria-pressed="false" data-src="media/world_fog.mp4">Fog at dusk</button>
+          <button aria-pressed="false" data-src="media/world_thermal.mp4">Thermal</button>
         </div>
-        <figure class="stage"><video id="heat" src="media/heat_lens.mp4" poster="media/heat_lens.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" aria-label="Drone teams drawn as coloured clusters flying to mission zones, with an allocation board listing which team covers which mission"></video></figure>
+        <figure class="stage"><video id="world-v" src="media/world_day.mp4" poster="media/world_day.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="A drone flying over Southampton Common in Eardstapa"></video></figure>
+      </div>
+    </article>
+    <article class="feature flip" id="fly">
+      <div class="text">
+        <span class="tag">Take the controls</span>
+        <h3>Fly any drone by hand</h3>
+        <p>The operator can take any drone out of the swarm, fly it through its own camera, and hand it back to its task. HARIS runs the rest of the swarm meanwhile. Trucks and boats can be driven in the same way.</p>
+      </div>
+      <div class="media">
+        <div class="seg" role="group" aria-label="Vehicle" data-switch="fly-v">
+          <button aria-pressed="true" data-src="media/fly_first.mp4">First person</button>
+          <button aria-pressed="false" data-src="media/fly_drone.mp4">Third person</button>
+          <button aria-pressed="false" data-src="media/fly_truck.mp4">Truck</button>
+          <button aria-pressed="false" data-src="media/fly_boat.mp4">Boat</button>
+        </div>
+        <figure class="stage"><video id="fly-v" src="media/fly_first.mp4" poster="media/fly_first.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="A flight over a park and a lake in Eardstapa"></video></figure>
+      </div>
+    </article>
+    <article class="feature" id="wingmen">
+      <div class="text">
+        <span class="tag">Wingman mode (experimental)</span>
+        <h3>Send wingmen to possible casualties</h3>
+        <p>The operator flies the lead aircraft, with small drones ahead. When a possible casualty comes up, the operator chooses whether to send a drone to it. The drone's thermal picture comes back, and the operator decides whether it shows a casualty.</p>
+      </div>
+      <div class="media">
+        <div class="seg" role="group" aria-label="Lead aircraft" data-switch="wing">
+          <button aria-pressed="true" data-src="media/wing_plane.mp4">Plane</button>
+          <button aria-pressed="false" data-src="media/wing_drones.mp4">Lead drone</button>
+        </div>
+        <figure class="stage"><video id="wing" src="media/wing_plane.mp4" poster="media/wing_plane.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="The operator answers yes to sending a drone to a possible casualty, then confirms the person in its thermal picture as a casualty"></video><img id="wing-img" hidden width="1600" height="900" alt=""></figure>
       </div>
     </article>
   </div>
@@ -366,9 +399,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <div class="cta">
         <a class="btn primary" href="https://haris-moongazer.fly.dev/">Play it yourself</a>
         <a class="btn" href="app/">Watch an example</a>
-        <a class="btn" href="https://haris-moongazer.fly.dev/play?scenario=RelayRescue.json">Play Relay Rescue with someone</a>
       </div>
-      <p>Relay Rescue is a two-player search and rescue game: one player sends drone teams out from the hub, the other plans each mission's drones. You are paired with another visitor, or with an AI partner if nobody else is free, and you are always told which.</p>
     </div>
     <a class="showshot" href="https://haris-moongazer.fly.dev/"><img src="img/launch.webp" width="1800" height="1200" loading="lazy" alt="The HARIS showcase: a tile for each feature. Opens the showcase."></a>
   </div>
@@ -382,16 +413,16 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     </div>
     <div class="tbl">
       <table>
-        <thead><tr><th>Year</th><th>Work</th><th>Venue</th><th>HARIS features</th></tr></thead>
+        <thead><tr><th>Year</th><th>Work</th><th>Venue</th></tr></thead>
         <tbody>
-          <tr><td class="y">2026</td><td><a class="t" href="https://williamhunt.uk/papers/paper-swarm-size-workload/">Effects of swarm size variability on operator workload</a><span class="au">W. Hunt, A. Landowska, H. A. Maior, S. D. Ramchurn, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-swarm-size-workload/">About the paper</a> · <a href="https://arxiv.org/pdf/2604.21707">Full paper</a> · <a href="demos/paper-swarm-size-workload/">Watch and play the demo</a></span></td><td>AHFE 2026</td><td>Recorded monitoring episodes with varied swarm size</td></tr>
-          <tr><td class="y">2025</td><td><a class="t" href="https://williamhunt.uk/papers/paper-user-study-predictive-modelling/">A user study evaluation of predictive formal modelling at runtime in human-swarm interaction</a><span class="au">A. O. Abioye, W. Hunt, Y. Gu, E. Schneiders, M. Naiseh, B. Archibald, M. Sevegnani, S. D. Ramchurn, J. E. Fischer, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-user-study-predictive-modelling/">About the paper</a> · <a href="demos/paper-user-study-predictive-modelling/">Watch and play the demo</a></span></td><td>ACM Transactions on Human-Robot Interaction 14(4)</td><td>Predictive what-if, cost panel, placebo predictor</td></tr>
-          <tr><td class="y">2024</td><td><a class="t" href="https://williamhunt.uk/papers/paper-adaptive-workload/">Adaptive human-swarm interaction based on workload measurement using functional near-infrared spectroscopy</a><span class="au">A. O. Abioye, A. Landowska, W. Hunt, H. Maior, S. D. Ramchurn, M. Naiseh, A. Banks, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-adaptive-workload/">About the paper</a> · <a href="https://arxiv.org/pdf/2405.07834">Full paper</a> · <a href="demos/paper-adaptive-workload/">Watch and play the demo</a></span></td><td>arXiv preprint</td><td>Heatmap abstraction, slider, cluster assignment</td></tr>
-          <tr><td class="y">2024</td><td><a class="t" href="https://williamhunt.uk/papers/paper-predictive-formal-modelling-demo/">The effect of predictive formal modelling at runtime on performance in human-swarm interaction</a><span class="au">A. O. Abioye, W. Hunt, Y. Gu, E. Schneiders, M. Naiseh, J. E. Fischer, S. D. Ramchurn, M. D. Soorati, B. Archibald, M. Sevegnani</span><span class="links"><a href="https://williamhunt.uk/papers/paper-predictive-formal-modelling-demo/">About the paper</a> · <a href="https://dl.acm.org/doi/pdf/10.1145/3610978.3640725">Full paper</a> · <a href="demos/paper-predictive-formal-modelling-demo/">Watch and play the demo</a></span></td><td>HRI Companion</td><td>Predictive what-if</td></tr>
-          <tr><td class="y">2024</td><td><a class="t" href="https://williamhunt.uk/papers/paper-digital-twin/">Enabling trustworthiness in human-swarm systems through a digital twin</a><span class="au">M. D. Soorati, M. Naiseh, W. Hunt, K. Parnell, J. Clark, S. D. Ramchurn</span><span class="links"><a href="https://williamhunt.uk/papers/paper-digital-twin/">About the paper</a> · <a href="https://www.sciencedirect.com/science/chapter/edited-volume/pii/B978044315988600008X">Full paper</a> · <a href="demos/paper-digital-twin/">Watch and play the demo</a></span></td><td>Putting AI in the Critical Loop (Elsevier book chapter)</td><td>Lenses, scan review, triage to UGVs, drone programmer</td></tr>
-          <tr><td class="y">2023</td><td><a class="t" href="https://williamhunt.uk/papers/paper-aamas-demo/">Demonstrating performance benefits of human-swarm teaming</a><span class="award">Best demo</span><span class="au">W. Hunt, J. Ryan, A. O. Abioye, S. D. Ramchurn, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-aamas-demo/">About the paper</a> · <a href="https://arxiv.org/pdf/2303.12390">Full paper</a> · <a href="demos/paper-aamas-demo/">Watch and play the demo</a></span></td><td>AAMAS Demo Track</td><td>Progressive-resolution scouting, continuous re-allocation, score</td></tr>
-          <tr><td class="y">2023</td><td><a class="t" href="https://williamhunt.uk/papers/paper-successful-swarms-roman/">Successful swarms: operator situational awareness with modelling and verification at runtime</a><span class="au">Y. Gu, W. Hunt, B. Archibald, M. Xu, M. Sevegnani, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-successful-swarms-roman/">About the paper</a> · <a href="https://eprints.gla.ac.uk/300328/2/300328.pdf">Full paper</a> · <a href="demos/paper-successful-swarms-roman/">Watch and play the demo</a></span></td><td>IEEE RO-MAN</td><td>Runtime PRISM models, delivery and battery</td></tr>
-          <tr><td class="y">2023</td><td><a class="t" href="https://williamhunt.uk/papers/paper-visualisation-quality/">The effect of data visualisation quality and task density on human-swarm interaction</a><span class="au">A. O. Abioye, M. Naiseh, W. Hunt, J. Clark, S. D. Ramchurn, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-visualisation-quality/">About the paper</a> · <a href="https://arxiv.org/pdf/2307.08590">Full paper</a> · <a href="demos/paper-visualisation-quality/">Watch and play the demo</a></span></td><td>IEEE RO-MAN</td><td>On-demand high-resolution revisit</td></tr>
+          <tr><td class="y">2026</td><td><a class="t" href="https://williamhunt.uk/papers/paper-swarm-size-workload/">Effects of swarm size variability on operator workload</a><span class="au">W. Hunt, A. Landowska, H. A. Maior, S. D. Ramchurn, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-swarm-size-workload/">About the paper</a> · <a href="https://arxiv.org/pdf/2604.21707">Full paper</a> · <a href="demos/paper-swarm-size-workload/">Watch and play the demo</a></span></td><td>AHFE 2026</td></tr>
+          <tr><td class="y">2025</td><td><a class="t" href="https://williamhunt.uk/papers/paper-user-study-predictive-modelling/">A user study evaluation of predictive formal modelling at runtime in human-swarm interaction</a><span class="au">A. O. Abioye, W. Hunt, Y. Gu, E. Schneiders, M. Naiseh, B. Archibald, M. Sevegnani, S. D. Ramchurn, J. E. Fischer, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-user-study-predictive-modelling/">About the paper</a> · <a href="demos/paper-user-study-predictive-modelling/">Watch and play the demo</a></span></td><td>ACM Transactions on Human-Robot Interaction 14(4)</td></tr>
+          <tr><td class="y">2024</td><td><a class="t" href="https://williamhunt.uk/papers/paper-adaptive-workload/">Adaptive human-swarm interaction based on workload measurement using functional near-infrared spectroscopy</a><span class="au">A. O. Abioye, A. Landowska, W. Hunt, H. Maior, S. D. Ramchurn, M. Naiseh, A. Banks, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-adaptive-workload/">About the paper</a> · <a href="https://arxiv.org/pdf/2405.07834">Full paper</a> · <a href="demos/paper-adaptive-workload/">Watch and play the demo</a></span></td><td>arXiv preprint</td></tr>
+          <tr><td class="y">2024</td><td><a class="t" href="https://williamhunt.uk/papers/paper-predictive-formal-modelling-demo/">The effect of predictive formal modelling at runtime on performance in human-swarm interaction</a><span class="au">A. O. Abioye, W. Hunt, Y. Gu, E. Schneiders, M. Naiseh, J. E. Fischer, S. D. Ramchurn, M. D. Soorati, B. Archibald, M. Sevegnani</span><span class="links"><a href="https://williamhunt.uk/papers/paper-predictive-formal-modelling-demo/">About the paper</a> · <a href="https://dl.acm.org/doi/pdf/10.1145/3610978.3640725">Full paper</a> · <a href="demos/paper-predictive-formal-modelling-demo/">Watch and play the demo</a></span></td><td>HRI Companion</td></tr>
+          <tr><td class="y">2024</td><td><a class="t" href="https://williamhunt.uk/papers/paper-digital-twin/">Enabling trustworthiness in human-swarm systems through a digital twin</a><span class="au">M. D. Soorati, M. Naiseh, W. Hunt, K. Parnell, J. Clark, S. D. Ramchurn</span><span class="links"><a href="https://williamhunt.uk/papers/paper-digital-twin/">About the paper</a> · <a href="https://www.sciencedirect.com/science/chapter/edited-volume/pii/B978044315988600008X">Full paper</a> · <a href="demos/paper-digital-twin/">Watch and play the demo</a></span></td><td>Putting AI in the Critical Loop (Elsevier book chapter)</td></tr>
+          <tr><td class="y">2023</td><td><a class="t" href="https://williamhunt.uk/papers/paper-aamas-demo/">Demonstrating performance benefits of human-swarm teaming</a><span class="award">Best demo</span><span class="au">W. Hunt, J. Ryan, A. O. Abioye, S. D. Ramchurn, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-aamas-demo/">About the paper</a> · <a href="https://arxiv.org/pdf/2303.12390">Full paper</a> · <a href="demos/paper-aamas-demo/">Watch and play the demo</a></span></td><td>AAMAS Demo Track</td></tr>
+          <tr><td class="y">2023</td><td><a class="t" href="https://williamhunt.uk/papers/paper-successful-swarms-roman/">Successful swarms: operator situational awareness with modelling and verification at runtime</a><span class="au">Y. Gu, W. Hunt, B. Archibald, M. Xu, M. Sevegnani, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-successful-swarms-roman/">About the paper</a> · <a href="https://eprints.gla.ac.uk/300328/2/300328.pdf">Full paper</a> · <a href="demos/paper-successful-swarms-roman/">Watch and play the demo</a></span></td><td>IEEE RO-MAN</td></tr>
+          <tr><td class="y">2023</td><td><a class="t" href="https://williamhunt.uk/papers/paper-visualisation-quality/">The effect of data visualisation quality and task density on human-swarm interaction</a><span class="au">A. O. Abioye, M. Naiseh, W. Hunt, J. Clark, S. D. Ramchurn, M. D. Soorati</span><span class="links"><a href="https://williamhunt.uk/papers/paper-visualisation-quality/">About the paper</a> · <a href="https://arxiv.org/pdf/2307.08590">Full paper</a> · <a href="demos/paper-visualisation-quality/">Watch and play the demo</a></span></td><td>IEEE RO-MAN</td></tr>
         </tbody>
       </table>
     </div>
@@ -438,7 +469,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
 <script>
 // page-top backdrop: the sea, air and land loops run at 4x, so play them slower; the delivery loop is real time
-document.querySelectorAll('.hero-bg video').forEach(v=>{const r=/hero_delivery/.test(v.src)?0.7:0.4;v.defaultPlaybackRate=r;v.playbackRate=r;v.addEventListener('play',()=>{v.playbackRate=r;});});
+document.querySelectorAll('.hero-bg video').forEach(v=>{const r=/hero_world/.test(v.src)?1:/hero_delivery/.test(v.src)?0.7:0.4;v.defaultPlaybackRate=r;v.playbackRate=r;v.addEventListener('play',()=>{v.playbackRate=r;});});
 
 // media switchers: each button shows a video (.mp4) or a still image in the feature's stage
 document.querySelectorAll('[data-switch]').forEach(group=>{
@@ -451,6 +482,13 @@ document.querySelectorAll('[data-switch]').forEach(group=>{
     else if(still){vid.pause();vid.hidden=true;still.src=src;still.hidden=false;}
   }));
 });
+
+// the Eardstapa logo joins the header once its section is reached, and stays below it
+(()=>{
+  const sec=document.getElementById('eardstapa'),brand=document.querySelector('.brand'),head=document.querySelector('header.top');
+  const set=()=>brand.classList.toggle('has-eard',sec.getBoundingClientRect().top<head.offsetHeight+40);
+  addEventListener('scroll',set,{passive:true});addEventListener('resize',set);set();
+})();
 
 // data-cycle: when a clip ends, the next button's clip plays, round and round (the other switchers loop one clip)
 document.querySelectorAll('[data-switch][data-cycle]').forEach(group=>{
