@@ -1,0 +1,353 @@
+{
+  "gameId": "Witsmith: drones talking",
+  "gameDescription": "Three scouts do the nearest free task. When one finds a possible casualty, it tells the drones near it where, and carries on. The fourth waits at the base until it hears, flies there, reports it and comes back. Radios reach 500 m, so a scout far out may not be heard. The Behaviour and Communication tabs under the allocation show both sides.",
+  "comment": "Witsmith stage 5 (docs/witsmith.md, \"Drones talking\"). The map and targets are those of SeaAirLand/Common.json.",
+  "hub": {
+    "lat": 50.928955248687274,
+    "lng": -1.40882186832185
+  },
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "scans",
+      "default": false,
+      "toggleable": false
+    },
+    {
+      "name": "reviewPanel",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "triageButtons",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "uncertaintyRadius": 20.0,
+  "timeLimitSeconds": 900,
+  "deepAllowed": false,
+  "reviewPanel": true,
+  "gameCentre": {
+    "lat": 50.929378522204615,
+    "lng": -1.4080147702592285
+  },
+  "extendedUIOptions": {
+    "predictions": true
+  },
+  "agents": [
+    {
+      "lat": 50.928955248687274,
+      "lng": -1.40922186832185,
+      "type": "quadcopter"
+    },
+    {
+      "lat": 50.928955248687274,
+      "lng": -1.40882186832185,
+      "type": "quadcopter"
+    },
+    {
+      "lat": 50.928955248687274,
+      "lng": -1.4084218683218501,
+      "type": "quadcopter"
+    },
+    {
+      "lat": 50.928955248687274,
+      "lng": -1.4080218683218502,
+      "type": "quadcopter"
+    }
+  ],
+  "hazards": [
+    {
+      "lat": 50.93229829426595,
+      "lng": -1.4090726010153958,
+      "type": 1
+    }
+  ],
+  "targets": [
+    {
+      "lat": 50.929082575328884,
+      "lng": -1.4122195030671403,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT6.png",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT6.png",
+      "real": true
+    },
+    {
+      "lat": 50.932706968098096,
+      "lng": -1.4157600189667985,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT3.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT3.png ",
+      "real": true
+    },
+    {
+      "lat": 50.93443792170355,
+      "lng": -1.4063186432343766,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT3.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT3.png ",
+      "real": false
+    },
+    {
+      "lat": 50.93528985177357,
+      "lng": -1.4016837860566422,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT2.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT2.png ",
+      "real": true
+    },
+    {
+      "lat": 50.93166566028517,
+      "lng": -1.4099449898225114,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT4.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT4.png ",
+      "real": true
+    },
+    {
+      "lat": 50.9337617756191,
+      "lng": -1.4113397385102555,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT5.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT5.png",
+      "real": true
+    },
+    {
+      "lat": 50.92613416693238,
+      "lng": -1.4120907570344254,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT1.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT1.png ",
+      "real": false
+    },
+    {
+      "lat": 50.924795149121294,
+      "lng": -1.4071125771027848,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT1.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT1.png",
+      "real": true
+    },
+    {
+      "lat": 50.92404534912641,
+      "lng": -1.4129705215913102,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT2.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT2.png ",
+      "real": false
+    },
+    {
+      "lat": 50.92194879590028,
+      "lng": -1.4124126221162125,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT5.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT5.png ",
+      "real": false
+    },
+    {
+      "lat": 50.9268992149016,
+      "lng": -1.4055890823823258,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT7.png",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT7.png",
+      "real": true
+    },
+    {
+      "lat": 50.93263936324419,
+      "lng": -1.4068650667178773,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT4.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT4.png ",
+      "real": false
+    }
+  ],
+  "simSpeed": 1.0,
+  "tasks": [
+    {
+      "type": 0,
+      "lat": 50.930555,
+      "lng": -1.412222
+    },
+    {
+      "type": 0,
+      "lat": 50.932755,
+      "lng": -1.415422
+    },
+    {
+      "type": 0,
+      "lat": 50.928555,
+      "lng": -1.413422
+    },
+    {
+      "type": 0,
+      "lat": 50.931955,
+      "lng": -1.407822
+    },
+    {
+      "type": 0,
+      "lat": 50.929555,
+      "lng": -1.405422
+    },
+    {
+      "type": 0,
+      "lat": 50.927155,
+      "lng": -1.406622
+    },
+    {
+      "type": 0,
+      "lat": 50.933355,
+      "lng": -1.404822
+    },
+    {
+      "type": 0,
+      "lat": 50.926555,
+      "lng": -1.410822
+    }
+  ],
+  "communication": {
+    "model": "range",
+    "rangeM": 500,
+    "delayS": 1,
+    "loss": 0.1
+  },
+  "panel": [
+    "behaviour",
+    "communication"
+  ],
+  "plan": {
+    "format": 1,
+    "name": "Tell the medic",
+    "about": "Scouts tell the drones near them what they find; the medic drone goes and reports it.",
+    "places": {},
+    "groups": [
+      {
+        "name": "Scouts",
+        "drones": [
+          "UAV-1",
+          "UAV-2",
+          "UAV-3"
+        ],
+        "behaviour": "scout"
+      },
+      {
+        "name": "Medic",
+        "drones": [
+          "UAV-4"
+        ],
+        "behaviour": "medic"
+      }
+    ],
+    "behaviours": {
+      "scout": {
+        "name": "Scout and tell",
+        "about": "Does tasks; tells the others what it finds.",
+        "rules": [
+          {
+            "when": {
+              "check": "battery-below",
+              "percent": 25
+            },
+            "do": [
+              {
+                "block": "go-home"
+              },
+              {
+                "block": "charge",
+                "percent": 90
+              }
+            ]
+          },
+          {
+            "when": {
+              "check": "found",
+              "within": 50
+            },
+            "do": [
+              {
+                "block": "tell-team",
+                "word": "found",
+                "about": "what I found"
+              }
+            ]
+          },
+          {
+            "do": [
+              {
+                "block": "take-task",
+                "which": "nearest"
+              },
+              {
+                "block": "do-task"
+              }
+            ]
+          }
+        ]
+      },
+      "medic": {
+        "name": "Medic: go when told",
+        "about": "Waits at the base; goes to what it hears of, reports it and comes back.",
+        "rules": [
+          {
+            "when": {
+              "check": "battery-below",
+              "percent": 25
+            },
+            "do": [
+              {
+                "block": "go-home"
+              },
+              {
+                "block": "charge",
+                "percent": 90
+              }
+            ]
+          },
+          {
+            "when": {
+              "check": "heard",
+              "word": "found",
+              "within": 120
+            },
+            "do": [
+              {
+                "block": "fly-to",
+                "place": "it"
+              },
+              {
+                "block": "stay",
+                "seconds": 5
+              },
+              {
+                "block": "report"
+              },
+              {
+                "block": "go-home"
+              }
+            ]
+          },
+          {
+            "do": [
+              {
+                "block": "go-home"
+              },
+              {
+                "block": "stay",
+                "seconds": 5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "name": "Search and report",
+  "about": "Does the nearest free task, stops to report a possible casualty on the way, and goes home to charge in time.",
+  "rules": [
+    { "when": { "check": "battery-below", "percent": 25 }, "do": [{ "block": "go-home" }, { "block": "charge", "percent": 90 }] },
+    { "when": { "check": "found", "within": 50 }, "do": [{ "block": "fly-to", "place": "it" }, { "block": "stay", "seconds": 5 }, { "block": "report" }] },
+    { "do": [{ "block": "take-task", "which": "nearest" }, { "block": "do-task" }] }
+  ]
+}

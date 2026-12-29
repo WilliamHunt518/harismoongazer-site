@@ -1,0 +1,17 @@
+{
+  "name": "Ground vehicle",
+  "movement": "ground",
+  "motion": "rolling",
+  "marker": "UGV",
+  "prefix": "UGV-",
+  "values": {
+    "cruiseSpeed": {"value": 13, "guess": true, "note": "never faster than the scenario's terrain allows where it is"},
+    "topSpeed": {"value": 30, "guess": true},
+    "acceleration": {"value": 2, "guess": true},
+    "turnRate": {"value": 60, "guess": true},
+    "mass": {"value": 2000, "guess": true},
+    "size": {"value": 5, "guess": true},
+    "flightMinutes": {"value": 480, "guess": true, "note": "minutes on one tank or charge"},
+    "flightMinutesAt": {"value": 13, "guess": true}
+  }
+}

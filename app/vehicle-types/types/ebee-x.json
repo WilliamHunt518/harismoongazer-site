@@ -1,0 +1,18 @@
+{
+  "name": "AgEagle eBee X",
+  "category": "fixed-wing",
+  "about": "A hand-launched mapping wing, with its endurance battery.",
+  "sources": {
+    "ageagle": {"title": "eBee X brochure, 2025 (AgEagle, now EagleNXT)", "url": "https://eaglenxt.com/wp-content/uploads/2025/05/eBee-X-2025-brochure-US-LETTER.pdf", "read": "2026-12-29"}
+  },
+  "values": {
+    "cruiseSpeed": {"value": 15, "guess": true, "note": "the brochure gives a range, 11 to 30 m/s"},
+    "topSpeed": {"value": 30, "source": "ageagle", "note": "top of its cruise range"},
+    "stallSpeed": {"value": 9, "guess": true, "note": "just below the 11 m/s that its cruise range starts at"},
+    "mass": {"value": 1.6, "source": "ageagle"},
+    "size": {"value": 1.16, "source": "ageagle", "note": "the wingspan"},
+    "flightMinutes": {"value": 90, "source": "ageagle", "note": "endurance battery and S.O.D.A. camera"},
+    "flightMinutesAt": {"value": 15, "guess": true},
+    "windLimit": {"value": 12.8, "source": "ageagle"}
+  }
+}

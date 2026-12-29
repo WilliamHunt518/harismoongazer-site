@@ -77,7 +77,13 @@ $LAB.setOptions({
     .script("app/views/images.js")
     .script("app/views/review.js")
     .script("app/views/sensorViewer.js")
+    .script("app/flight/sketch.js")
+    .script("app/feeds.js")
+    .script("app/flight/flight.js")
+    .script("app/views/liveView.js")
     .script("app/views/map/MapController.js")
+    .script("app/views/map/dronePopup.js")
+    .script("app/views/map/windBadge.js")
     .script("app/views/map/MapAgentController.js")
     .script("app/views/map/MapTaskHeatmapController.js")
     .script("app/views/map/MapAgentHeatmapController.js")
@@ -91,6 +97,11 @@ $LAB.setOptions({
     .script("app/views/map/MapModuleController.js")
     .script("app/views/map/MapTargetController.js")
     .script("app/views/map/MapImageController.js")
+    .script("app/views/map/MapLinksController.js")
+    .script("app/views/lower.js")
+    .script("app/panels/communication.js")
+    .script("app/portreeve/diagram.js")
+    .script("app/panels/modules.js")
 
 
     // ----- Models -----
@@ -105,6 +116,9 @@ $LAB.setOptions({
     // ----- Main -----
     .script("app/timing.js")
     .script("app/replay.js")
+    .script("app/witsmith/ask.js")
+    .script("app/witsmith/flow.js")
+    .script("app/witsmith/panel.js")
     .script("app/main.js")
 
     .wait(function () {

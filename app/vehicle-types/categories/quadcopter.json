@@ -1,0 +1,22 @@
+{
+  "name": "Quadcopter",
+  "movement": "air",
+  "motion": "momentum",
+  "values": {
+    "cruiseSpeed": {"value": 15, "guess": true},
+    "topSpeed": {"value": 20, "guess": true},
+    "acceleration": {"value": 4, "guess": true, "note": "as in hand flight"},
+    "climbSpeed": {"value": 5, "guess": true},
+    "descentSpeed": {"value": 3, "guess": true},
+    "turnRate": {"value": 100, "guess": true},
+    "maxTilt": {"value": 30, "guess": true},
+    "height": {"value": 30, "guess": true, "note": "the height a 3D companion is told when nothing else is said"},
+    "mass": {"value": 1, "guess": true},
+    "size": {"value": 0.4, "guess": true},
+    "batteryWh": {"value": 70, "guess": true},
+    "flightMinutes": {"value": 35, "guess": true},
+    "flightMinutesAt": {"value": 9, "guess": true},
+    "hoverMinutes": {"value": 30, "guess": true},
+    "windLimit": {"value": 10, "guess": true}
+  }
+}

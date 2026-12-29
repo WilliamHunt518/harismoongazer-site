@@ -1,0 +1,63 @@
+{
+  "gameId": "Communication manager: drones that take the nearest task",
+  "gameDescription": "Dynamic allocation with links of 100 m: each free drone takes the nearest waypoint nobody has, when the hub can tell it. The waypoint 300 m east is out of reach: the drone sent there goes on, then flies back until it is heard, and only then gets its next one.",
+  "communication": {
+    "model": "range",
+    "rangeM": 100,
+    "relay": false
+  },
+  "panel": "communication",
+  "allocationStyle": "dynamic",
+  "allocationMethod": "bestfirst",
+  "hub": {
+    "lat": 50.9289552,
+    "lng": -1.4088219
+  },
+  "gameCentre": {
+    "lat": 50.9289552,
+    "lng": -1.4088219
+  },
+  "uncertaintyRadius": 10,
+  "seed": 7,
+  "agents": [
+    {
+      "lat": 50.9288654,
+      "lng": -1.4089644
+    },
+    {
+      "lat": 50.9288654,
+      "lng": -1.4088219
+    },
+    {
+      "lat": 50.9288654,
+      "lng": -1.4086793
+    }
+  ],
+  "tasks": [
+    {
+      "lat": 50.9289552,
+      "lng": -1.4045461,
+      "type": 0
+    },
+    {
+      "lat": 50.9294942,
+      "lng": -1.4088219,
+      "type": 0
+    },
+    {
+      "lat": 50.9289552,
+      "lng": -1.409677,
+      "type": 0
+    },
+    {
+      "lat": 50.9283264,
+      "lng": -1.4088219,
+      "type": 0
+    },
+    {
+      "lat": 50.9294044,
+      "lng": -1.4081092,
+      "type": 0
+    }
+  ]
+}

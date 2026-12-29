@@ -9,6 +9,8 @@
     <title>HARIS Moongazer</title>
 
     <link rel="stylesheet" href="style.css"/>
+    <link rel="stylesheet" href="app/panels/communication.css"/>
+    <link rel="stylesheet" href="app/portreeve/diagram.css"/>
     <link rel="stylesheet" href="lib/spop/spop.css">
 
     <script>window.HARIS_MAPS_KEY = "%HARIS_MAPS_KEY%";</script>
@@ -22,7 +24,10 @@
     <link rel="stylesheet" href="theme/tokens.css" data-mg-theme/>
     <link rel="stylesheet" href="theme/sandbox.css" data-mg-theme/>
     <link rel="stylesheet" href="theme/lens.css"/>
+    <link rel="stylesheet" href="theme/flight.css"/>
     <link rel="stylesheet" href="theme/viewer.css" data-mg-theme/>
+    <link rel="stylesheet" href="theme/ask.css"/>
+    <link rel="stylesheet" href="theme/behaviour-panel.css">
     <!-- Classic look (?look=classic or the launch page switch) turns the two theme stylesheets off -->
     <script src="theme/look.js"></script>
     <script src="theme/embed.js"></script>
@@ -201,6 +206,10 @@
                 </div>
                 <div class="form-group" id="scan_button_group">
                     <input type="radio" id="scanmode" name="radio" value="scanmode"><label for="scanmode">View Scans</label>
+                </div>
+                <!-- A module's panel, when the mission puts one here (portreeve.sidebar, docs/portreeve.md) -->
+                <div class="form-group" id="module_button_group" style="display: none">
+                    <input type="radio" id="modulemode" name="radio" value="modulemode"><label for="modulemode" id="modulemode_label">Module</label>
                 </div>
             </div>
         </form>
@@ -415,6 +424,8 @@
                 </div>
             </div>
         </div>
+
+        <div id="module_view" class="mg-side-panel"></div>
 
         <div id="scan_view">
             <div id="scan_gallery" class="mg-modern-only"></div>

@@ -1,0 +1,35 @@
+/* The diagram: HARIS's parts in the middle, what is plugged into them on either side (app/portreeve/diagram.js) */
+.pd, .pd * { box-sizing: border-box; }
+.pd { position: relative; display: grid; grid-template-columns: 1fr minmax(200px, 250px) 1fr; column-gap: 76px; align-items: center; }
+.pd svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.pd-side { display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px; align-self: stretch; min-width: 0; }
+.pd-core { background: var(--mg-navy-900); border-radius: var(--mg-radius); padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.pd-haris { color: #fff; font-weight: 600; text-align: center; letter-spacing: .04em; }
+.pd-part { background: var(--mg-surface); border-radius: var(--mg-radius-sm); padding: 7px 14px; min-height: 52px; }
+.pd-part b { display: block; font-size: 14px; font-weight: 600; }
+.pd-part span { display: block; color: var(--mg-muted); font-size: 12px; line-height: 1.3; }
+.pd-module { background: var(--mg-surface); border: 2px solid var(--pd); border-radius: var(--mg-radius); overflow: hidden; font-size: 13px; line-height: 1.35; }
+.pd-title { background: var(--pd); color: #fff; font-weight: 600; font-size: 14px; padding: 4px 11px; overflow-wrap: anywhere; }
+.pd-chip { font-size: 12px; font-weight: 400; margin-left: 8px; opacity: .9; }
+.pd-plug, .pd-note { padding: 5px 11px; }
+.pd-plug + .pd-plug { border-top: 1px solid var(--mg-line); }
+.pd-plug.pd-no, .pd-note, .pd-none { color: var(--mg-muted); }
+.pd-direct { border-style: dashed; }
+.pd-asking { border-style: dotted; }
+.pd-stale { opacity: .7; }
+.pd-wire { fill: none; stroke-width: 2.5; }
+.pd-wire.pd-no { stroke-dasharray: 4 5; opacity: .6; }
+.pd-faded { opacity: .18; }
+.pd-module, .pd-wire { transition: opacity .15s; }
+.pd-box { container-type: inline-size; }
+@container (max-width: 680px) {
+    /* One side only where it is narrow, on a phone or beside the mission map: HARIS on the left, everything else on the right */
+    .pd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 38px; row-gap: 14px; }
+    .pd-core { grid-column: 1; grid-row: 1 / 3; align-self: start; padding: 8px 6px 8px; }
+    .pd-side { grid-column: 2; }
+    .pd-part { padding: 6px 8px; }
+    .pd-part span { display: none; }
+    .pd-part { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .pd-module, .pd-wire { transition: none; } }
+.pd-more { display: inline-block; margin-top: 10px; font-size: 12.5px; }

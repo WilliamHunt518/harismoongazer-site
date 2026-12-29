@@ -1,0 +1,101 @@
+{
+  "gameId": "Communication: hills block the radio",
+  "gameDescription": "Five drones on 2.4 GHz radios over Helvellyn. The ground between two radios takes away signal as hills do (ITU-R P.526's knife edge, \"ground\": true), so the drone watching the cove beyond Striding Edge reaches the hub only through the one on the ridge, and the one watching behind Catstycam to the north-west is out of contact and fades. The links lens and the communication panel show it.",
+  "communication": {
+    "model": "radio",
+    "frequencyMhz": 2400,
+    "powerDbm": 20,
+    "antennaGainDbi": 2,
+    "sensitivityDbm": -100,
+    "ground": true
+  },
+  "panel": "communication",
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "predictions",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "terrain",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "links",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "terrain": {
+    "file": "terrain/Helvellyn.geojson"
+  },
+  "flyingHeight": 30,
+  "hub": {
+    "lat": 54.5297644,
+    "lng": -2.9954972
+  },
+  "gameCentre": {
+    "lat": 54.5276983,
+    "lng": -3.006952
+  },
+  "uncertaintyRadius": 10,
+  "agents": [
+    {
+      "lat": 54.5294949,
+      "lng": -2.9961164
+    },
+    {
+      "lat": 54.5294949,
+      "lng": -2.9958068
+    },
+    {
+      "lat": 54.5294949,
+      "lng": -2.9954972
+    },
+    {
+      "lat": 54.5294949,
+      "lng": -2.9951876
+    },
+    {
+      "lat": 54.5294949,
+      "lng": -2.994878
+    }
+  ],
+  "hazards": [],
+  "targets": [],
+  "tasks": [
+    {
+      "lat": 54.5290458,
+      "lng": -3.0115959,
+      "type": 1
+    },
+    {
+      "lat": 54.5254525,
+      "lng": -3.0038561,
+      "type": 1
+    },
+    {
+      "lat": 54.5227576,
+      "lng": -3.0085,
+      "type": 1
+    },
+    {
+      "lat": 54.5339865,
+      "lng": -3.0201096,
+      "type": 1
+    }
+  ],
+  "seed": 7,
+  "simSpeed": 2.0
+}

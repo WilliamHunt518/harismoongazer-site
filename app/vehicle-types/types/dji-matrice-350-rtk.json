@@ -1,0 +1,23 @@
+{
+  "name": "DJI Matrice 350 RTK",
+  "category": "quadcopter",
+  "about": "With two TB65 batteries and no payload.",
+  "sources": {
+    "dji": {"title": "Matrice 350 RTK, specifications (DJI)", "url": "https://enterprise.dji.com/matrice-350-rtk/specs", "read": "2026-12-29"}
+  },
+  "values": {
+    "cruiseSpeed": {"value": 15, "guess": true},
+    "topSpeed": {"value": 23, "source": "dji"},
+    "climbSpeed": {"value": 6, "source": "dji"},
+    "descentSpeed": {"value": 5, "source": "dji"},
+    "turnRate": {"value": 100, "source": "dji"},
+    "maxTilt": {"value": 30, "source": "dji"},
+    "mass": {"value": 6.47, "source": "dji"},
+    "size": {"value": 0.895, "source": "dji", "note": "diagonal"},
+    "batteryWh": {"value": 526.4, "source": "dji", "note": "2 x 263.2"},
+    "flightMinutes": {"value": 55, "source": "dji", "note": "no payload, no wind"},
+    "flightMinutesAt": {"value": 8, "source": "dji"},
+    "hoverMinutes": {"value": 48, "guess": true},
+    "windLimit": {"value": 12, "source": "dji"}
+  }
+}

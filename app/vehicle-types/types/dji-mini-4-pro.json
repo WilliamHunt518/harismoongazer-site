@@ -1,0 +1,22 @@
+{
+  "name": "DJI Mini 4 Pro",
+  "category": "quadcopter",
+  "about": "Under 250 g, with its standard battery.",
+  "sources": {
+    "dji": {"title": "DJI Mini 4 Pro, specifications (DJI)", "url": "https://www.dji.com/mini-4-pro/specs", "read": "2026-12-29"}
+  },
+  "values": {
+    "cruiseSpeed": {"value": 12, "source": "dji", "note": "fastest in Normal mode"},
+    "topSpeed": {"value": 16, "source": "dji", "note": "Sport mode"},
+    "climbSpeed": {"value": 5, "source": "dji"},
+    "descentSpeed": {"value": 5, "source": "dji"},
+    "maxTilt": {"value": 35, "source": "dji"},
+    "mass": {"value": 0.249, "source": "dji", "note": "\"< 249 g\""},
+    "size": {"value": 0.25, "guess": true},
+    "batteryWh": {"value": 18.96, "source": "dji"},
+    "flightMinutes": {"value": 34, "source": "dji", "note": "no wind"},
+    "flightMinutesAt": {"value": 6, "source": "dji", "note": "21.6 km/h"},
+    "hoverMinutes": {"value": 30, "source": "dji"},
+    "windLimit": {"value": 10.7, "source": "dji"}
+  }
+}

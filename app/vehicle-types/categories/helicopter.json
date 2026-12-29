@@ -1,0 +1,23 @@
+{
+  "name": "Helicopter",
+  "movement": "air",
+  "motion": "momentum",
+  "craft": "helicopter",
+  "prefix": "HELI-",
+  "values": {
+    "cruiseSpeed": {"value": 50, "guess": true},
+    "topSpeed": {"value": 65, "guess": true},
+    "acceleration": {"value": 3, "guess": true},
+    "climbSpeed": {"value": 8, "guess": true},
+    "descentSpeed": {"value": 6, "guess": true},
+    "turnRate": {"value": 40, "guess": true},
+    "maxTilt": {"value": 20, "guess": true},
+    "height": {"value": 100, "guess": true},
+    "mass": {"value": 2500, "guess": true},
+    "size": {"value": 11, "guess": true},
+    "flightMinutes": {"value": 120, "guess": true},
+    "flightMinutesAt": {"value": 50, "guess": true},
+    "hoverMinutes": {"value": 90, "guess": true},
+    "windLimit": {"value": 20, "guess": true}
+  }
+}

@@ -30,3 +30,15 @@
     // Written synchronously, as the <script> tag it replaces was, so the pages' own scripts still find google.maps
     document.write('<script src="' + src.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"><\/script>');
 })();
+
+// Google Maps lays a see-through picture from maps.gstatic.com over each marker, which is what takes the clicks and
+// drags. Where that address can't be reached (a network that blocks it, as in the cloud test computers) the browser
+// draws its broken-picture sign in the marker's corner instead. Put the same see-through picture in its place, from
+// here, so the marker looks as it should and still takes clicks and drags.
+(function () {
+    var CLEAR = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    document.addEventListener("error", function (e) {
+        var img = e.target;
+        if (img && img.tagName === "IMG" && /^https?:\/\/maps\.(gstatic|googleapis)\.com\//.test(img.src)) img.src = CLEAR;
+    }, true);
+})();

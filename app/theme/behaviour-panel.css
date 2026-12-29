@@ -1,0 +1,28 @@
+/* The behaviour panel on the Mission page (app/witsmith/panel.js) */
+.wb { font: 13px "Segoe UI", system-ui, sans-serif; color: #17262f; }
+.wb-list { margin: 0; padding: 0; list-style: none; }
+.wb-row { display: flex; flex-direction: column; gap: 3px; width: 100%; margin: 0 0 6px; padding: 7px 9px; border: 1px solid #d0d7de; border-radius: 8px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.wb-row:hover { border-color: #17406d; }
+.wb-top { display: flex; align-items: center; gap: 8px; }
+.wb-beh { color: #56657f; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wb-battery { flex: 0 0 34px; height: 8px; border: 1px solid #9aa6b2; border-radius: 3px; overflow: hidden; }
+.wb-battery i { display: block; height: 100%; }
+.wb-steps { display: flex; gap: 3px; }
+.wb-steps i { flex: 1; height: 4px; border-radius: 2px; background: #d8dee4; }
+.wb-steps i.on { background: #ffb300; }
+.wb-rule { color: #8a5a0c; font-weight: 600; }
+.wb-doing { color: #26333f; }
+.wb-hint, .wb-empty { color: #56657f; margin: 6px 0; }
+.wb-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.wb-back { padding: 3px 8px; border: 1px solid #9aa6b2; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+.wb-now { margin: 0 0 6px; }
+.wb-flow { max-height: 60%; min-height: 160px; overflow: auto; border: 1px solid #d0d7de; border-radius: 8px; background: #fff; }
+.wb-flow svg { display: block; width: auto; height: auto; max-width: none; transform-origin: 0 0; }
+.wb-flow .ws-f-live > rect { stroke: #ffb300; stroke-width: 5px; }
+.wb h3 { margin: 10px 0 4px; font-size: 13px; }
+.wb-why { margin: 0; padding: 0; list-style: none; }
+.wb-why li { padding: 4px 0; border-top: 1px solid #e3e8ec; }
+.wb-why time { margin-right: 8px; color: #56657f; font-variant-numeric: tabular-nums; }
+.wb-inspect .wb-back { display: none; }
+.wb-inspect .wb-flow { max-height: 70vh; }
+.wb-quiet { color: #56657f; }

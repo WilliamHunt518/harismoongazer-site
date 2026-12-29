@@ -1,0 +1,24 @@
+{
+  "name": "Small wing drone",
+  "category": "fixed-wing",
+  "craft": "plane-drone",
+  "prefix": "DRONE-",
+  "marker": "UAVFixedWing",
+  "about": "A generic small fixed-wing drone, quick enough to keep beside a light aeroplane. No real aircraft.",
+  "values": {
+    "cruiseSpeed": {"value": 30, "guess": true},
+    "topSpeed": {"value": 45, "guess": true},
+    "stallSpeed": {"value": 14, "guess": true},
+    "acceleration": {"value": 4, "guess": true},
+    "climbSpeed": {"value": 6, "guess": true},
+    "descentSpeed": {"value": 6, "guess": true},
+    "maxBank": {"value": 50, "guess": true},
+    "turnRate": {"value": 22, "guess": true, "note": "what 50 degrees of bank gives at 30 m/s"},
+    "height": {"value": 120, "guess": true},
+    "mass": {"value": 5, "guess": true},
+    "size": {"value": 2.5, "guess": true, "note": "the wingspan"},
+    "flightMinutes": {"value": 120, "guess": true},
+    "flightMinutesAt": {"value": 30, "guess": true},
+    "windLimit": {"value": 14, "guess": true}
+  }
+}

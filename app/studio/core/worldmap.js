@@ -5,6 +5,14 @@
 // into one SVG whose user units are world units, so the drawing code never deals with latitude and longitude.
 const SVG_NS = "http://www.w3.org/2000/svg";
 let mapsPromise = null;
+// A marker's see-through Google picture that can't be loaded shows a broken-picture sign; use a local one instead
+// (the same as theme/mapsapi.js does for the other pages).
+document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (img && img.tagName === "IMG" && /^https?:\/\/maps\.(gstatic|googleapis)\.com\//.test(img.src)) {
+        img.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    }
+}, true);
 let mapsRefused = false;   // Google refused the key: maps made later go straight to the grid
 const liveMaps = new Set();
 

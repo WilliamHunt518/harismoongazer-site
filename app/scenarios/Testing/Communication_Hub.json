@@ -4,6 +4,7 @@
   "communication": {
     "model": "hub"
   },
+  "panel": "communication",
   "uIOptions": [
     {
       "name": "monitor",

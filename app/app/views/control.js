@@ -41,7 +41,7 @@ App.Views.Control = Backbone.View.extend({
 				
 				}
 			} else {
-				var batterylevel= model.getBattery();
+				var batterylevel = Math.round(model.getBattery() * 100);       // a simulated drone's battery goes from 0 to 1
 				var img_url = "";
 				if(batterylevel > 75){
 					img_url = "icons/battery_full.png";

@@ -1,0 +1,107 @@
+{
+  "gameId": "Communication manager: radio in ns-3 (Boda)",
+  "gameDescription": "The radio mission, with the links worked out in ns-3 by the module Boda when it runs (modules/boda). Without it, HARIS's own radio model is used, as in Communication_Radio.",
+  "communication": {
+    "model": "radio",
+    "frequencyMhz": 2400,
+    "powerDbm": 0,
+    "antennaGainDbi": 0,
+    "sensitivityDbm": -85
+  },
+  "portreeve": {
+    "modules": {
+      "boda": {
+        "radio": true,
+        "panels": true
+      }
+    }
+  },
+  "panel": "communication",
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "predictions",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "hub": {
+    "lat": 50.928955248687274,
+    "lng": -1.40882186832185
+  },
+  "gameCentre": {
+    "lat": 50.9289552,
+    "lng": -1.4088219
+  },
+  "uncertaintyRadius": 10,
+  "agents": [
+    {
+      "lat": 50.9291352,
+      "lng": -1.4095358
+    },
+    {
+      "lat": 50.9291352,
+      "lng": -1.4092502
+    },
+    {
+      "lat": 50.9291352,
+      "lng": -1.4089646
+    },
+    {
+      "lat": 50.9291352,
+      "lng": -1.4086791
+    },
+    {
+      "lat": 50.9291352,
+      "lng": -1.4083935
+    },
+    {
+      "lat": 50.9291352,
+      "lng": -1.408108
+    }
+  ],
+  "hazards": [],
+  "targets": [],
+  "tasks": [
+    {
+      "lat": 50.9297652,
+      "lng": -1.4088219,
+      "type": 1
+    },
+    {
+      "lat": 50.9305751,
+      "lng": -1.4088219,
+      "type": 1
+    },
+    {
+      "lat": 50.9313851,
+      "lng": -1.4088219,
+      "type": 1
+    },
+    {
+      "lat": 50.932105,
+      "lng": -1.4088219,
+      "type": 0
+    },
+    {
+      "lat": 50.9262555,
+      "lng": -1.4096786,
+      "type": 0
+    },
+    {
+      "lat": 50.9262555,
+      "lng": -1.4079652,
+      "type": 0
+    }
+  ],
+  "seed": 7
+}

@@ -5,6 +5,7 @@
     "model": "range",
     "rangeM": 100
   },
+  "panel": "communication",
   "uIOptions": [
     {
       "name": "monitor",

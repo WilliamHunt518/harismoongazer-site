@@ -1,0 +1,24 @@
+{
+  "name": "Light aeroplane",
+  "category": "fixed-wing",
+  "craft": "plane",
+  "prefix": "PLANE-",
+  "marker": "UAV",
+  "about": "A generic crewed light aeroplane of the size of a four-seat trainer, for flying with small drones as wingmen. No real aircraft.",
+  "values": {
+    "cruiseSpeed": {"value": 50, "guess": true},
+    "topSpeed": {"value": 75, "guess": true},
+    "stallSpeed": {"value": 25, "guess": true},
+    "acceleration": {"value": 3, "guess": true},
+    "climbSpeed": {"value": 4, "guess": true},
+    "descentSpeed": {"value": 6, "guess": true},
+    "maxBank": {"value": 45, "guess": true},
+    "turnRate": {"value": 11, "guess": true, "note": "what 45 degrees of bank gives at 50 m/s"},
+    "height": {"value": 300, "guess": true},
+    "mass": {"value": 1100, "guess": true},
+    "size": {"value": 11, "guess": true, "note": "the wingspan"},
+    "flightMinutes": {"value": 300, "guess": true},
+    "flightMinutesAt": {"value": 50, "guess": true},
+    "windLimit": {"value": 15, "guess": true}
+  }
+}

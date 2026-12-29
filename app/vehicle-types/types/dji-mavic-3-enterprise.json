@@ -1,0 +1,23 @@
+{
+  "name": "DJI Mavic 3 Enterprise",
+  "category": "quadcopter",
+  "about": "The 3E with its EU C1 battery, as sold in Europe.",
+  "sources": {
+    "dji": {"title": "DJI Mavic 3 Enterprise, specifications (DJI)", "url": "https://enterprise.dji.com/mavic-3-enterprise/specs", "read": "2026-12-29"}
+  },
+  "values": {
+    "cruiseSpeed": {"value": 15, "source": "dji", "note": "fastest in Normal mode"},
+    "topSpeed": {"value": 21, "source": "dji", "note": "forwards in Sport mode"},
+    "climbSpeed": {"value": 6, "source": "dji", "note": "Normal mode"},
+    "descentSpeed": {"value": 6, "source": "dji"},
+    "turnRate": {"value": 200, "source": "dji"},
+    "maxTilt": {"value": 30, "source": "dji", "note": "Normal mode"},
+    "mass": {"value": 0.915, "source": "dji"},
+    "size": {"value": 0.38, "source": "dji", "note": "diagonal"},
+    "batteryWh": {"value": 65.15, "source": "dji", "note": "EU C1 battery"},
+    "flightMinutes": {"value": 36, "source": "dji", "note": "EU C1 battery, no wind"},
+    "flightMinutesAt": {"value": 9, "source": "dji", "note": "32.4 km/h"},
+    "hoverMinutes": {"value": 30, "source": "dji", "note": "EU C1 battery"},
+    "windLimit": {"value": 12, "source": "dji", "note": "at take-off and landing"}
+  }
+}

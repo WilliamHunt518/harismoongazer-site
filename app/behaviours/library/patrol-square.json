@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "name": "Patrol a square",
+  "about": "Goes round a square of 120 m from where it is, reports a possible casualty it passes, and goes home to charge in time.",
+  "rules": [
+    { "when": { "check": "battery-below", "percent": 25 }, "do": [{ "block": "go-home" }, { "block": "charge", "percent": 90 }] },
+    { "when": { "check": "found", "within": 40 }, "do": [{ "block": "stay", "seconds": 3 }, { "block": "report" }] },
+    { "do": [{ "block": "fly-by", "metres": 120, "direction": "north" }, { "block": "fly-by", "metres": 120, "direction": "east" }, { "block": "fly-by", "metres": 120, "direction": "south" }, { "block": "fly-by", "metres": 120, "direction": "west" }] }
+  ]
+}

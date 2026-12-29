@@ -1,0 +1,23 @@
+{
+  "name": "Large lead drone",
+  "category": "quadcopter",
+  "craft": "large-drone",
+  "prefix": "LEAD-",
+  "about": "A generic large six-rotor drone that leads small ones. No real aircraft.",
+  "values": {
+    "cruiseSpeed": {"value": 12, "guess": true},
+    "topSpeed": {"value": 20, "guess": true},
+    "acceleration": {"value": 3, "guess": true},
+    "climbSpeed": {"value": 5, "guess": true},
+    "descentSpeed": {"value": 4, "guess": true},
+    "turnRate": {"value": 60, "guess": true},
+    "maxTilt": {"value": 25, "guess": true},
+    "height": {"value": 60, "guess": true},
+    "mass": {"value": 9, "guess": true},
+    "size": {"value": 1.1, "guess": true, "note": "across the rotors"},
+    "flightMinutes": {"value": 35, "guess": true},
+    "flightMinutesAt": {"value": 12, "guess": true},
+    "hoverMinutes": {"value": 40, "guess": true},
+    "windLimit": {"value": 12, "guess": true}
+  }
+}

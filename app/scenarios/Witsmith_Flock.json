@@ -1,0 +1,334 @@
+{
+  "gameId": "Witsmith_Flock",
+  "gameDescription": "Thirteen drones: four leaders take the tasks, the rest keep with whichever leaders move near them, and go home when nobody near them moves. Give tasks as usual. Programmed in Witsmith: open <b>Witsmith</b> to see or change how.",
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "scans",
+      "default": false,
+      "toggleable": false
+    },
+    {
+      "name": "explored",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "hazard",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "predictions",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "uncertainties",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "hub": {
+    "lat": 50.928955248687274,
+    "lng": -1.40882186832185
+  },
+  "communicationConstrained": false,
+  "communicationRange": 250.0,
+  "uncertaintyRadius": 10,
+  "gameCentre": {
+    "lat": 50.929378522204615,
+    "lng": -1.4080147702592285
+  },
+  "agents": [
+    {
+      "lat": 50.9295,
+      "lng": -1.409
+    },
+    {
+      "lat": 50.9301,
+      "lng": -1.40975
+    },
+    {
+      "lat": 50.9302,
+      "lng": -1.4095
+    },
+    {
+      "lat": 50.9303,
+      "lng": -1.40925
+    },
+    {
+      "lat": 50.9303,
+      "lng": -1.40875
+    },
+    {
+      "lat": 50.9302,
+      "lng": -1.4085
+    },
+    {
+      "lat": 50.9301,
+      "lng": -1.40825
+    },
+    {
+      "lat": 50.9291,
+      "lng": -1.40975
+    },
+    {
+      "lat": 50.9292,
+      "lng": -1.4095
+    },
+    {
+      "lat": 50.9293,
+      "lng": -1.40925
+    },
+    {
+      "lat": 50.9293,
+      "lng": -1.40875
+    },
+    {
+      "lat": 50.9292,
+      "lng": -1.4085
+    },
+    {
+      "lat": 50.9291,
+      "lng": -1.40825
+    }
+  ],
+  "hazards": [
+    {
+      "lat": 50.93229829426595,
+      "lng": -1.4090726010153958,
+      "type": 0
+    }
+  ],
+  "targets": [
+    {
+      "lat": 50.92993483453923,
+      "lng": -1.4083502511379038,
+      "type": 0
+    },
+    {
+      "lat": 50.92918290193244,
+      "lng": -1.4116303880113037,
+      "type": 0
+    },
+    {
+      "lat": 50.93029188552423,
+      "lng": -1.4125745255845459,
+      "type": 0
+    },
+    {
+      "lat": 50.93117093909728,
+      "lng": -1.4113943536179931,
+      "type": 0
+    },
+    {
+      "lat": 50.93224606665045,
+      "lng": -1.4123277623551758,
+      "type": 0
+    },
+    {
+      "lat": 50.93334145406898,
+      "lng": -1.4108793694871338,
+      "type": 0
+    },
+    {
+      "lat": 50.93258415193955,
+      "lng": -1.4068131406205566,
+      "type": 0
+    },
+    {
+      "lat": 50.93359839306123,
+      "lng": -1.4084975678819092,
+      "type": 0
+    },
+    {
+      "lat": 50.937373017510055,
+      "lng": -1.39948078155528,
+      "type": 0
+    }
+  ],
+  "comment": "The old GenericAgentPolicy (ProggedWithCom.json, ProggedNoCom.json) rebuilt as a Witsmith plan. The old one picked leaders at random; here the plan names them. docs/witsmith.md, 'The old programmer'.",
+  "tasks": [
+    {
+      "type": 0,
+      "lat": 50.931672991713675,
+      "lng": -1.4100888476949058
+    },
+    {
+      "type": 0,
+      "lat": 50.93197051056372,
+      "lng": -1.4123633609395347
+    },
+    {
+      "type": 0,
+      "lat": 50.93075337596277,
+      "lng": -1.4129641757588707
+    },
+    {
+      "type": 0,
+      "lat": 50.931781180606606,
+      "lng": -1.4152816043477379
+    },
+    {
+      "type": 0,
+      "lat": 50.93086156699484,
+      "lng": -1.416054080544027
+    },
+    {
+      "type": 0,
+      "lat": 50.929617354931835,
+      "lng": -1.4145091281514488
+    },
+    {
+      "type": 0,
+      "lat": 50.92880589435095,
+      "lng": -1.4160969958882652
+    },
+    {
+      "type": 0,
+      "lat": 50.93124023362525,
+      "lng": -1.4173844562154136
+    },
+    {
+      "type": 0,
+      "lat": 50.933485122475076,
+      "lng": -1.4176419482808433
+    },
+    {
+      "type": 0,
+      "lat": 50.93394490561711,
+      "lng": -1.4144232974629722
+    },
+    {
+      "type": 0,
+      "lat": 50.9328360091243,
+      "lng": -1.4136937366109215
+    },
+    {
+      "type": 0,
+      "lat": 50.934485821141116,
+      "lng": -1.4115908847432457
+    },
+    {
+      "type": 0,
+      "lat": 50.93348792388018,
+      "lng": -1.4115084512481357
+    },
+    {
+      "type": 0,
+      "lat": 50.93371781600553,
+      "lng": -1.4116801126250889
+    },
+    {
+      "type": 0,
+      "lat": 50.93466441866604,
+      "lng": -1.4099634988555576
+    }
+  ],
+  "plan": {
+    "format": 1.0,
+    "name": "Leaders and followers",
+    "about": "Leaders do the tasks; followers keep with moving drones near them.",
+    "groups": [
+      {
+        "name": "Leaders",
+        "drones": [
+          "UAV-1",
+          "UAV-2",
+          "UAV-3",
+          "UAV-4"
+        ],
+        "behaviour": "lead"
+      },
+      {
+        "name": "Followers",
+        "drones": [
+          "UAV-5",
+          "UAV-6",
+          "UAV-7",
+          "UAV-8",
+          "UAV-9",
+          "UAV-10",
+          "UAV-11",
+          "UAV-12",
+          "UAV-13"
+        ],
+        "behaviour": "follow"
+      }
+    ],
+    "behaviours": {
+      "lead": {
+        "name": "Leader",
+        "about": "Takes the nearest free task and does it; otherwise waits at home.",
+        "rules": [
+          {
+            "when": {
+              "check": "free-task"
+            },
+            "do": [
+              {
+                "block": "take-task",
+                "which": "nearest"
+              },
+              {
+                "block": "do-task"
+              }
+            ]
+          },
+          {
+            "do": [
+              {
+                "block": "go-home"
+              },
+              {
+                "block": "stay",
+                "seconds": 5
+              }
+            ]
+          }
+        ]
+      },
+      "follow": {
+        "name": "Follower",
+        "about": "Keeps with the moving drones near it; home when none of them moves.",
+        "rules": [
+          {
+            "do": [
+              {
+                "block": "try",
+                "seconds": 600,
+                "do": [
+                  {
+                    "block": "flock",
+                    "within": 100,
+                    "seconds": 600
+                  }
+                ],
+                "else": [
+                  {
+                    "block": "go-home"
+                  },
+                  {
+                    "block": "stay",
+                    "seconds": 5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "panel": "behaviour"
+}

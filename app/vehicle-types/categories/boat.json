@@ -1,0 +1,17 @@
+{
+  "name": "Boat",
+  "movement": "water",
+  "motion": "rolling",
+  "marker": "BoatMarker",
+  "prefix": "BOAT-",
+  "values": {
+    "cruiseSpeed": {"value": 8, "guess": true, "note": "never faster than the scenario's terrain allows where it is"},
+    "topSpeed": {"value": 15, "guess": true},
+    "acceleration": {"value": 1, "guess": true},
+    "turnRate": {"value": 30, "guess": true},
+    "mass": {"value": 1000, "guess": true},
+    "size": {"value": 6, "guess": true},
+    "flightMinutes": {"value": 300, "guess": true, "note": "minutes on one tank or charge"},
+    "flightMinutesAt": {"value": 8, "guess": true}
+  }
+}

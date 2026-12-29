@@ -273,6 +273,7 @@ var MapAgentController = {
              this.updateClickedAgent(null);
          else
              this.updateClickedAgent(agent);
+         App.Flight.offer(this.state, this.views.clickedAgent ? agent : null);
          MapAgentController.updateAllAgentMarkerIcons(false);
     },
     onAgentMarkerRightClick: function (marker) {
@@ -282,10 +283,15 @@ var MapAgentController = {
         this.$el.gmap("openInfoWindow", {minWidth: 300}, marker, function (iw) {
             var property = document.createElement("div");
 
-            property.innerHTML = _.template($("#agent_edit").html(), {
+            // What it is, what it is doing and how it flies (dronePopup.js), then the sandbox's own buttons
+            property.appendChild(App.DronePopup.build(agent, self.state));
+            var buttons = document.createElement("div");
+            buttons.innerHTML = _.template($("#agent_edit").html(), {
                 agent_id: agent.getId(),
                 simulated: agent.isSimulated()
             });
+            $(buttons).find("table").remove();
+            property.appendChild(buttons);
             // Real vehicles (vehicle gateway): link and control state, and Hold / Return home / Resume
             if (agent.get("platform")) {
                 var v = document.createElement("div");

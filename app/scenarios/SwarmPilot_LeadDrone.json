@@ -1,0 +1,124 @@
+{
+ "gameId": "Lead drone and small drones: Southampton Common",
+ "gameDescription": "A large drone leads four small ones over Southampton Common. Click the large one (LEAD-1), press <b>Fly</b> and take the others along. When a possible casualty comes up, choose whether to send a drone to it. Its thermal picture comes back, and you decide what it shows.",
+ "comment": "Possible casualties are offered one at a time (\"ask\", docs/hand-flight.md).",
+ "hub": {
+  "lat": 50.928955248687274,
+  "lng": -1.40882186832185
+ },
+ "uIOptions": [
+  {
+   "name": "monitor",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "editmode",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "scans",
+   "default": false,
+   "toggleable": false
+  },
+  {
+   "name": "reviewPanel",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "triageButtons",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "terrain",
+   "default": true,
+   "toggleable": true
+  }
+ ],
+ "terrain": {
+  "file": "terrain/Common.geojson",
+  "speeds": {
+   "road": 10,
+   "track": 4,
+   "open": 1.5,
+   "water": 6
+  }
+ },
+ "uncertaintyRadius": 20.0,
+ "timeLimitSeconds": 900,
+ "deepAllowed": false,
+ "reviewPanel": true,
+ "gameCentre": {
+  "lat": 50.929378522204615,
+  "lng": -1.4080147702592285
+ },
+ "extendedUIOptions": {
+  "predictions": true
+ },
+ "agents": [
+  {
+   "lat": 50.9205,
+   "lng": -1.409,
+   "model": "large-drone"
+  },
+  {
+   "lat": 50.9203,
+   "lng": -1.4094,
+   "model": "fpv"
+  },
+  {
+   "lat": 50.9203,
+   "lng": -1.4091,
+   "model": "fpv"
+  },
+  {
+   "lat": 50.9203,
+   "lng": -1.4088,
+   "model": "fpv"
+  },
+  {
+   "lat": 50.9203,
+   "lng": -1.4085,
+   "model": "fpv"
+  }
+ ],
+ "hazards": [],
+ "targets": [
+  {
+   "lat": 50.9248,
+   "lng": -1.4074,
+   "type": 1,
+   "highRes": "Complex/Complex - High Res/ComplexHighT1.png",
+   "lowRes": "Complex/Complex - Low Res/ComplexLowT1.png",
+   "real": true
+  },
+  {
+   "lat": 50.9258,
+   "lng": -1.4113,
+   "type": 1,
+   "highRes": "Complex/Complex - High Res/ComplexHighNT2.png",
+   "lowRes": "Complex/Complex - Low Res/ComplexLowNT2.png",
+   "real": false
+  },
+  {
+   "lat": 50.9288,
+   "lng": -1.4094,
+   "type": 1,
+   "highRes": "Complex/Complex - High Res/ComplexHighT7.png",
+   "lowRes": "Complex/Complex - Low Res/ComplexLowT7.png",
+   "real": true
+  }
+ ],
+ "simSpeed": 1.0,
+ "flyingHeight": 40,
+ "handFlight": {
+  "maxSpeed": 12,
+  "minHeight": 10,
+  "maxHeight": 120,
+  "marks": 2000,
+  "ask": true
+ }
+}

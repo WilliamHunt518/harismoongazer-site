@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vehicle types · HARIS</title>
+    <link rel="icon" href="theme/hare.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="theme/tokens.css">
+    <link rel="stylesheet" href="theme/recordings.css">
+    <style>
+        .vt-main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+        .vt-main h2 { margin: 26px 0 10px; font-size: 18px; }
+        .vt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+        .vt-card { background: var(--mg-surface, #fff); border: 1px solid var(--mg-border, #d5dae0); border-radius: 10px; padding: 14px 16px; }
+        .vt-card h3 { margin: 0; font-size: 16px; }
+        .vt-card code { font-size: 12px; user-select: all; }
+        .vt-card p { margin: 6px 0; font-size: 13px; }
+        .vt-card table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .vt-card td { padding: 3px 0; border-top: 1px solid var(--mg-border, #e3e7eb); vertical-align: top; }
+        .vt-card td:nth-child(2) { text-align: right; padding-right: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .vt-card td:nth-child(3) { width: 38%; opacity: .8; }
+        .vt-guess { font-style: italic; }
+    </style>
+</head>
+<body>
+<header class="rc-top">
+    <img src="theme/hare.svg" alt="">
+    <div>
+        <h1>Vehicle types</h1>
+        <p>What each type of drone and vehicle is like. A scenario gives a vehicle one of these with <code>"type"</code>; figures nobody has published are marked as guesses.</p>
+    </div>
+</header>
+<main class="vt-main" id="vt-main"><p role="status">Loading…</p></main>
+<script src="app/vehicle-types.js"></script>
+</body>
+</html>

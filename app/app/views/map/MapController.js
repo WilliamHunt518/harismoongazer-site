@@ -281,6 +281,13 @@ var MapController = {
         $.post("/agents/hubdespawn");
     },
     onViewModePressed: function (viewModeValue) {
+        // A module's panel in the right-hand panel (portreeve.sidebar) is a view of its own, over the map
+        if (viewModeValue === "modulemode") {
+            if (this.state.getEditMode() === 3) MapController.swapMode(1, true);
+            MapModuleController.showSide(true);
+            return;
+        }
+        MapModuleController.showSide(false);
         if (viewModeValue === "monitor")
             MapController.onMonitorModePressed();
         else if (viewModeValue === "editmode")
@@ -360,7 +367,9 @@ var MapController = {
         var limit = $.fromTime( this.state.getTimeLimit());
         // a mission with no game speed of its own (a mission from here) runs in real time
         var speed = Number(this.state.getGameSpeed());
-        var simTime = $.fromTime(this.state.getTime() * (isFinite(speed) && speed > 0 ? speed : 1));
+        // A Portreeve module that runs the clock sends sim time itself: the time is already the simulation's
+        var moduleClock = _.some(this.state.get("modules") || [], function (m) { return m.clock && m.state !== "lost"; });
+        var simTime = $.fromTime(this.state.getTime() * (!moduleClock && isFinite(speed) && speed > 0 ? speed : 1));
         //var simTimeLimit = $.fromTime( this.state.getTimeLimit() * this.state.getGameSpeed());
         $("#game_time").html("Time: " + time + "/" + limit);
         $("#sim_time").html("Sim Time: " + simTime);
@@ -384,6 +393,7 @@ var MapController = {
         } else {
             this.clearRanges();
         }
+        if (window.MapLinksController) MapLinksController.draw(this, window.CommunicationPanel && CommunicationPanel.showsLinks(this.state));
 
         this.drawMarkers();
         this.clearHandledTargetMarkers();

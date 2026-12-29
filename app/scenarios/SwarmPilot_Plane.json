@@ -1,0 +1,107 @@
+{
+ "gameId": "Plane and drones: Lake District",
+ "gameDescription": "A plane with two small fixed-wing drones over the Lake District. Click the plane (PLANE-1), press <b>Fly</b> and take both drones along. When a possible casualty comes up, choose whether to send a drone to it. Its thermal picture comes back, and you decide what it shows.",
+ "comment": "Possible casualties are offered one at a time (\"ask\", docs/hand-flight.md). The hills and roads are not in the repository; build them once with: python tools/world/make_place.py Lakes --at 54.4287,-2.9613 --across 20. Without them the scenario still opens, over flat ground.",
+ "hub": {
+  "lat": 54.4287,
+  "lng": -2.9613
+ },
+ "uIOptions": [
+  {
+   "name": "monitor",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "editmode",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "scans",
+   "default": false,
+   "toggleable": false
+  },
+  {
+   "name": "reviewPanel",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "triageButtons",
+   "default": true,
+   "toggleable": true
+  },
+  {
+   "name": "terrain",
+   "default": true,
+   "toggleable": true
+  }
+ ],
+ "terrain": {
+  "file": "terrain/places/Lakes.geojson",
+  "cellSize": 50,
+  "speeds": {
+   "road": 10,
+   "track": 4,
+   "open": 1.5,
+   "water": 6
+  }
+ },
+ "uncertaintyRadius": 20.0,
+ "timeLimitSeconds": 900,
+ "deepAllowed": false,
+ "reviewPanel": true,
+ "gameCentre": {
+  "lat": 54.42912327351734,
+  "lng": -2.9604255166300644
+ },
+ "extendedUIOptions": {
+  "predictions": true
+ },
+ "agents": [
+  {
+   "lat": 54.385,
+   "lng": -2.9669,
+   "model": "plane"
+  },
+  {
+   "lat": 54.3845,
+   "lng": -2.9676,
+   "model": "plane-drone"
+  },
+  {
+   "lat": 54.3845,
+   "lng": -2.9662,
+   "model": "plane-drone"
+  }
+ ],
+ "hazards": [],
+ "targets": [
+  {
+   "lat": 54.4322,
+   "lng": -2.9486,
+   "type": 1,
+   "highRes": "Complex/Complex - High Res/ComplexHighT1.png",
+   "lowRes": "Complex/Complex - Low Res/ComplexLowT1.png",
+   "real": true
+  },
+  {
+   "lat": 54.4428,
+   "lng": -2.9835,
+   "type": 1,
+   "highRes": "Complex/Complex - High Res/ComplexHighNT2.png",
+   "lowRes": "Complex/Complex - Low Res/ComplexLowNT2.png",
+   "real": false
+  }
+ ],
+ "simSpeed": 1.0,
+ "flyingHeight": 40,
+ "handFlight": {
+  "maxSpeed": 10,
+  "minHeight": 10,
+  "maxHeight": 120,
+  "marks": 6000,
+  "ask": true
+ }
+}

@@ -1,0 +1,25 @@
+/* Cards with what the drones ask people (app/witsmith/ask.js) */
+.wa-over { position: fixed; z-index: 2500; top: 70px; left: 50%; transform: translateX(-50%); width: min(420px, 94vw); max-height: 80vh; overflow: auto; }
+.wa-box { font: 15px/1.4 var(--mg-font); color: var(--mg-text); }
+.wa-card { position: relative; margin: 0 0 10px; padding: 12px 16px 16px; border: 2px solid var(--mg-orange-400); border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(13, 42, 64, .3); overflow: hidden; }
+.wa-card.wa-tell { border-color: #2461bd; }
+.wa-card p { margin: 0; }
+.wa-head { display: flex; justify-content: space-between; font-size: 14px; }
+.wa-left { font-variant-numeric: tabular-nums; }
+.wa-card .wa-text { margin: 6px 0; font-size: 18px; font-weight: 600; }
+.wa-why { font-size: 14px; color: var(--mg-muted); }
+.wa-why:empty { display: none; }
+.wa-card .wa-buttons { display: flex; gap: 10px; margin-top: 12px; }
+.wa-box .wa-buttons button { flex: 1; min-height: 44px; padding: 8px 12px; border: 1px solid var(--mg-navy); border-radius: 8px; background: #fff; color: var(--mg-navy); font: 600 16px var(--mg-font); cursor: pointer; }
+.wa-box .wa-buttons .wa-yes { background: var(--mg-navy); color: #fff; }
+.wa-box .wa-buttons button:disabled { opacity: .5; }
+.wa-box .wa-buttons button:focus-visible { outline: 3px solid var(--mg-orange-400); outline-offset: 1px; }
+.wa-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #e4eaee; }
+.wa-bar i { display: block; height: 100%; background: var(--mg-orange-400); }
+.wa-tell .wa-bar i { background: #2461bd; }
+.wa-past { margin: 0 0 10px; padding: 8px 14px; list-style: none; border: 1px solid var(--mg-line); border-radius: 10px; background: #fff; font-size: 13px; }
+.wa-past li { padding: 4px 0; }
+.wa-past span { display: block; color: var(--mg-muted); }
+.wa-page { max-width: 520px; margin: 0 auto; padding: 16px; }
+.wa-page label { display: block; margin-bottom: 14px; font-size: 14px; }
+.wa-page select { font-size: 16px; padding: 6px; }

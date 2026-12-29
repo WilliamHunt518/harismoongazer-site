@@ -1,0 +1,24 @@
+{
+  "name": "Jet drone",
+  "category": "fixed-wing",
+  "craft": "jet-drone",
+  "prefix": "UCAV-",
+  "marker": "UAV",
+  "about": "A generic fast uncrewed aircraft, a jet's wingman. No real aircraft.",
+  "values": {
+    "cruiseSpeed": {"value": 90, "guess": true, "note": "as in hand flight"},
+    "topSpeed": {"value": 160, "guess": true, "note": "as in hand flight"},
+    "stallSpeed": {"value": 45, "guess": true, "note": "slowest in hand flight"},
+    "acceleration": {"value": 12, "guess": true, "note": "as in hand flight"},
+    "climbSpeed": {"value": 30, "guess": true, "note": "as in hand flight"},
+    "descentSpeed": {"value": 30, "guess": true, "note": "as in hand flight"},
+    "maxBank": {"value": 60, "guess": true, "note": "as in hand flight"},
+    "turnRate": {"value": 11, "guess": true, "note": "what 60 degrees of bank gives at 90 m/s"},
+    "height": {"value": 300, "guess": true},
+    "mass": {"value": 1500, "guess": true},
+    "size": {"value": 7, "guess": true},
+    "flightMinutes": {"value": 90, "guess": true},
+    "flightMinutesAt": {"value": 90, "guess": true},
+    "windLimit": {"value": 25, "guess": true}
+  }
+}

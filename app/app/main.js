@@ -288,6 +288,7 @@ var simulator = {
             this.state.fetch()
                 .done(function () {
                     SimTiming.sync(self.state);
+                    if (App.Lower) App.Lower.update(self.state);
                     if (!self.initialisedState) {
                         self.initialisedState = true;
                         MapController.swapMode(self.state.getEditMode(), false);

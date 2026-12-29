@@ -1,0 +1,257 @@
+{
+  "gameId": "Witsmith_Rescue",
+  "gameDescription": "Five drones search Southampton Common while two rescue crews wait at the hub. Give the drones tasks as usual; when you mark a casualty and give it a priority, the crews go, most urgent first, then come home. The crews are programmed in Witsmith: open <b>Witsmith</b> to see or change how.",
+  "comment": "The SwarmPilot use case (SwarmPilot_Demo.json, usecase.json, old UseCasePolicy) rebuilt as a Witsmith plan: docs/witsmith.md, 'The old programmer'.",
+  "hub": {
+    "lat": 50.928955248687274,
+    "lng": -1.40882186832185
+  },
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "scans",
+      "default": false,
+      "toggleable": false
+    },
+    {
+      "name": "reviewPanel",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "triageButtons",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "terrain",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "terrain": {
+    "file": "terrain/Common.geojson",
+    "speeds": {
+      "road": 10,
+      "track": 4,
+      "open": 1.5,
+      "water": 6
+    }
+  },
+  "uncertaintyRadius": 20.0,
+  "timeLimitSeconds": 900,
+  "deepAllowed": false,
+  "reviewPanel": true,
+  "gameCentre": {
+    "lat": 50.929378522204615,
+    "lng": -1.4080147702592285
+  },
+  "extendedUIOptions": {
+    "predictions": true
+  },
+  "agents": [
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.409
+    },
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.408
+    },
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.407
+    },
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.406
+    },
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.405
+    },
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.41,
+      "movement": "ground"
+    },
+    {
+      "lat": 50.92880002299894,
+      "lng": -1.411,
+      "movement": "ground"
+    }
+  ],
+  "hazards": [
+    {
+      "lat": 50.93229829426595,
+      "lng": -1.4090726010153958,
+      "type": 1
+    }
+  ],
+  "targets": [
+    {
+      "lat": 50.929082575328884,
+      "lng": -1.4122195030671403,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT6.png",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT6.png",
+      "real": true
+    },
+    {
+      "lat": 50.932706968098096,
+      "lng": -1.4157600189667985,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT3.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT3.png ",
+      "real": true
+    },
+    {
+      "lat": 50.93443792170355,
+      "lng": -1.4063186432343766,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT3.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT3.png ",
+      "real": false
+    },
+    {
+      "lat": 50.93528985177357,
+      "lng": -1.4016837860566422,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT2.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT2.png ",
+      "real": true
+    },
+    {
+      "lat": 50.93166566028517,
+      "lng": -1.4099449898225114,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT4.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT4.png ",
+      "real": true
+    },
+    {
+      "lat": 50.9337617756191,
+      "lng": -1.4113397385102555,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT5.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT5.png",
+      "real": true
+    },
+    {
+      "lat": 50.92613416693238,
+      "lng": -1.4120907570344254,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT1.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT1.png ",
+      "real": false
+    },
+    {
+      "lat": 50.924795149121294,
+      "lng": -1.4071125771027848,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT1.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT1.png",
+      "real": true
+    },
+    {
+      "lat": 50.92404534912641,
+      "lng": -1.4129705215913102,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT2.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT2.png ",
+      "real": false
+    },
+    {
+      "lat": 50.92194879590028,
+      "lng": -1.4124126221162125,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT5.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT5.png ",
+      "real": false
+    },
+    {
+      "lat": 50.9268992149016,
+      "lng": -1.4055890823823258,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighT7.png",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowT7.png",
+      "real": true
+    },
+    {
+      "lat": 50.93263936324419,
+      "lng": -1.4068650667178773,
+      "type": 1,
+      "highRes": "Complex/Complex - High Res/ComplexHighNT4.png ",
+      "lowRes": "Complex/Complex - Low Res/ComplexLowNT4.png ",
+      "real": false
+    }
+  ],
+  "simSpeed": 1.0,
+  "flyingHeight": 40,
+  "handFlight": {
+    "maxSpeed": 10,
+    "minHeight": 10,
+    "maxHeight": 120
+  },
+  "plan": {
+    "format": 1.0,
+    "name": "Rescue crews",
+    "about": "The crews take the most urgent rescue, nearest first, and come home after each.",
+    "groups": [
+      {
+        "name": "Rescue crews",
+        "drones": [
+          "UGV-6",
+          "UGV-7"
+        ],
+        "behaviour": "rescue"
+      }
+    ],
+    "behaviours": {
+      "rescue": {
+        "name": "Rescue crew",
+        "about": "As the old UseCasePolicy: most urgent rescue first, home after each.",
+        "rules": [
+          {
+            "when": {
+              "check": "free-task"
+            },
+            "do": [
+              {
+                "block": "take-task",
+                "which": "most urgent"
+              },
+              {
+                "block": "do-task"
+              },
+              {
+                "block": "go-home"
+              }
+            ]
+          },
+          {
+            "do": [
+              {
+                "block": "go-home"
+              },
+              {
+                "block": "stay",
+                "seconds": 5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "panel": "behaviour"
+}

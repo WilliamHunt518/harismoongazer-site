@@ -250,6 +250,21 @@ App.SensorViewer.feedItem = function (f, old) {
 })();
 
 // ---------------------------------------------------------------------------------------------------------------
+// Scans taken by the 3D companion (docs/companion.md): its boxes, and which drone took the picture from what height
+
+App.SensorViewer.addDetectionSource(function (item) {
+    if (!/^companion\/pictures\//.test(item.src || "")) return null;
+    return $.ajax({url: item.src + "/about", dataType: "json"}).then(function (a) {
+        // The entry without a box carries the note, so a picture where nothing was found says it is simulated too
+        var say = {
+            companion: true, chip: "Simulated camera", note: "Simulated picture from " + a.by + ". No real drone took it.",
+            facts: {"Taken by": a.agent, "Height": Math.round(a.height) + " m", "Taken at": "Mission time " + App.SensorViewer.fmtTime(a.time)}
+        };
+        return a.detections.map(function (d) { return _.extend({}, say, d); }).concat([say]);
+    }, function () { return $.Deferred().resolve(null).promise(); });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // Built-in info panels
 
 App.SensorViewer.addInfoPanel({
@@ -273,7 +288,7 @@ App.SensorViewer.addInfoPanel({
         rows.push(["Received", item.receivedAt != null ? "Mission time " + App.SensorViewer.fmtTime(item.receivedAt) : "Before this page opened"]);
         if (item.position) rows.push(["Location", item.position.lat.toFixed(5) + ", " + item.position.lng.toFixed(5)]);
         rows.push(["Status", App.SensorViewer.statusText(item)]);
-        _.each(item.meta || {}, function (v, k) { rows.push([k, v]); });
+        _.each(_.extend({}, item.meta, viewer.detectionMeta && viewer.detectionMeta.facts), function (v, k) { rows.push([k, v]); });
         el.innerHTML = App.SensorViewer.dl(rows);
     }
 });
@@ -317,6 +332,8 @@ App.SensorViewer.detectionsFor = function (item) {
     return $.when.apply($, lists).then(function () {
         var all = [];
         _.each(arguments, function (l) { if (_.isArray(l)) all = all.concat(l); });
+        // Only one detector's boxes on a picture: a Portreeve module's take the place of the 3D companion's own
+        if (_.some(all, function (d) { return d && d.by; })) all = all.map(function (d) { return d && d.companion ? _.omit(d, "box") : d; });
         return {
             detections: all.filter(function (d) { return d && d.box && d.box.length === 4; }),
             meta: _.find(all, function (d) { return d && (d.chip || d.note); }) || null
@@ -391,7 +408,7 @@ App.Views.SensorViewer = Backbone.View.extend({
         if (!App.SensorViewer.modulesSource) {
             App.SensorViewer.modulesSource = true;
             App.SensorViewer.addDetectionSource(function (item) {
-                if (!detected() || !/^images\//.test(item.src || "")) return null;
+                if (!detected() || !/^(images|companion\/pictures)\//.test(item.src || "")) return null;
                 return $.getJSON("/portreeve/detections", {image: item.src}).then(function (r) { return r.detections || []; },
                     function () { return $.Deferred().resolve(null).promise(); });
             });

@@ -1,0 +1,23 @@
+/* The communication panel (app/panels/communication.js), in the lower half of the right-hand side (app/views/lower.js) */
+.mg-comm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mg-comm-model { font-weight: 700; color: var(--mg-navy, #0d2a40); }
+.mg-comm-toggle { font-size: 12px; white-space: nowrap; cursor: pointer; }
+.mg-comm-toggle[hidden] { display: none; }
+.mg-comm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.mg-comm-stats div { background: var(--mg-bg, #f3f6f9); border-radius: 6px; padding: 5px 6px; text-align: center; }
+.mg-comm-stats b { display: block; font-size: 15px; }
+.mg-comm-stats span { font-size: 11px; color: var(--mg-muted, #5b6b7b); }
+.mg-comm-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--mg-muted, #5b6b7b); margin-bottom: 6px; }
+.mg-comm-legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+table.mg-comm-table { width: 100%; border-collapse: collapse; }
+.mg-comm-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--mg-muted, #5b6b7b); padding: 3px 4px; border-bottom: 1px solid var(--mg-line, #d5dde5); }
+.mg-comm-table td { padding: 4px; border-bottom: 1px solid var(--mg-line, #eef1f4); vertical-align: middle; }
+.mg-comm-table tr[data-id] { cursor: pointer; }
+.mg-comm-table tr[data-id]:hover { background: var(--mg-bg, #f3f6f9); }
+.mg-comm-table tr.is-focused { background: #fff4e2; }
+.mg-comm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.mg-comm-ok { background: #2e9b4f; }
+.mg-comm-late { background: #e0a020; }
+.mg-comm-lost { background: #9aa6b2; }
+.mg-comm-bar { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.mg-comm-badge { font-size: 10px; background: #fde7c4; color: #7a4b00; border-radius: 8px; padding: 1px 6px; white-space: nowrap; }

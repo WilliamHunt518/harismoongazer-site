@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Questions from the drones · HARIS</title>
+    <link rel="icon" href="theme/hare.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="theme/tokens.css">
+    <link rel="stylesheet" href="theme/recordings.css">
+    <link rel="stylesheet" href="theme/ask.css">
+</head>
+<body>
+<header class="rc-top">
+    <img src="theme/hare.svg" alt="">
+    <div>
+        <h1>Questions from the drones</h1>
+        <p id="wa-state" role="status">Loading…</p>
+    </div>
+</header>
+<main class="wa-page">
+    <div id="wa-box" class="wa-box"></div>
+</main>
+<script src="app/witsmith/ask.js"></script>
+<script>
+    // people.html?seat=medic is the screen of the people who sit there in the plan
+    const seat = new URLSearchParams(location.search).get("seat") || "operator", state = document.getElementById("wa-state");
+    WitsmithAsk.start({box: document.getElementById("wa-box"), seat: seat, all: true, always: true,
+        fly: id => window.open("sandbox.html?fly=" + encodeURIComponent(id), "haris-mission"),
+        told: p => {
+            const who = p && p.people.filter(x => !x.pretend).map(x => x.name).join(", ");
+            state.textContent = !p ? "HARIS isn't answering. Trying again…" : !who ? "Nobody in the mission's plan sits here (seat “" + seat + "”)." : who + " · " + (p.questions.length ? "" : p.running ? "nothing to answer now" : "the mission isn't running");
+        }});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "Bitcraze Crazyflie 2.1",
+  "category": "quadcopter",
+  "about": "A palm-sized indoor research drone.",
+  "sources": {
+    "bitcraze": {"title": "Crazyflie 2.1 datasheet (Bitcraze)", "url": "https://www.bitcraze.io/documentation/hardware/crazyflie_2_1/crazyflie_2_1-datasheet.pdf", "read": "2026-12-29"}
+  },
+  "values": {
+    "cruiseSpeed": {"value": 1, "guess": true},
+    "topSpeed": {"value": 3, "guess": true},
+    "acceleration": {"value": 3, "guess": true},
+    "climbSpeed": {"value": 1, "guess": true},
+    "descentSpeed": {"value": 0.7, "guess": true},
+    "height": {"value": 1, "guess": true},
+    "mass": {"value": 0.029, "source": "bitcraze"},
+    "size": {"value": 0.13, "source": "bitcraze", "note": "diagonal of 92 x 92 mm between motors"},
+    "batteryWh": {"value": 0.93, "guess": true, "note": "250 mAh in the datasheet, taken as 3.7 V"},
+    "flightMinutes": {"value": 7, "source": "bitcraze"},
+    "flightMinutesAt": {"value": 1, "guess": true},
+    "hoverMinutes": {"value": 7, "source": "bitcraze"},
+    "windLimit": {"value": 2, "guess": true}
+  }
+}

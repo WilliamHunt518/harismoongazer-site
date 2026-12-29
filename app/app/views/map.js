@@ -70,7 +70,11 @@ App.Views.Map = Backbone.View.extend({
             zoom: 15,
             //center: new google.maps.LatLng(50.939025, -1.461583),
             center: new google.maps.LatLng(50.939025, -1.521583),
-            mapTypeId: google.maps.MapTypeId.ROADMAP,
+            // The map type this browser used last (road map the first time)
+            mapTypeId: (function () {
+                try { var t = window.localStorage.getItem("harisMapType"); if (t && _.contains(_.values(google.maps.MapTypeId), t)) return t; } catch (e) { /* no storage */ }
+                return google.maps.MapTypeId.ROADMAP;
+            })(),
             styles: myStyles,
             zoomControl: true,
             zoomControlOptions: {
@@ -218,6 +222,11 @@ App.Views.Map = Backbone.View.extend({
         this.$el.gmap("addControl", "map_buttons_sub", google.maps.ControlPosition.RIGHT_TOP);
 
         this.map = this.$el.gmap("get", "map");
+        // Remember the map type the operator picks, for the next time the page opens
+        google.maps.event.addListener(this.map, "maptypeid_changed", _.bind(function () {
+            var t = this.map.getMapTypeId();
+            if (_.contains(_.values(google.maps.MapTypeId), t)) try { window.localStorage.setItem("harisMapType", t); } catch (e) { /* no storage */ }
+        }, this));
 
         this.tooltip = new LatLngTooltip({map: this.map});
 
@@ -1081,6 +1090,8 @@ App.Views.Map = Backbone.View.extend({
     },
     updateClickedAgent: function (agent) {
         this.views.clickedAgent = agent != null ? agent.getId() : "";
+        if (App.Lower && agent) App.Lower.focus(agent.getId());
+        App.LiveView.show(agent);
         if (agent) {
             this.views.camera.trigger("update");
             this.views.control.trigger("update:agent", agent);

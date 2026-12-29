@@ -1,0 +1,25 @@
+{
+  "name": "HARIS 3-inch quadcopter",
+  "category": "quadcopter",
+  "about": "This project's own two small drones (docs/real-vehicles.md). Figures measured on Drone 1, or set on it.",
+  "sources": {
+    "log48": {"title": "Drone 1's own log 48, a Loiter hold of 136 s in some wind"},
+    "pack": {"title": "Label of the battery pack: 4 cells, 2000 mAh"},
+    "settings": {"title": "tools/vehicles/drone_profile.json, as written to the drone", "read": "2026-12-29"}
+  },
+  "values": {
+    "cruiseSpeed": {"value": 2, "source": "settings", "note": "WP_SPD, set low on purpose"},
+    "topSpeed": {"value": 10, "guess": true},
+    "acceleration": {"value": 2, "guess": true},
+    "climbSpeed": {"value": 1, "source": "settings", "note": "WP_SPD_UP"},
+    "descentSpeed": {"value": 1, "guess": true},
+    "height": {"value": 5, "guess": true},
+    "mass": {"value": 0.6, "guess": true, "note": "not weighed yet"},
+    "size": {"value": 0.18, "guess": true},
+    "batteryWh": {"value": 29.6, "source": "pack"},
+    "hoverMinutes": {"value": 5.7, "source": "log48", "note": "about 21 A from 2000 mAh, down to empty; it lands itself with 25% left"},
+    "flightMinutes": {"value": 5.7, "guess": true, "note": "taken as the same as in the hover"},
+    "flightMinutesAt": {"value": 2, "guess": true},
+    "windLimit": {"value": 6, "guess": true}
+  }
+}

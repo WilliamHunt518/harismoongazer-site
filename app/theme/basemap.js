@@ -49,9 +49,25 @@
     }
     if (!install()) { var iv = setInterval(function () { if (install()) clearInterval(iv); }, 1); }
     var css = document.createElement("style");
-    // Google's "This page can't load Google Maps correctly" box: any div holding its OK button but not the map itself
-    css.textContent = "div:has(.dismissButton):not(:has(.gm-style)){display:none!important}"
-        + ".mg-nokey-note{position:absolute;right:8px;bottom:22px;z-index:2;font:12px/1.3 system-ui,sans-serif;"
+    css.textContent = ".mg-nokey-note{position:absolute;right:8px;bottom:22px;z-index:2;font:12px/1.3 system-ui,sans-serif;"
         + "color:rgba(19,61,91,.7);background:rgba(255,255,255,.7);padding:2px 6px;border-radius:4px;pointer-events:none}";
     document.addEventListener("DOMContentLoaded", function () { document.head.appendChild(css); });
+    // Google's "This page can't load Google Maps correctly" box: hide the box alone, the highest element above its OK button that
+    // is still Google's (no id, not the map's own .gm-style). A rule hiding every div that holds the button blanked the whole page
+    // when the map never loaded, as the map's container and the page around it hold the button too.
+    function hideBox() {
+        var buttons = document.querySelectorAll(".dismissButton");
+        for (var i = 0; i < buttons.length; i++) {
+            var node = buttons[i];
+            while (node.parentElement && node.parentElement !== document.body && !node.parentElement.id
+                   && !node.parentElement.classList.contains("gm-style")) node = node.parentElement;
+            if (node !== document.body && node.style.display !== "none") node.style.display = "none";
+        }
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+        hideBox();
+        new MutationObserver(function (changes) {
+            for (var i = 0; i < changes.length; i++) if (changes[i].addedNodes.length) { hideBox(); return; }
+        }).observe(document.body, {childList: true, subtree: true});
+    });
 })();

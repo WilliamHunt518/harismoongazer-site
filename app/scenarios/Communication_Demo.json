@@ -1,0 +1,131 @@
+{
+  "gameId": "Communication: the web of radio links",
+  "gameDescription": "Nine drones on small 2.4 GHz radios spread out north, east and south-west of the hub. The links lens draws who hears whom, coloured by how many messages are lost, with arrows along the way each drone's messages take to the hub. The drone sent far west loses contact and fades; the panel under the allocation lists every drone's contact and route.",
+  "communication": {
+    "model": "radio",
+    "frequencyMhz": 2400,
+    "powerDbm": 0,
+    "antennaGainDbi": 0,
+    "sensitivityDbm": -85
+  },
+  "panel": "communication",
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "predictions",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "links",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "hub": {
+    "lat": 50.928955248687274,
+    "lng": -1.40882186832185
+  },
+  "gameCentre": {
+    "lat": 50.9289552,
+    "lng": -1.4088219
+  },
+  "uncertaintyRadius": 10,
+  "agents": [
+    {
+      "lat": 50.9288205,
+      "lng": -1.409392
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4092494
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4091069
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4089644
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4088219
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4086793
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4085368
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4083943
+    },
+    {
+      "lat": 50.9288205,
+      "lng": -1.4082518
+    }
+  ],
+  "hazards": [],
+  "targets": [],
+  "tasks": [
+    {
+      "lat": 50.9297637,
+      "lng": -1.4088219,
+      "type": 1
+    },
+    {
+      "lat": 50.9305722,
+      "lng": -1.4088219,
+      "type": 1
+    },
+    {
+      "lat": 50.9313807,
+      "lng": -1.4088219,
+      "type": 1
+    },
+    {
+      "lat": 50.9321892,
+      "lng": -1.4088219,
+      "type": 0
+    },
+    {
+      "lat": 50.9289552,
+      "lng": -1.4071116,
+      "type": 1
+    },
+    {
+      "lat": 50.9292247,
+      "lng": -1.4054013,
+      "type": 1
+    },
+    {
+      "lat": 50.9294942,
+      "lng": -1.4041185,
+      "type": 0
+    },
+    {
+      "lat": 50.9279671,
+      "lng": -1.4103896,
+      "type": 1
+    },
+    {
+      "lat": 50.9284163,
+      "lng": -1.4148079,
+      "type": 0
+    }
+  ],
+  "seed": 7
+}

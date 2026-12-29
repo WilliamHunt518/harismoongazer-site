@@ -1,0 +1,154 @@
+{
+  "gameId": "Movement with physics: wings and quadcopters crossing",
+  "gameDescription": "Three eBee X wings fly east and three quadcopters fly north, crossing over Southampton Common and keeping out of each other's way. After 50 seconds a south-westerly wind gets up: the wings point into it and the quadcopters lean against it. Right-click a drone to see how it flies.",
+  "comment": "Made for a video of the movement work; see docs/physics.md. Each task names the drone that has it from the start.",
+  "seed": 11,
+  "handFlight": true,
+  "portreeve": {
+    "modules": {
+      "*": {
+        "motion": true,
+        "panels": true
+      }
+    }
+  },
+  "hub": {
+    "lat": 50.923,
+    "lng": -1.415
+  },
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "scans",
+      "default": false,
+      "toggleable": false
+    },
+    {
+      "name": "reviewPanel",
+      "default": false,
+      "toggleable": true
+    },
+    {
+      "name": "triageButtons",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "terrain",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "terrain": {
+    "file": "terrain/Common.geojson",
+    "speeds": {
+      "road": 10,
+      "track": 4,
+      "open": 1.5,
+      "water": 6
+    }
+  },
+  "uncertaintyRadius": 20.0,
+  "gameCentre": {
+    "lat": 50.929378522204615,
+    "lng": -1.4080147702592285
+  },
+  "extendedUIOptions": {
+    "predictions": true
+  },
+  "physics": {
+    "wind": {
+      "speed": 7,
+      "from": 225,
+      "gust": 11,
+      "start": 50,
+      "rise": 15
+    },
+    "collisions": false,
+    "avoidance": true,
+    "separation": 8
+  },
+  "timeLimitSeconds": 300,
+  "deepAllowed": false,
+  "reviewPanel": false,
+  "simSpeed": 1.0,
+  "agents": [
+    {
+      "lat": 50.9268,
+      "lng": -1.4235,
+      "type": "ebee-x"
+    },
+    {
+      "lat": 50.9295,
+      "lng": -1.424,
+      "type": "ebee-x"
+    },
+    {
+      "lat": 50.9322,
+      "lng": -1.4235,
+      "type": "ebee-x"
+    },
+    {
+      "lat": 50.9205,
+      "lng": -1.4115,
+      "type": "dji-mavic-3-enterprise"
+    },
+    {
+      "lat": 50.92,
+      "lng": -1.408,
+      "type": "dji-matrice-350-rtk"
+    },
+    {
+      "lat": 50.9205,
+      "lng": -1.4045,
+      "type": "dji-mini-4-pro"
+    }
+  ],
+  "tasks": [
+    {
+      "lat": 50.9328,
+      "lng": -1.3925,
+      "type": 0,
+      "agent": "UAV-1"
+    },
+    {
+      "lat": 50.9292,
+      "lng": -1.392,
+      "type": 0,
+      "agent": "UAV-2"
+    },
+    {
+      "lat": 50.9262,
+      "lng": -1.3925,
+      "type": 0,
+      "agent": "UAV-3"
+    },
+    {
+      "lat": 50.9385,
+      "lng": -1.4048,
+      "type": 0,
+      "agent": "UAV-4"
+    },
+    {
+      "lat": 50.939,
+      "lng": -1.408,
+      "type": 0,
+      "agent": "UAV-5"
+    },
+    {
+      "lat": 50.9385,
+      "lng": -1.4113,
+      "type": 0,
+      "agent": "UAV-6"
+    }
+  ]
+}

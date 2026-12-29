@@ -1,0 +1,101 @@
+{
+  "gameId": "Communication: houses in the way",
+  "gameDescription": "Five drones flying low (10 m) on small 2.4 GHz radios at the edge of Southampton Common, with the hub's antenna at head height beside the houses. Hills and buildings take signal away (\"ground\": true, \"buildings\": true). Over the open common the links are clear, but the hub can't hear past the first rows of houses: the two drones sent into the streets are heard only through the one above the edge of the common, whose antenna clears the roofs. The links lens and the communication panel show it.",
+  "communication": {
+    "model": "radio",
+    "frequencyMhz": 2400,
+    "powerDbm": 0,
+    "antennaGainDbi": 2,
+    "sensitivityDbm": -100,
+    "ground": true,
+    "buildings": true
+  },
+  "panel": "communication",
+  "uIOptions": [
+    {
+      "name": "monitor",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "editmode",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "predictions",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "terrain",
+      "default": true,
+      "toggleable": true
+    },
+    {
+      "name": "links",
+      "default": true,
+      "toggleable": true
+    }
+  ],
+  "terrain": {
+    "file": "terrain/Common.geojson"
+  },
+  "flyingHeight": 10,
+  "hub": {
+    "lat": 50.928955,
+    "lng": -1.4055439
+  },
+  "gameCentre": {
+    "lat": 50.9298533,
+    "lng": -1.4045463
+  },
+  "uncertaintyRadius": 10,
+  "agents": [
+    {
+      "lat": 50.9287753,
+      "lng": -1.4059715
+    },
+    {
+      "lat": 50.9287753,
+      "lng": -1.405829
+    },
+    {
+      "lat": 50.9287753,
+      "lng": -1.4056865
+    },
+    {
+      "lat": 50.9287753,
+      "lng": -1.4055439
+    },
+    {
+      "lat": 50.9287753,
+      "lng": -1.4054014
+    }
+  ],
+  "hazards": [],
+  "targets": [],
+  "tasks": [
+    {
+      "lat": 50.9316499,
+      "lng": -1.4073968,
+      "type": 1
+    },
+    {
+      "lat": 50.930033,
+      "lng": -1.402836,
+      "type": 1
+    },
+    {
+      "lat": 50.9307516,
+      "lng": -1.4002705,
+      "type": 1
+    },
+    {
+      "lat": 50.9334466,
+      "lng": -1.3959948,
+      "type": 1
+    }
+  ],
+  "seed": 7
+}

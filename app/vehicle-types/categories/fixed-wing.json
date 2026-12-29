@@ -1,0 +1,22 @@
+{
+  "name": "Fixed wing",
+  "movement": "air",
+  "motion": "wing",
+  "marker": "UAVFixedWing",
+  "values": {
+    "cruiseSpeed": {"value": 15, "guess": true},
+    "topSpeed": {"value": 25, "guess": true},
+    "stallSpeed": {"value": 10, "guess": true},
+    "acceleration": {"value": 2, "guess": true},
+    "climbSpeed": {"value": 4, "guess": true},
+    "descentSpeed": {"value": 4, "guess": true},
+    "maxBank": {"value": 45, "guess": true},
+    "turnRate": {"value": 35, "guess": true, "note": "what 45 degrees of bank gives at 15 m/s"},
+    "height": {"value": 80, "guess": true},
+    "mass": {"value": 1.6, "guess": true},
+    "size": {"value": 1.2, "guess": true, "note": "the wingspan"},
+    "flightMinutes": {"value": 60, "guess": true},
+    "flightMinutesAt": {"value": 15, "guess": true},
+    "windLimit": {"value": 12, "guess": true}
+  }
+}

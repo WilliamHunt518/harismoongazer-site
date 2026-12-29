@@ -8,6 +8,7 @@
     "antennaGainDbi": 0,
     "sensitivityDbm": -85
   },
+  "panel": "communication",
   "uIOptions": [
     {
       "name": "monitor",

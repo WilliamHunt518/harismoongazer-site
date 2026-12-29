@@ -1,0 +1,23 @@
+{
+  "name": "FPV drone",
+  "category": "quadcopter",
+  "craft": "fpv",
+  "prefix": "DRONE-",
+  "about": "A generic small, quick first-person-view quadcopter, of the five-inch kind. No real aircraft.",
+  "values": {
+    "cruiseSpeed": {"value": 15, "guess": true},
+    "topSpeed": {"value": 35, "guess": true},
+    "acceleration": {"value": 12, "guess": true},
+    "climbSpeed": {"value": 15, "guess": true},
+    "descentSpeed": {"value": 10, "guess": true},
+    "turnRate": {"value": 180, "guess": true},
+    "maxTilt": {"value": 55, "guess": true},
+    "height": {"value": 30, "guess": true},
+    "mass": {"value": 0.65, "guess": true},
+    "size": {"value": 0.22, "guess": true, "note": "across the motors"},
+    "flightMinutes": {"value": 6, "guess": true},
+    "flightMinutesAt": {"value": 15, "guess": true},
+    "hoverMinutes": {"value": 8, "guess": true},
+    "windLimit": {"value": 12, "guess": true}
+  }
+}

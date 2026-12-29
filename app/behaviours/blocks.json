@@ -1,0 +1,69 @@
+{
+  "about": "Every block Witsmith knows. HARIS checks behaviours against this list, and the pages draw blocks from it. docs/witsmith.md",
+  "groups": {
+    "when": "When",
+    "fly": "Fly",
+    "look": "Look and check",
+    "flow": "If, repeat, wait",
+    "people": "Ask a person",
+    "team": "Talk to drones"
+  },
+  "checks": {
+    "battery-below": { "help": "True when the drone's battery is lower than this.", "label": "battery is below {percent} %", "args": { "percent": { "type": "number", "default": 25, "min": 1, "max": 100 } } },
+    "found": { "help": "True when there is a possible casualty this near that nobody has reported.", "label": "I find a possible casualty within {within} m", "args": { "within": { "type": "number", "default": 50, "min": 5, "max": 500 } } },
+    "heard": { "help": "True when a drone near this one said this word in the last so many seconds, and this drone hasn't dealt with it. It is then what “it” means: the place the other drone told of.", "label": "a drone near me said “{word}” in the last {within} s", "args": { "word": { "type": "text", "default": "help" }, "within": { "type": "number", "default": 30, "min": 1, "max": 600 } } },
+    "free-task": { "help": "True when there is a task nobody has taken.", "label": "there is a free task", "args": {} },
+    "has-task": { "help": "True when the drone has taken a task that isn't finished.", "label": "I have a task", "args": {} },
+    "at-home": { "help": "True when the drone is at the base.", "label": "I am at home", "args": {} },
+    "chance": { "help": "True this many times in 100. It is drawn anew at every check, so use it in an if, not in when.", "label": "by chance, {percent} times in 100", "args": { "percent": { "type": "number", "default": 50, "min": 0, "max": 100 } } },
+    "not": { "help": "True when the check in it is false.", "label": "not: {of}", "args": { "of": { "type": "check" } } },
+    "both": { "help": "True when both checks are true.", "label": "{a} and {b}", "args": { "a": { "type": "check" }, "b": { "type": "check" } } },
+    "either": { "help": "True when one of the two checks is true, or both.", "label": "{a} or {b}", "args": { "a": { "type": "check" }, "b": { "type": "check" } } }
+  },
+  "blocks": {
+    "fly-to": {
+      "group": "fly", "help": "Goes there, in a straight line.", "label": "Go to {place}", "optional": { "height": " at {height} m", "speed": " at {speed} m/s" },
+      "args": {
+        "place": { "type": "place" },
+        "height": { "type": "number", "min": 1, "max": 120, "optional": true, "movement": "air" },
+        "speed": { "type": "number", "min": 0.1, "max": 300, "optional": true }
+      }
+    },
+    "fly-by": {
+      "group": "fly", "help": "Goes this far in this direction from where it is.", "label": "Go {metres} m {direction}",
+      "args": {
+        "metres": { "type": "number", "default": 50, "min": 1, "max": 5000 },
+        "direction": { "type": "choice", "options": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"], "default": "north" }
+      }
+    },
+    "go-home": { "group": "fly", "help": "Goes back to the base.", "label": "Go home", "args": {} },
+    "stay": { "group": "fly", "help": "Stays where it is for so long.", "label": "Stay here for {seconds} s", "args": { "seconds": { "type": "number", "default": 10, "min": 0, "max": 3600 } } },
+    "charge": { "group": "fly", "help": "Charges until the battery is this full. Only at the base.", "label": "Charge to {percent} %", "args": { "percent": { "type": "number", "default": 90, "min": 1, "max": 100 } } },
+    "take-task": { "group": "look", "help": "Takes a task for itself, in place of any it holds. It doesn't go there yet. Fails if there is none.", "label": "Take the {which} free task", "args": { "which": { "type": "choice", "options": ["nearest", "most urgent"], "default": "nearest" } } },
+    "do-task": { "group": "look", "help": "Goes to the task it has taken and does it to its end.", "label": "Do the task", "args": {} },
+    "report": { "group": "look", "help": "Tells the operator what was found, so that it is marked on the map.", "label": "Report what I found", "args": {} },
+    "if": { "group": "flow", "help": "Chooses between two lists of blocks.", "label": "If {check}", "args": { "check": { "type": "check" } }, "bodies": { "do": "", "else": "Otherwise" } },
+    "repeat": { "group": "flow", "help": "Does its blocks so many times.", "label": "Repeat {times} times", "args": { "times": { "type": "number", "default": 3, "min": 1, "max": 1000 } }, "bodies": { "do": "" } },
+    "try": { "group": "flow", "help": "Does its blocks. If one can't be done, or it takes too long, goes on with the else blocks.", "label": "Try for up to {seconds} s", "args": { "seconds": { "type": "number", "default": 60, "min": 1, "max": 3600 } }, "bodies": { "do": "", "else": "If that doesn't work" } },
+    "flock": { "group": "team", "help": "Keeps with the moving drones within so many metres: towards them, the way they go, and not too close (20 m). Fails if none of them moves. As the old programmer's followers did.", "label": "Keep with the drones moving within {within} m for {seconds} s", "args": { "within": { "type": "number", "default": 100, "min": 20, "max": 1000 }, "seconds": { "type": "number", "default": 60, "min": 1, "max": 3600 } } },
+    "tell-team": { "group": "team", "help": "Says a word to the drones that hear it directly, with a place: where it is, or what it found. Each of them can miss it, as with any radio. They act on it with the check “a drone near me said”.", "label": "Tell the drones near me “{word}” about {about}", "args": { "word": { "type": "text", "default": "help" }, "about": { "type": "choice", "options": ["here", "what I found"], "default": "here" } } },
+    "ask-first": {
+      "group": "people", "help": "Stays where it is and asks this person. Does its blocks only after a yes; silence is never a yes. A person's backup is asked next, for as long again. If nobody answers and it isn't said what to do then, it goes home.",
+      "label": "Ask {person} first, for up to {seconds} s", "optional": { "words": ", saying “{words}”" },
+      "args": { "person": { "type": "person" }, "seconds": { "type": "number", "default": 30, "min": 1, "max": 3600 }, "words": { "type": "text", "optional": true } },
+      "bodies": { "do": "If yes", "else": "If no", "silent": "If nobody answers" }, "usual": { "silent": [{ "block": "go-home" }] }
+    },
+    "tell": {
+      "group": "people", "help": "Stays where it is and tells this person what it will do. Does it when the time is up, unless they stop it.",
+      "label": "Tell {person}, and go ahead after {seconds} s", "optional": { "words": ", saying “{words}”" },
+      "args": { "person": { "type": "person" }, "seconds": { "type": "number", "default": 10, "min": 1, "max": 3600 }, "words": { "type": "text", "optional": true } },
+      "bodies": { "do": "", "else": "If they stop it" }
+    },
+    "ask-to-fly": {
+      "group": "people", "help": "Stays where it is and asks this person to fly it by hand. When they hand it back, it goes on with the next block. A person's backup is asked next. If nobody comes and it isn't said what to do then, it goes home.",
+      "label": "Ask {person} to fly me, for up to {seconds} s", "optional": { "words": ", saying “{words}”" },
+      "args": { "person": { "type": "person" }, "seconds": { "type": "number", "default": 60, "min": 1, "max": 3600 }, "words": { "type": "text", "optional": true } },
+      "bodies": { "else": "If nobody comes" }, "usual": { "else": [{ "block": "go-home" }] }
+    }
+  }
+}

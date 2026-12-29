@@ -48,7 +48,10 @@
         if (wants && wants.view) out.push(["view", wants.view === true ? "Change the view of every seat" : "Change the view of " + list(wants.view.seats || [])]);
         if (wants && wants.watch && wants.watch.length) out.push(["watch", "Watch: " + list(wants.watch)]);
         if (wants && wants.planner) out.push(["planner", "Propose who does which task"]);
+        if (wants && wants.pictures) out.push(["pictures", "Draw the mission in 3D and take the drones' pictures"]);
         if (wants && wants.detector) out.push(["detector", "Say what it detects in scans"]);
+        if (wants && wants.motion) out.push(["motion", "Move the simulated vehicles, in a mission with physics"]);
+        if (wants && wants.radio) out.push(["radio", "Work out the radio links between the drones and the hub"]);
         if (wants && wants.seat) out.push(["seat:" + wants.seat, "Sit in the seat " + wants.seat + " and act as its operator"]);
         if (wants && wants.panels) out.push(["panels", "Show panels of its own"]);
         return out;
@@ -62,7 +65,7 @@
             return r.what === key || (key === "claims" && r.what.indexOf("asset:") === 0) || (key === "view" && r.what.indexOf("view:") === 0);
         });
         var has = key === "claims" ? g.claims && g.claims !== "none" : key === "view" ? g.view && g.view !== "none"
-            : key === "watch" ? g.watch && g.watch.length > 0 : g[key] === true;
+            : key === "watch" ? g.watch && g.watch.length > 0 : key.indexOf("seat:") === 0 ? !!g.seat : g[key] === true;
         var note = rulings.filter(function (r) { return r.ruling === "granted" && r.what === key; }).map(function (r) { return r.reason; });
         var except = key === "claims" ? g.except : key === "view" ? g.viewExcept : [];
         if (has && except && except.length) note.push("All but " + list(except));
@@ -71,6 +74,7 @@
 
     function moduleCard(m, i, count) {
         var card = el("div", "pr-module");
+        card.style.borderLeft = "5px solid " + (m.state === "lost" ? "#8a949b" : m.colour);
         card.appendChild(el("div", "pr-rank", String(i + 1)));
         var head = el("div", "pr-name", m.title || m.name);
         head.appendChild(el("small", "", m.name + (m.version ? ", version " + m.version : "")));
@@ -138,7 +142,7 @@
                 o.value = n;
                 select.appendChild(o);
             });
-            select.value = c.rule === "pinned" ? c.winner : "";
+            Array.prototype.forEach.call(select.options, function (o) { o.defaultSelected = o.value === (c.rule === "pinned" ? c.winner : ""); });
             select.disabled = !state.local;
             select.addEventListener("change", function () { post("pick", {clash: c.id, winner: select.value || null}); });
             label.appendChild(select);
@@ -166,12 +170,27 @@
         return card;
     }
 
+    /** A real drone: joined to HARIS, but not through Portreeve. */
+    function linkLine(l) {
+        var li = el("li", "", l.name !== l.id ? l.id + ", " + l.name : l.name);
+        var good = l.state === "ok";
+        li.appendChild(el("span", "pr-chip " + (good ? "live" : l.state === "lost" ? "lost" : "stale"), good ? "answering" : l.state));
+        li.appendChild(el("span", "", "Real drone, through the vehicle gateway. " + (l.control === "haris" ? "HARIS is flying it." : "Its pilot has control.")));
+        return li;
+    }
+
     function fill(id, nodes) {
         var box = $(id);
         // Leave an open drop-down alone while the person is choosing from it
         if (box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
-        box.textContent = "";
-        nodes.forEach(function (n) { box.appendChild(n); });
+        // What hasn't changed stays: a button that is made again under the pointer, once a second, would lose the click
+        nodes.forEach(function (n, i) {
+            var old = box.childNodes[i];
+            n.shown = n.outerHTML;
+            if (!old) box.appendChild(n);
+            else if (old.shown !== n.shown) box.replaceChild(n, old);
+        });
+        while (box.childNodes.length > nodes.length) box.removeChild(box.lastChild);
     }
 
     function draw() {
@@ -193,6 +212,8 @@
         $("pr-waiting-card").hidden = !s.waiting.length;
         fill("pr-waiting", s.waiting.map(waitingCard));
 
+        PortreeveDiagram.draw($("pr-diagram"), s);
+
         var cards = s.modules.map(function (m, i) { return moduleCard(m, i, s.modules.length); });
         if (!cards.length) {
             var empty = el("p", "pr-empty", "No module is signed in. To see one, run ");
@@ -202,6 +223,9 @@
         }
         fill("pr-modules", cards);
         $("pr-order-hint").hidden = s.modules.length < 2;
+
+        $("pr-links-card").hidden = !(s.links || []).length;
+        fill("pr-links", (s.links || []).map(linkLine));
 
         $("pr-clash-card").hidden = !s.clashes.length;
         fill("pr-clashes", s.clashes.map(clashCard));

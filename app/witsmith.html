@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Witsmith · HARIS</title>
+    <link rel="icon" href="theme/hare.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="theme/tokens.css">
+    <link rel="stylesheet" href="theme/recordings.css">
+    <link rel="stylesheet" href="theme/ask.css">
+    <link rel="stylesheet" href="theme/witsmith.css">
+</head>
+<body class="ws">
+<header class="rc-top ws-top">
+    <img src="theme/hare.svg" alt="">
+    <div>
+        <h1>Witsmith</h1>
+        <p id="ws-mission" role="status">Loading…</p>
+    </div>
+    <span class="ws-clock" role="group" aria-label="Mission clock">
+        <button type="button" id="ws-start" disabled>Start</button>
+        <button type="button" id="ws-step" title="Runs one more second, then stands still" hidden>1 second on</button>
+        <button type="button" id="ws-again" title="Loads the mission afresh, with the plan the drones have now" hidden>Start again</button>
+        <label>Speed <select id="ws-speed"><option value="0.5">×½</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label>
+        <label id="ws-asking" hidden title="For this run only: how every step that needs a person is treated">People <select id="ws-mode"><option value="plan">as planned</option><option value="ask">always asked</option><option value="tell">only told</option><option value="neither">left out</option></select></label>
+    </span>
+</header>
+<section class="ws-plan" aria-label="Plan">
+    <label class="ws-name">Plan <input id="ws-plan-name" maxlength="80" placeholder="Name this plan"></label>
+    <span class="ws-chip" id="ws-chip" role="status"></span>
+    <button type="button" id="ws-use" class="ws-primary" disabled>Use on the drones</button>
+    <button type="button" id="ws-revert" hidden>Back to what the drones run</button>
+    <span class="ws-gap"></span>
+    <button type="button" id="ws-ai">Plan it with an AI…</button>
+    <button type="button" id="ws-open">Open…</button>
+    <button type="button" id="ws-save">Save…</button>
+    <input type="file" id="ws-file" accept=".json,application/json" hidden>
+    <p id="ws-about"></p>
+</section>
+<div id="ws-note" class="ws-note" role="status" hidden><span></span><button type="button" id="ws-note-do" hidden></button><button type="button" id="ws-note-x" aria-label="Close">×</button></div>
+<main class="ws-main">
+    <nav class="ws-drones" id="ws-drones" aria-label="Groups of drones"></nav>
+    <section class="ws-middle" aria-label="Behaviour">
+        <div class="ws-bar">
+            <input id="ws-b-name" aria-label="Name of the behaviour" maxlength="80">
+            <div role="tablist" aria-label="View">
+                <button type="button" role="tab" data-tab="blocks" aria-selected="true">Blocks</button>
+                <button type="button" role="tab" data-tab="flow" aria-selected="false">Flowchart</button>
+                <button type="button" role="tab" data-tab="python" aria-selected="false">Code</button>
+                <button type="button" role="tab" data-tab="places" aria-selected="false">Places</button>
+                <button type="button" role="tab" data-tab="people" aria-selected="false">People</button>
+            </div>
+            <span class="ws-gap"></span>
+            <button type="button" id="ws-undo" title="Ctrl+Z">Undo</button>
+            <button type="button" id="ws-picture" hidden>Save picture</button>
+        </div>
+        <div id="ws-canvas" class="ws-canvas" role="tabpanel"></div>
+        <div id="ws-flow" class="ws-canvas ws-flowchart" role="tabpanel" hidden></div>
+        <div id="ws-python" class="ws-canvas ws-python" role="tabpanel" hidden>
+            <p id="ws-python-from">The same behaviour, written in Python. It is made from the blocks and changes with them. <button type="button" id="ws-copy-python">Copy</button> <button type="button" id="ws-to-python">Write it in Python from now on</button></p>
+            <p id="ws-python-own" hidden>This behaviour is written in Python. Each <code>@rule</code> is checked from the top, as blocks are. Mistakes are listed on the right with their line. <a href="https://github.com/WilliamHunt518/haris-moongazer/blob/moongazer/server/python/witsmith.py" target="_blank" rel="noopener">What a drone can do</a></p>
+            <p id="ws-cpp-own" hidden>This behaviour is written in C++17: a function <code>rules</code> that adds rules, checked from the top, as blocks are. HARIS compiles it with the C++ compiler on this computer (g++ or clang++; set HARIS_CXX for another), which takes a few seconds the first time. Mistakes are listed on the right with their line. <a href="https://github.com/WilliamHunt518/haris-moongazer/blob/moongazer/server/cpp/witsmith.hpp" target="_blank" rel="noopener">What a drone can do</a></p>
+            <p id="ws-java-own" hidden>This behaviour is written in Java: a class that implements <code>Behaviour</code>, whose rules are checked from the top, as blocks are. Mistakes are listed on the right with their line. <a href="https://github.com/WilliamHunt518/haris-moongazer/blob/moongazer/server/src/witsmith/Drone.java" target="_blank" rel="noopener">What a drone can do</a></p>
+            <pre id="ws-python-show"><code id="ws-python-code"></code></pre>
+            <textarea id="ws-python-edit" spellcheck="false" aria-label="The behaviour in Python" hidden></textarea>
+        </div>
+        <div id="ws-places" class="ws-canvas ws-places" role="tabpanel" hidden>
+            <svg id="ws-map" role="img" aria-label="Map of the mission, in metres from the base"></svg>
+            <div>
+                <p>Click the map to add a place, or drag one. Blocks such as “Go to” can then use it.</p>
+                <ul id="ws-place-list"></ul>
+            </div>
+        </div>
+        <div id="ws-people" class="ws-canvas ws-people" role="tabpanel" hidden>
+            <p>People the drones may ask. The blocks under “Ask a person” then name them. Each answers on the screen of their seat; “operator” is the Mission page.</p>
+            <ul id="ws-people-list"></ul>
+            <button type="button" id="ws-person">+ Add a person</button>
+        </div>
+        <div id="ws-empty" class="ws-canvas ws-empty" hidden></div>
+    </section>
+    <aside class="ws-why">
+        <section id="ws-try" class="wp" aria-label="Try it: a pretend drone acts out the behaviour"></section>
+        <div id="ws-asked" class="wa-box" hidden></div>
+        <section id="ws-faults" hidden aria-label="What to fix"><h2>To fix before it can be used</h2><ul></ul></section>
+        <section aria-label="Why it is doing this"><h2 id="ws-why-title">Why is it doing this?</h2><p id="ws-now"></p><ol id="ws-why"></ol></section>
+    </aside>
+</main>
+<dialog id="ws-ai-box" aria-labelledby="ws-ai-title">
+    <form method="dialog"><button aria-label="Close" class="ws-x">×</button></form>
+    <h2 id="ws-ai-title">Plan it with an AI</h2>
+    <p>Works with any AI assistant you can chat to. It interviews you, writes the plan, and you bring it back here. Nothing runs until you say so.</p>
+    <h3>1. Copy the briefing into your assistant</h3>
+    <label for="ws-wish">What do you want the drones to do? (you can leave this empty)</label>
+    <textarea id="ws-wish" rows="3" placeholder="Two drones search the north, one stays near the base…"></textarea>
+    <label class="ws-check"><input type="checkbox" id="ws-with-plan"> Include my present plan, to change it</label>
+    <p><button type="button" id="ws-copy" class="ws-primary">Copy the briefing</button> <span id="ws-copied" role="status"></span></p>
+    <p class="ws-small">It holds the blocks, this mission's drones, tasks and distances, and how to write a plan. Whatever assistant you paste it into will see that.</p>
+    <h3>2. Paste its plan here</h3>
+    <textarea id="ws-answer" rows="6" aria-label="The assistant's plan" placeholder="Paste the whole answer"></textarea>
+    <p><button type="button" id="ws-read" class="ws-primary">Show it as blocks</button></p>
+    <div id="ws-answer-faults" role="alert" hidden><p>This plan can't be used yet. Copy these mistakes back to the assistant, and paste its new answer here.</p><ul></ul><button type="button" id="ws-copy-faults">Copy the mistakes</button></div>
+</dialog>
+<script src="lib/blockly/blockly.min.js"></script>
+<script src="app/witsmith/blocks.js"></script>
+<script src="app/witsmith/flow.js"></script>
+<script src="app/witsmith/places.js"></script>
+<script src="app/witsmith/python.js"></script>
+<script src="app/witsmith/people.js"></script>
+<script src="app/witsmith/ask.js"></script>
+<script src="app/witsmith/preview.js"></script>
+<script src="app/witsmith/main.js"></script>
+</body>
+</html>
