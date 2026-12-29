@@ -8,10 +8,9 @@ a{color:var(--accent)}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{border-bottom:1px solid var(--line);background:var(--bg)}
 header .wrap{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
-.brand img{width:32px;height:32px}
-.brand b{font:600 22px/1 var(--display)}
-.brand span{font:400 18px/1 var(--display);color:var(--muted)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{display:block;width:auto;height:61px}
+.brand .haris{height:64px}
 header nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
 header nav a{color:var(--muted);text-decoration:none}
 header nav a:hover{color:var(--ink)}
