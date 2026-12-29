@@ -111,7 +111,7 @@
             }
             list.push({
                 id: v.id, real: true, name: v.name || v.id, platform: v.model || v.platform || "",
-                link: link, control: v.control, flightState: v.flightState,
+                link: link, alone: !!(v.stored && v.stored.alone), control: v.control, flightState: v.flightState,
                 override: (v.command && /^(hold|rth|teleop)$/.test(v.command.type)) ? v.command.type : (d.teleop && d.teleop.active ? "teleop" : null),
                 lat: pos.lat, lng: pos.lng, alt: pos.alt, heading: d.heading, speed: d.speed,
                 battery: d.battery, task: d.taskId || "", age: v.secondsSinceTelemetry, message: v.message || "",
@@ -147,7 +147,8 @@
             seen[d.id] = now;
             if (!before) return;
             if (before.link !== now.link) {
-                if (now.link === "lost") addAlert(d.id, "bad", d.real ? "Link lost" : "Timed out");
+                if (d.alone && now.link !== "ok") { if (before.link === "ok") addAlert(d.id, "warn", "Link quiet: flying its stored path by itself"); }
+                else if (now.link === "lost") addAlert(d.id, "bad", d.real ? "Link lost" : "Timed out");
                 else if (now.link === "stale") addAlert(d.id, "warn", "Link is stale");
                 else if (before.link !== "ok") addAlert(d.id, "ok", "Link back");
             }
@@ -174,6 +175,7 @@
     };
 
     function statusOf(d) {
+        if (d.alone) return d.link === "ok" ? ["ok", "Flying its stored path"] : ["warn", "Stored path, not heard for " + clock(d.age)];
         if (d.link === "lost") return STATUS.lost;
         if (d.link === "stale") return STATUS.stale;
         if (d.control === "pilot") return STATUS.pilot;
@@ -297,7 +299,7 @@
         c.querySelectorAll("[data-cmd]").forEach(function (b) {
             var cmd = b.getAttribute("data-cmd");
             b.classList.toggle("active", cmd === d.override || (cmd === "resume" && !d.override));
-            b.disabled = d.link === "lost" || d.control === "pilot";
+            b.disabled = d.link === "lost" && !(d.alone && cmd === "hold") || d.control === "pilot";
         });
     }
 

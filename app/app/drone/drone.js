@@ -133,8 +133,8 @@
         $("dr-sub").textContent = d.model + " · " + d.platform;
 
         var link = $("dr-link");
-        link.textContent = "Link " + d.link;
-        link.className = "dr-badge " + (d.link === "ok" ? "ok" : d.link === "stale" ? "warn" : "bad");
+        link.textContent = alone(d) && d.link !== "ok" ? "Not heard: flying its stored path" : "Link " + d.link;
+        link.className = "dr-badge " + (alone(d) && d.link !== "ok" ? "warn" : d.link === "ok" ? "ok" : d.link === "stale" ? "warn" : "bad");
         var ctl = $("dr-control");
         ctl.textContent = d.control === "pilot" ? "Pilot has control" : "HARIS has control";
         ctl.className = "dr-badge " + (d.control === "pilot" ? "warn" : "ok");
@@ -174,15 +174,18 @@
         return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
     }
 
+    function alone(d) { return !!(d.stored && d.stored.alone); }        // on a path it holds itself, heard or not
+
     function renderControl(d) {
         var mode = d.override === "teleop" ? "teleop" : d.override || "resume";
         var pilot = d.control === "pilot";
         var linkOk = d.link === "ok";
         document.querySelectorAll(".dr-modes button").forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-cmd") === mode);
-            b.disabled = !linkOk || (pilot && b.getAttribute("data-cmd") === "teleop");
+            b.disabled = !linkOk && !(alone(d) && b.getAttribute("data-cmd") === "hold") || (pilot && b.getAttribute("data-cmd") === "teleop");
         });
         $("dr-mode").textContent = pilot ? "Pilot has control: HARIS commands are paused"
+            : alone(d) ? "Flying its stored path by itself" + (linkOk ? "" : ". Hold only works if it still hears the laptop; the mode switch always does")
             : !linkOk ? "Link " + d.link + ": no commands are sent"
             : {resume: "Following the tasks HARIS allocates", hold: "Holding (operator)", rth: "Returning home (operator)", teleop: "Manual control", path: "Repeating a path you have flown"}[mode];
         var teleopOn = mode === "teleop" && !pilot && linkOk;

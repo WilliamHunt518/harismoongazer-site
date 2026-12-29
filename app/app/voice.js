@@ -118,7 +118,7 @@ var HarisVoice = (function () {
     function changes(d, was, now, at) {
         var out = [], add = function (text, urgent) { out.push([text, !!urgent]); };
         if (!was) return out;
-        if (now.quiet && !was.quiet && was.armed) add("link lost", true);
+        if (now.quiet && !was.quiet && was.armed) add(now.stored ? "link quiet, flying its stored path" : "link lost", true);
         if (!now.quiet && was.quiet && was.armed) add("link back", true);
         if (now.quiet) return out;
 
@@ -135,7 +135,8 @@ var HarisVoice = (function () {
         var handed = now.control !== was.control && (now.control === "haris" || was.control === "haris");
         if (handed) add(now.control === "haris" ? "HARIS flying" : now.armed ? "you have control" : "HARIS has let go", now.control !== "haris" && now.armed);
         if (was.waiting && !now.waiting && now.control !== "haris") add("hand-over not taken" + (now.notReady ? ", " + brief(now.notReady) : ""));
-        if (now.message && now.message !== was.message) add(remark(now.message));
+        if (now.stored && !was.stored && !was.quiet) add("flying its stored path by itself");
+        else if (now.message && now.message !== was.message) add(remark(now.message));
 
         // What the pilot did. A mode that HARIS chose, or that a hand-over brought, is covered by the lines above
         if (now.armed !== was.armed) {
@@ -171,10 +172,10 @@ var HarisVoice = (function () {
      *  quiet (not heard just now), armed, mode, battery and landsAt (percent), low (it is landing on a low battery),
      *  gps (true, false or unknown), satellites, complaints (the drone's own reasons not to arm), ready (to arm),
      *  control ("haris" or "pilot"), waiting (a hand-over has been asked for), notReady (why it can't be handed over),
-     *  and message (HARIS's own remark about it). Paths and tasks are for the page to say, with say(). Returns what it said. */
+     *  stored (it is flying a path it holds itself, so it goes on unheard), and message (HARIS's own remark about it). Paths and tasks are for the page to say, with say(). Returns what it said. */
     function status(name, now) {
         var d = drones[name] = drones[name] || {was: null, flight: null, waiting: 0, lastMinute: false};
-        if (now.quiet && d.was) ["armed", "mode", "battery", "gps", "ready", "complaints", "control", "low", "message", "waiting"].forEach(function (k) { now[k] = d.was[k]; });
+        if (now.quiet && d.was) ["armed", "mode", "battery", "gps", "ready", "complaints", "control", "low", "message", "waiting", "stored"].forEach(function (k) { now[k] = d.was[k]; });
         var out = changes(d, d.was, now, Date.now());
         d.was = now;
         out.forEach(function (line) { say(name + ", " + line[0], line[1]); });

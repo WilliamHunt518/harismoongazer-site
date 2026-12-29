@@ -64,11 +64,20 @@
         return items && items.length ? [el("h4", {}, title), el("ul", {}, items.map(function (t) { return el("li", {}, t); }))] : [];
     }
 
-    function changeTable(rows) {
+    /** What would change. A row marked "ask" (the drone's own fence) stays as it is unless its box is ticked; picked is told.
+        keep agrees on what the drone has instead. */
+    function changeTable(rows, picked, keep) {
+        function willBe(c) {
+            if (!c.ask || !picked) return c.to;
+            var box = el("input", {type: "checkbox"});
+            box.addEventListener("change", function () { picked(c.param, box.checked); });
+            return ["Stays at " + c.from + ". ", el("label", {}, box, " Change it to " + c.to), " or ",
+                el("button", {type: "button", onclick: function () { keep(c, this); }}, "Keep " + c.from + " for this drone")];
+        }
         return el("div", {class: "fl-scroll"}, el("table", {},
             el("thead", {}, el("tr", {}, el("th", {}, "Setting"), el("th", {}, "Now"), el("th", {}, "Will be"))),
             el("tbody", {}, rows.map(function (c) {
-                return el("tr", {}, el("td", {title: c.param}, c.what), el("td", {}, c.from), el("td", {}, c.to));
+                return el("tr", {}, el("td", {title: c.param}, c.what), el("td", {}, c.from), el("td", {}, willBe(c)));
             }))));
     }
 
@@ -323,6 +332,21 @@
                 "Never let go with the throttle stick down: in Loiter or Alt Hold it then comes down at about 2 m/s, and with the mode switch away from you (Stabilize) it drops.",
                 "If HARIS was flying, it has given the drone up. Hand it over again when you want HARIS back."
             ].map(function (w) { return el("li", {}, w); })),
+            el("p", {class: "fl-small"}, "Choosing writes nothing. The card shows what would change and waits for you to tick the box and press Write."));
+    }
+
+    // Lets the drone finish a path it holds itself when it can't hear the laptop. Choosing writes nothing
+    function flyOn(c, ask) {
+        var t = c.own["fly-on"];
+        return el("details", {id: "fl-fly-on", open: !!(t.goingBack || (t.chosen && !t.on && t.pending) || asks(t) || answering(c, "fly-on"))}, el("summary", {}, "Fly on without the laptop"),
+            el("p", {class: "fl-small"}, "HARIS can load a whole path onto the drone before it sets off (Mission page, under 4). With this setting the drone then flies that path to its end, and hovers there, even if it can't hear the laptop on the way."),
+            ownState(t, "fly-on", "This setting is", ask) || el("p", {}, "Not on this drone. It stops when it can't hear the laptop."),
+            el("h4", {}, "What it gives up"),
+            el("p", {}, "On a stored path, losing the laptop no longer stops the drone. If you want it back while the laptop can't reach it, take over with the mode switch."),
+            el("p", {class: "fl-small"}, "It still lands if it loses the remote or the battery runs low, and its own fence still holds. When HARIS steers it point by point, losing the laptop still stops it."),
+            el("div", {class: "fl-actions"}, t.chosen && !t.goingBack ? null : el("button", {type: "button", class: "main", onclick: function () { act(ask("own", {set: "fly-on"}), this); }}, "Show what this would change"),
+                ownOff(t, "fly-on", ask)),
+            answer(c, t, "fly-on"),
             el("p", {class: "fl-small"}, "Choosing writes nothing. The card shows what would change and waits for you to tick the box and press Write."));
     }
 
@@ -603,12 +627,25 @@
                 if (c.clash) parts.push(el("p", {}, c.clash));
                 parts.push(el("div", {class: "fl-fields"}, el("label", {}, "Number on its label", number), el("label", {}, "Name", name)));
             }
-            parts.push(el("h4", {}, n ? n + (n === 1 ? " setting" : " settings") + " to change" : "The agreed settings are already right"));
-            if (n) parts.push(changeTable(c.changes));
-            parts.push(approval(c.stage === "new" ? "Set up this drone" : "Write " + (n === 1 ? "this setting" : "these settings"), function () {
-                return ask("setup", number ? {number: Number(number.value), name: name.value} : {});
-            }));
+            var include = [], sure = (c.changes || []).filter(function (x) { return !x.ask; }).length;
+            var write = approval(c.stage === "new" ? "Set up this drone" : n === 1 ? "Write this setting" : "Write these settings", function () {
+                return ask("setup", number ? {number: Number(number.value), name: name.value} : {include: include});
+            });
+            // With nothing but the fence left to decide there is nothing to write until its box is ticked
+            var idle = function () { write.hidden = c.stage !== "new" && n > 0 && !sure && !include.length; };
+            idle();
+            parts.push(el("h4", {}, sure ? sure + (sure === 1 ? " setting" : " settings") + " to change" : n ? "The drone's own fence differs from the agreed one" : "The agreed settings are already right"));
+            if (n) parts.push(changeTable(c.changes, function (param, on) {
+                include = include.filter(function (p) { return p !== param; }).concat(on ? [param] : []);
+                idle();
+            }, function (x, button) { act(ask("keepFence", {param: x.param, value: x.from}), button); }));
+            if (n > sure) parts.push(el("p", {class: "fl-small"}, "Writing leaves the drone's own fence as it is unless you tick it here. HARIS won't fly the drone until its fence and the agreed one match. Keep agrees on the fence that this drone has, for this drone only, and writes nothing."));
+            parts.push(write);
         }
+        (c.ownFence || []).forEach(function (f) {
+            parts.push(el("div", {class: "fl-actions"}, el("span", {}, f.what + " agreed for this drone only: " + f.here + "."),
+                el("button", {type: "button", onclick: function () { act(ask("keepFence", {param: f.param, on: false}), this); }}, "Use every drone's " + f.usual + " again")));
+        });
         if (c.extras && c.extras.length && (c.stage === "right" || c.stage === "differs")) {
             parts.push(el("details", {open: c.extras.some(function (x) { return x.on || x.goingBack; })}, el("summary", {}, "Settings for this drone only"),
                 c.extras.map(function (x) {
@@ -620,7 +657,7 @@
                 }),
                 el("p", {class: "fl-small"}, "Ticking or unticking a box writes nothing. The card then shows what would change, and waits for you to press Write. Taking a set off puts back the values this drone had before HARIS wrote the set. If HARIS has no record of those, nothing is offered: load a backup instead.")));
         }
-        if (c.own && (c.stage === "right" || c.stage === "differs")) parts.push(startingValues(c, ask), battery(c, ask), noiseFilter(c, ask), tuneInAir(c, ask), landSwitch(c, ask));
+        if (c.own && (c.stage === "right" || c.stage === "differs")) parts.push(startingValues(c, ask), battery(c, ask), noiseFilter(c, ask), tuneInAir(c, ask), landSwitch(c, ask), flyOn(c, ask));
         parts.push(list("For you to do before it flies", c.todo));
         parts.push(list("The drone's own checks (battery, GPS and radio ones are normal on a cable indoors)", c.complaints));
 if (c.stage === "right" || c.stage === "differs") parts.push(afterFlight(c, ask));

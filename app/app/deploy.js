@@ -80,15 +80,17 @@
         return fetch(path, {method: "POST", headers: headers || {}, body: headers ? "{}" : null});
     }
 
+    function alone(v) { return !!(v.stored && v.stored.alone); }        // on a path it holds itself, heard or not
+
     function strip(mission, vehicles) {
         var real = {};
         ((vehicles && vehicles.vehicles) || []).forEach(function (v) { real[v.id] = v; });
         var rows = ((mission && mission.drones) || []).map(function (d) {
             var v = real[d.id];
             var state = d.simulated ? (d.message ? "holding: its way is blocked" : d.working ? "on a task" : "waiting")
-                : !v ? "" : v.link === "lost" ? "link lost" : v.battery && v.battery.low ? "its own landing" : v.control === "haris" ? "HARIS flying" : "you are flying";
+                : !v ? "" : alone(v) ? "flying its stored path" + (v.link === "ok" ? "" : ", not heard") : v.link === "lost" ? "link lost" : v.battery && v.battery.low ? "its own landing" : v.control === "haris" ? "HARIS flying" : "you are flying";
             return {simulated: d.simulated, name: v && v.name && v.name !== d.id ? v.name + " (" + d.id + ")" : d.id, state: state, altitude: d.altitude, pack: v && v.battery && v.battery.low ? "low battery, HARIS has let go" : v && v.battery && v.battery.soon ? "battery nearly at its landing charge" : v && v.battery && v.battery.left != null ? "about " + v.battery.left + " s left" : null,
-                flies: mission.limits && mission.limits.layerSpacing ? d.flyingHeight : null, lost: (!!v && v.link === "lost") || !!d.message || !!(v && v.battery && (v.battery.low || v.battery.soon || v.battery.fits === false)), why: d.message || null};
+                flies: mission.limits && mission.limits.layerSpacing ? d.flyingHeight : null, lost: (!!v && v.link === "lost" && !alone(v)) || !!d.message || !!(v && v.battery && (v.battery.low || v.battery.soon || v.battery.fits === false)), why: d.message || null};
         });
         var key = JSON.stringify([rows, !!(mission && mission.hub), !!(mission && mission.active)]);
         if (key === drawn) return;
