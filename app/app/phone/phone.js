@@ -4,8 +4,8 @@
 (function () {
     "use strict";
     var $ = function (id) { return document.getElementById(id); };
-    var BAUD = 115200, SILENT = 25000, SILENT_FLYING = 5000, AGAIN = 2000;   // as fleet.py treats a stuck Bluetooth port
-    var port = null, wanted = false, open = false, reader = null, writing = null, lastByte = 0, queue = [], trying = 0, trouble = "", lock = null;
+    var BAUD = 115200, SILENT = 25000, SILENT_FLYING = 5000, AGAIN = 2000, OPENING = 20000;   // as fleet.py treats a stuck Bluetooth port
+    var port = null, wanted = false, open = false, reader = null, writer = null, turn = 0, lastByte = 0, queue = [], trying = 0, trouble = "", lock = null;
 
     var drone = PhoneReader.create(function (text, urgent) { HarisVoice.say(text, urgent); said(text); }, function (name, facts, first) {
         HarisVoice.status(name, facts).forEach(said);
@@ -26,18 +26,38 @@
     function send(bytes) {
         if (!open || !port.writable || queue.length > 20) return;           // one that doesn't get away is asked for again later
         queue.push(bytes);
-        if (writing) return;
-        var w = port.writable.getWriter();
-        writing = (async function () { while (queue.length) await w.write(queue.shift()); })().catch(function () { queue = []; }).then(function () { w.releaseLock(); writing = null; });
+        if (writer) return;
+        var w = writer = port.writable.getWriter();
+        (async function () { while (queue.length) await w.write(queue.shift()); })().catch(function () { queue = []; }).then(function () { letGo(w); if (writer === w) writer = null; });
     }
 
-    async function keepListening() {
-        while (wanted) {
+    function letGo(lock) { try { lock.releaseLock(); } catch (e) { /* let go already */ } }
+    function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    /** Waits for a promise, but not for ever: a Bluetooth port whose other end has gone may never answer. */
+    function within(ms, promise) {
+        return Promise.race([promise, pause(ms).then(function () { throw new Error("no answer in " + ms / 1000 + " seconds"); })]);
+    }
+
+    /** Lets go of everything, so that the port can be opened again. A port with a read or a write still under way refuses to
+     *  close, and one that isn't closed refuses to open, so both are broken off first. */
+    async function shut(p) {
+        var r = reader, w = writer;
+        open = false; reader = writer = null; queue = [];
+        if (r) { await within(1000, r.cancel()).catch(function () { /* gone */ }); letGo(r); }
+        if (w) { await within(1000, w.abort()).catch(function () { /* gone */ }); letGo(w); }
+        await within(3000, p.close()).catch(function () { /* it wasn't open */ });
+    }
+
+    /** Listens until told to stop, opening the port again whenever it drops. go numbers the tap on Connect that began this:
+     *  a later tap takes over, even from one that is stuck. */
+    async function keepListening(p, go) {
+        while (wanted && go === turn) {
             trying = Date.now();
             try {
-                await port.open({baudRate: BAUD, bufferSize: 4096});
+                await within(OPENING, p.open({baudRate: BAUD, bufferSize: 4096}));
+                if (go !== turn) return;
                 open = true; trouble = ""; lastByte = Date.now();
-                reader = port.readable.getReader();
+                reader = p.readable.getReader();
                 for (;;) {
                     var r = await reader.read();
                     if (r.done) break;
@@ -45,42 +65,42 @@
                     feed(r.value);
                 }
             } catch (e) {
-                if (!open) trouble = String(e && e.message || e);
+                if (go === turn) trouble = String(e && e.message || e);
             }
-            open = false;
-            if (reader) { try { reader.releaseLock(); } catch (e) { /* already let go */ } reader = null; }
-            if (writing) await Promise.race([writing, pause(1000)]);
-            try { await port.close(); } catch (e) { /* it wasn't open */ }
-            if (wanted) await pause(AGAIN);
+            if (go !== turn) return;
+            await shut(p);
+            if (wanted && go === turn) await pause(AGAIN);
         }
     }
 
-    function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function serial() { return navigator.serial.requestPort(); }
 
-    var running = null;
+    /** choose: a function that lets the person pick a radio. Without one, the serial port picked last time if there is one. */
     async function connect(choose) {
         HarisVoice.say("Readouts on");                                      // Chrome only lets a page speak once it has been tapped
-        var known = choose ? [] : await navigator.serial.getPorts();
+        var known = choose ? [] : await navigator.serial.getPorts(), chosen;
         try {
-            port = known.length === 1 ? known[0] : await navigator.serial.requestPort();
+            chosen = known.length === 1 ? known[0] : await (choose || serial)();
         } catch (e) {
-            if (!e || e.name !== "NotFoundError") trouble = String(e && e.message || e);
-            $("ph-hint").textContent = "No radio was chosen. If the list was empty, pair the remote in the phone's Bluetooth settings first.";
+            $("ph-hint").textContent = "No radio was chosen. If the list was empty, see below."
+                + (e && e.name !== "NotFoundError" ? " (" + (e.message || e) + ")" : "");
             return draw();
         }
-        $("ph-hint").textContent = "";
+        $("ph-hint").textContent = trouble = "";
+        $("ph-other").hidden = !navigator.serial;
+        var go = ++turn;
         wanted = true;
         awake();
         draw();
-        if (running) await running;
-        running = keepListening();
-        await running;
-        running = null;
+        if (port) await shut(port);
+        port = chosen;
+        if (go === turn) keepListening(port, go);
     }
 
     function stop() {
         wanted = false;
-        if (reader) reader.cancel().catch(function () { /* gone */ });
+        turn++;
+        if (port) shut(port);
         if (lock) { lock.release(); lock = null; }
         draw();
     }
@@ -95,7 +115,7 @@
     }
 
     // ----- What is shown -----
-    var MODES = {ALT_HOLD: "Alt Hold", LAND: "Landing", RTL: "Returning", SMART_RTL: "Returning", POSHOLD: "Pos Hold"};
+    var MODES = {ALT_HOLD: "Alt Hold", AUTO: "Stored path", LAND: "Landing", RTL: "Returning", SMART_RTL: "Returning", POSHOLD: "Pos Hold"};
     function mode(m) { return !m ? "–" : MODES[m] || m.charAt(0) + m.slice(1).toLowerCase().replace(/_/g, " "); }
     function clock(s) { return Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2); }
     function put(id, value, note, bad) {
@@ -111,11 +131,13 @@
         $("ph-setup").hidden = wanted;
         $("ph-live").hidden = !wanted;
         $("ph-connect").disabled = !can;
-        if (!wanted) return can ? state("", "Not connected", "The phone isn't listening to a radio.") : state("bad", "Not on this browser", why());
-        if (!open) state(now - trying > 8000 || trouble ? "bad" : "", d ? "Phone lost the remote" : "Connecting…", d ? "The drone may be fine: only the phone's Bluetooth is gone. Trying again by itself."
-            : trouble ? "The remote didn't answer. Is it switched on, and is the laptop's Bluetooth off? Trying again by itself." : "Opening the remote's Bluetooth.");
+        $("ph-low").disabled = !PhoneLowEnergy.available();
+        if (!wanted) return can || PhoneLowEnergy.available() ? state("", "Not connected", "The phone isn't listening to a radio.") : state("bad", "Not on this browser", why());
+        var exact = trouble ? " (Chrome says: " + trouble + ")" : "";
+        if (!open) state(now - trying > 8000 || trouble ? "bad" : "", d ? "Phone lost the remote" : "Connecting…", d ? "The drone may be fine: only the phone's Bluetooth is gone. Trying again by itself." + exact
+            : trouble ? "The remote didn't answer. Is it switched on, and is the laptop's Bluetooth off? Trying again by itself." + exact : "Opening the remote's Bluetooth.");
         else if (!d) state("", v.radio ? "Remote on, no drone yet" : "Connected, nothing heard yet", v.radio ? "Put the drone down still and level, then connect its battery." : "Waiting for the remote's radio.");
-        else if (d.quiet) state("bad", d.name + " not heard", "Nothing for " + Math.round(d.heard) + " seconds. What is below is the last that arrived.");
+        else if (d.quiet) state("bad", d.name + " not heard", "Nothing for " + Math.round(d.heard) + " seconds. " + (d.stored ? "It was flying its stored path, and goes on without the link. " : "") + "What is below is the last that arrived.");
         else if (d.low) state("bad", d.name + ": battery low", "It is landing by itself.");
         else if (d.armed) state("armed", d.name + " armed", d.complaints[0] || "");
         else if (d.complaints.length) state("weak", d.name + " not ready", d.complaints.join(". "));
@@ -153,7 +175,8 @@
 
     // ----- Buttons, the voice, and working with no internet -----
     $("ph-connect").onclick = function () { connect(false); };
-    $("ph-other").onclick = function () { connect(true); };
+    $("ph-other").onclick = function () { connect(serial); };
+    $("ph-low").onclick = function () { connect(PhoneLowEnergy.choose); };
     $("ph-stop").onclick = stop;
     $("ph-test").onclick = function () { HarisVoice.setOn(true); voice(); HarisVoice.say("Drone 1, battery 80 percent. This is a test"); };
     $("ph-speak").onchange = function () { HarisVoice.setOn(this.checked); if (this.checked) HarisVoice.say("Readouts on"); };

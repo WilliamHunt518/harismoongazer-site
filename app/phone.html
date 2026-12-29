@@ -27,12 +27,18 @@
             <h2>Connect to the remote</h2>
             <ol class="ph-steps">
                 <li><strong>Free the remote from the laptop.</strong> Turn the laptop's Bluetooth off. Only one of them can listen at a time.</li>
-                <li><strong>Pair it, the first time only.</strong> With the remote on, open the phone's Settings, Connections, Bluetooth, and choose the name that starts with <em>Matek-mLRS</em>. The PIN is 1234.</li>
-                <li><strong>Connect.</strong> Choose the same name in Chrome's list. If Chrome asks to find nearby devices, allow it.</li>
+                <li><strong>Pair it, the first time only.</strong> With the remote on, open the phone's Settings, Connections, Bluetooth, and choose the name that starts with <em>Matek-mLRS</em> and ends with <em>-BT</em>. The PIN is 1234. "Paired" is enough: it won't say "connected".</li>
+                <li><strong>Connect.</strong> Choose the same name in Chrome's list.</li>
             </ol>
             <button type="button" class="main" id="ph-connect">Connect</button>
             <button type="button" id="ph-other" hidden>Choose another radio</button>
             <p class="rg-hint" id="ph-hint" role="status"></p>
+        </section>
+        <section class="rg-card">
+            <h2>"No compatible devices found"?</h2>
+            <p><strong>Let Chrome see it.</strong> In the phone's Settings, open Apps, Chrome, Permissions, Nearby devices, and choose Allow. Swipe Chrome away, open this page again and tap Connect.</p>
+            <p>If that doesn't help, try the remote's other kind of Bluetooth, which needs no pairing.</p>
+            <button type="button" id="ph-low">Connect by Bluetooth LE</button>
         </section>
         <p class="rg-hint"><strong>Was HARIS on the laptop connected to this drone?</strong> Unplug the drone's battery and plug it in again before you arm. Until then it misses the laptop and refuses to arm ("GCS failsafe on").</p>
     </div>
@@ -66,6 +72,7 @@
 <script src="app/voice.js"></script>
 <script src="app/phone/mavlink.js"></script>
 <script src="app/phone/reader.js"></script>
+<script src="app/phone/lowenergy.js"></script>
 <script src="app/phone/phone.js"></script>
 </body>
 </html>

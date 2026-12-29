@@ -10,6 +10,9 @@ var PhoneReader = (function () {
     var QUIET = 5000;           // as the laptop's test flight page
     var COMPLAINT = 45000;      // the drone repeats what stops it arming every 30 s
     var SATELLITES = 8, HDOP = 1.5;
+    // A reading near its limit flickers. A fault is said at once, but counts as gone only after a while without it, and "ready
+    // to arm" waits as long. One that keeps coming back in that time is said once more, as one that comes and goes.
+    var GONE = 10000, GONE_FLICKERING = 30000, FLICKERS = 3, GPS_STEADY = 5000;
     var PACK = ["BATT_CAPACITY", "BATT_LOW_MAH"];       // together they give the charge at which it lands by itself
     // What to do about a complaint, where that is short enough to be said with it
     var HELP = [[/gyros? not calibrated/i, "put it down still, then unplug the battery and plug it in again"], [/gcs failsafe/i, "it misses the laptop, unplug the battery and plug it in again"]];
@@ -22,7 +25,7 @@ var PhoneReader = (function () {
 
         function fresh(system) {
             return {system: system, name: "Drone " + system, heard: 0, first: 0, armed: false, armedAt: null, mode: null, battery: null, volts: null, fix: null, satellites: 0, hdop: null, height: null,
-                at: null, from: null, boot: null, complaints: {}, health: {}, low: false, parts: {}, pack: {}, told: false, spoke: {}};
+                at: null, from: null, boot: null, complaints: {}, faults: {}, gps: undefined, gpsGood: 0, wasReady: false, doubt: 0, health: {}, low: false, parts: {}, pack: {}, told: false, spoke: {}};
         }
 
         function line(now, text, bad) {
@@ -80,12 +83,12 @@ var PhoneReader = (function () {
             d.heard = now;
             if (!d.first) d.first = now;
             if (m.boot !== undefined) {
-                if (d.boot !== null && m.boot + 2000 < d.boot) { d.low = false; d.complaints = {}; d.pack = {}; asked = 0; }      // switched off and on
+                if (d.boot !== null && m.boot + 2000 < d.boot) { d.low = false; d.complaints = {}; d.faults = {}; d.wasReady = false; d.gps = undefined; d.gpsGood = 0; d.pack = {}; asked = 0; }      // switched off and on
                 d.boot = m.boot;
             }
             if (m.name === "HEARTBEAT") {
                 var armed = !!(m.base & 128);
-                if (armed !== d.armed) { d.armedAt = armed ? now : null; d.from = armed ? d.at : null; d.complaints = {}; }
+                if (armed !== d.armed) { d.armedAt = armed ? now : null; d.from = armed ? d.at : null; d.complaints = {}; d.faults = {}; d.wasReady = false; }
                 d.armed = armed;
                 d.mode = m.autopilot === ARDUPILOT ? MODES[m.custom] || "mode " + m.custom : null;
             } else if (m.name === "SYS_STATUS") {
@@ -114,7 +117,36 @@ var PhoneReader = (function () {
             // The drone shows a sick sensor at once, and puts it into words only every half minute
             if (d.health.compass === false && !all.some(function (t) { return /compass/i.test(t); })) all.push("Compass not healthy");
             if (d.health.gyros === false && !all.some(function (t) { return /gyro/i.test(t); })) all.push("Gyros not healthy");
-            return all.filter(function (t, i) { return all.indexOf(t) === i; }).sort();
+            // Its checks can stop passing up to half a minute before it says why
+            if (d.wasReady && d.health.checks === false && d.gps && !all.length) { d.doubt = d.doubt || now; if (now - d.doubt > 3000) all.push("its own checks stopped passing"); }
+            else d.doubt = 0;
+            return held(all, now);
+        }
+
+        /** The faults there are now, and those that went away too recently to be sure. */
+        function held(present, now) {
+            present.forEach(function (t) {
+                var f = d.faults[t] = d.faults[t] || {times: 0, there: false};
+                if (!f.there) f.times++;
+                f.last = now;
+            });
+            return Object.keys(d.faults).sort().filter(function (t) {
+                var f = d.faults[t];
+                f.there = present.indexOf(t) >= 0;
+                if (now - f.last < (f.times >= FLICKERS ? GONE_FLICKERING : GONE)) return true;
+                delete d.faults[t];
+                return false;
+            }).map(function (t) { return d.faults[t].times >= FLICKERS ? t + ", comes and goes" : t; });
+        }
+
+        /** Good enough for Loiter and the fence. Once it is, it must get clearly worse to stop being so. */
+        function gps(now) {
+            if (d.fix === null) return undefined;
+            var slack = d.gps ? 1 : 0;
+            var good = d.fix >= 3 && d.satellites >= SATELLITES - slack && d.hdop !== null && d.hdop <= HDOP + 0.3 * slack;
+            d.gpsGood = good ? d.gpsGood || now : 0;
+            d.gps = good && (!!d.gps || now - d.gpsGood >= GPS_STEADY);
+            return d.gps;
         }
 
         function away() {
@@ -124,10 +156,10 @@ var PhoneReader = (function () {
         }
 
         function facts(now) {
-            var gps = d.fix === null ? undefined : d.fix >= 3 && d.satellites >= SATELLITES && d.hdop !== null && d.hdop <= HDOP;
-            var bad = complaints(now);
-            return {quiet: now - d.heard > QUIET, armed: d.armed, mode: d.mode, battery: d.battery, landsAt: landsAt(), low: d.low, gps: gps, satellites: d.satellites,
-                complaints: bad, ready: !d.armed && gps === true && !bad.length && d.health.checks !== false, control: "pilot"};
+            var position = gps(now), bad = complaints(now), ready = !d.armed && position === true && !bad.length && d.health.checks !== false;
+            if (ready) d.wasReady = true;
+            return {quiet: now - d.heard > QUIET, armed: d.armed, mode: d.mode, battery: d.battery, landsAt: landsAt(), low: d.low, stored: d.armed && d.mode === "AUTO", gps: position, satellites: d.satellites,
+                complaints: bad, ready: ready, control: "pilot"};
         }
 
         /** Once a second or so: asks for what is missing and speaks what has changed. connected: is the radio itself there? */
