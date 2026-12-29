@@ -220,7 +220,7 @@ function menuInit() {
         return;
     }
     // The Drones page only works on the computer that HARIS runs on
-    $("#realDrones").prop("hidden", ["localhost", "127.0.0.1"].indexOf(location.hostname) < 0);
+    $("#realDrones, #modulesLink").prop("hidden", ["localhost", "127.0.0.1"].indexOf(location.hostname) < 0);
     // Deployment mode (deploy.html): carry on with the mission that is running, or start an empty one
     $("#deployBand").prop("hidden", ["localhost", "127.0.0.1"].indexOf(location.hostname) < 0);
     $("#buttonDeploy").on("click", function () {

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d2a40">
+    <title>Portreeve · HARIS</title>
+    <link rel="icon" href="theme/hare.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="theme/tokens.css">
+    <link rel="stylesheet" href="theme/portreeve.css">
+    <script src="theme/embed.js"></script>
+</head>
+<body>
+<header class="pr-top">
+    <img src="theme/hare.svg" alt="">
+    <div>
+        <h1>Portreeve</h1>
+        <p id="pr-sub">Connecting to HARIS…</p>
+    </div>
+    <a href="index.html" class="pr-back">Launch page</a>
+</header>
+<main>
+    <p class="pr-banner" id="pr-banner" hidden></p>
+
+    <section class="pr-card pr-you" id="pr-you" hidden aria-live="polite">
+        <h2>Your turn</h2>
+        <ul id="pr-you-list"></ul>
+    </section>
+
+    <section id="pr-waiting-card" hidden>
+        <h2>Asking to join</h2>
+        <p class="pr-hint">This mission doesn't list these modules. Allowing one lasts until the next mission is loaded.</p>
+        <div id="pr-waiting"></div>
+    </section>
+
+    <section>
+        <h2>Modules, in load order</h2>
+        <p class="pr-hint" id="pr-order-hint">When two modules ask for the same thing, the one higher up gets it.</p>
+        <div id="pr-modules"></div>
+    </section>
+
+    <section id="pr-clash-card" hidden>
+        <h2>Clashes</h2>
+        <p class="pr-hint">Where modules asked for the same thing, who got it and by which rule. Choose a winner for one clash, or leave it to the load order.</p>
+        <div id="pr-clashes"></div>
+    </section>
+
+    <section class="pr-card pr-about">
+        <h2>What this page is</h2>
+        <p>A module is a separate program that joins HARIS: a simulator, a mission engine, a service that adapts the screen, a logger. Each signs in here and says what it wants. HARIS decides what it gets, and this page shows the decision.</p>
+        <p>Modules never reach a real drone. Those join through the vehicle gateway, which Portreeve can't touch, and while a real drone is connected no module gets the clock.</p>
+        <p id="pr-stage"></p>
+    </section>
+</main>
+<script src="app/portreeve.js"></script>
+</body>
+</html>

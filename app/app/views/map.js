@@ -49,6 +49,7 @@ App.Views.Map = Backbone.View.extend({
         MapTaskController.bind(this);
         MapHazardController.bind(this);
         MapTerrainController.bind(this);
+        MapModuleController.bind(this);
         MapTargetController.bind(this);
         MapImageController.bind(this);
 
@@ -189,6 +190,7 @@ App.Views.Map = Backbone.View.extend({
         MapTaskController.bindEvents();
         MapHazardController.bindEvents();
         MapTerrainController.bindEvents();
+        MapModuleController.bindEvents();
         MapTargetController.bindEvents();
         MapImageController.bindEvents();
 

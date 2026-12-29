@@ -382,6 +382,28 @@ App.Views.SensorViewer = Backbone.View.extend({
         this.state.on("change:storedImages change:pendingIds change:deepScannedIds change:deepAllowed change:uiOptions change:cameraFeeds", refresh);
         this.state.targets.on("remove reset", refresh);
         this.state.on("change:storedImages change:pendingIds", function () { MapTargetController.refreshScanCard(); });
+        // Boxes that Portreeve's detector modules report (docs/portreeve.md). Nothing is asked of the server unless a
+        // module has reported some; when more come in, the scan on show and the map's scan card are looked up again.
+        var state = this.state, reported = 0;
+        function detected() {
+            return _.reduce(state.get("modules") || [], function (sum, m) { return sum + (m.detected || 0); }, 0);
+        }
+        if (!App.SensorViewer.modulesSource) {
+            App.SensorViewer.modulesSource = true;
+            App.SensorViewer.addDetectionSource(function (item) {
+                if (!detected() || !/^images\//.test(item.src || "")) return null;
+                return $.getJSON("/portreeve/detections", {image: item.src}).then(function (r) { return r.detections || []; },
+                    function () { return $.Deferred().resolve(null).promise(); });
+            });
+        }
+        this.state.on("change:modules", function () {
+            var now = detected();
+            if (now === reported) return;
+            reported = now;
+            var item = self.items[self.currentImageName];
+            if (item && self.loadDetections) self.loadDetections(item, self.mountToken);
+            MapTargetController.refreshScanCard();
+        });
         this.state.targets.on("change:resolutionLevel", function (target) {
             var item = self.items[target.getId()];
             if (!item) return;
