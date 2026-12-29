@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d2a40">
+    <title>Readouts · HARIS</title>
+    <link rel="icon" href="theme/hare.svg" type="image/svg+xml">
+    <link rel="manifest" href="phone.webmanifest">
+    <link rel="stylesheet" href="theme/tokens.css">
+    <link rel="stylesheet" href="theme/range.css">
+    <link rel="stylesheet" href="theme/phone.css">
+</head>
+<body>
+<header class="rg-top">
+    <img src="theme/hare.svg" alt="">
+    <h1>Readouts</h1>
+</header>
+<main>
+    <section class="rg-state" id="ph-state" role="status">
+        <strong id="ph-word"></strong>
+        <span id="ph-why"></span>
+    </section>
+
+    <div id="ph-setup" class="ph-part">
+        <section class="rg-card">
+            <h2>Connect to the remote</h2>
+            <ol class="ph-steps">
+                <li><strong>Free the remote from the laptop.</strong> Turn the laptop's Bluetooth off. Only one of them can listen at a time.</li>
+                <li><strong>Pair it, the first time only.</strong> With the remote on, open the phone's Settings, Connections, Bluetooth, and choose the name that starts with <em>Matek-mLRS</em>. The PIN is 1234.</li>
+                <li><strong>Connect.</strong> Choose the same name in Chrome's list. If Chrome asks to find nearby devices, allow it.</li>
+            </ol>
+            <button type="button" class="main" id="ph-connect">Connect</button>
+            <button type="button" id="ph-other" hidden>Choose another radio</button>
+            <p class="rg-hint" id="ph-hint" role="status"></p>
+        </section>
+        <p class="rg-hint"><strong>Was HARIS on the laptop connected to this drone?</strong> Unplug the drone's battery and plug it in again before you arm. Until then it misses the laptop and refuses to arm ("GCS failsafe on").</p>
+    </div>
+
+    <div id="ph-live" class="ph-part" hidden>
+        <p class="ph-said" id="ph-said" aria-hidden="true"></p>
+        <section class="rg-figs ph-figs">
+            <div><span>Battery</span><b id="ph-battery">–</b><small id="ph-battery-note"></small></div>
+            <div><span>Mode</span><b id="ph-mode">–</b><small id="ph-mode-note"></small></div>
+            <div><span>GPS</span><b id="ph-gps">–</b><small id="ph-gps-note"></small></div>
+            <div><span>Height</span><b id="ph-height">–</b><small id="ph-height-note"></small></div>
+            <div><span>Time</span><b id="ph-time">–</b><small id="ph-time-note"></small></div>
+            <div><span>Signal</span><b id="ph-signal">–</b><small id="ph-signal-note"></small></div>
+        </section>
+        <section class="rg-card">
+            <h2>Messages from the drone</h2>
+            <p class="rg-hint" id="ph-none">None yet.</p>
+            <ul class="ph-lines" id="ph-lines"></ul>
+        </section>
+        <section class="rg-card"><button type="button" class="stop" id="ph-stop">Disconnect</button></section>
+    </div>
+
+    <section class="rg-card">
+        <label class="ph-check"><input type="checkbox" id="ph-speak"> Say changes aloud</label>
+        <button type="button" id="ph-test">Test the voice</button>
+        <p class="rg-hint">Turn up the phone's media volume. Keep this page open with the screen on: the readouts stop when the phone locks or you switch to another app.</p>
+    </section>
+    <p class="rg-hint">This page only listens. It asks the drone for its readings and can't arm it, fly it or change its settings. The remote's own alarms come first.</p>
+    <p class="rg-hint" id="ph-offline" hidden>Kept on this phone, so it opens without the internet.</p>
+</main>
+<script src="app/voice.js"></script>
+<script src="app/phone/mavlink.js"></script>
+<script src="app/phone/reader.js"></script>
+<script src="app/phone/phone.js"></script>
+</body>
+</html>

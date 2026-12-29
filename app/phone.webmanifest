@@ -1,0 +1,13 @@
+{
+  "name": "HARIS drone readouts",
+  "short_name": "Readouts",
+  "start_url": "phone.html",
+  "scope": "phone.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2f5",
+  "theme_color": "#0d2a40",
+  "icons": [
+    {"src": "theme/hare.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

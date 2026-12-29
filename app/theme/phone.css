@@ -1,0 +1,15 @@
+/* Phone readouts (phone.html), on top of the signal page's range.css: read at arm's length, in sunlight */
+.rg-state.armed { background: var(--mg-navy); }
+.ph-part { display: grid; gap: 12px; }
+.ph-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.ph-said { min-height: 26px; padding: 0 4px; font-size: 18px; font-weight: 600; }
+.ph-figs b { display: block; font-size: 30px; line-height: 1.2; }
+.ph-figs small { display: block; min-height: 18px; font-size: 13px; color: var(--mg-muted); }
+.ph-figs .bad { border-color: var(--mg-red); }
+.ph-figs .bad b { color: var(--mg-red); }
+.ph-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.ph-check input { width: 22px; height: 22px; flex: none; }
+.ph-lines { list-style: none; margin: 0; padding: 0; font-size: 15px; max-height: 340px; overflow-y: auto; }
+.ph-lines li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--mg-line); overflow-wrap: anywhere; }
+.ph-lines time { flex: none; color: var(--mg-muted); font-variant-numeric: tabular-nums; }
+.ph-lines .bad { color: var(--mg-red); }
