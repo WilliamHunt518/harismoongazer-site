@@ -23,20 +23,52 @@ export function svgEl(tag, attrs, parent) {
     return el;
 }
 
+// Same memory as theme/mapsapi.js, so the two kinds of page agree within a tab: "overflow" when Google refused the main key
+// and this computer has an overflow key (HARIS_MAPS_KEY_OVERFLOW, given out by the server only to its own pages), "1" when
+// every key was refused and maps use the grid.
+const REFUSED_FLAG = "mg-maps-key-refused";
+function refusedState() { try { return window.sessionStorage.getItem(REFUSED_FLAG) || ""; } catch (e) { return ""; } }
+function rememberRefused(v) { try { window.sessionStorage.setItem(REFUSED_FLAG, v); return true; } catch (e) { return false; } }
+async function overflowKey() {
+    try {
+        const r = await fetch("/maps-key/overflow", { cache: "no-store" });
+        return r.status === 200 ? (await r.text()).trim() : "";
+    } catch (e) { return ""; }
+}
+
 function loadGoogleMaps() {
-    const key = window.HARIS_MAPS_KEY;
-    if (!key || key.indexOf("%") === 0) return Promise.resolve(null);
+    const mainKey = window.HARIS_MAPS_KEY;
+    if (!mainKey || mainKey.indexOf("%") === 0) return Promise.resolve(null);
     if (mapsPromise) return mapsPromise;
-    mapsPromise = new Promise((resolve) => {
-        window.__stMapsReady = () => resolve(window.google && window.google.maps ? window.google.maps : null);
-        // Called by Google when the key is refused: every live map falls back to the grid
-        window.gm_authFailure = () => { mapsRefused = true; for (const m of liveMaps) m.toGrid("Map key refused"); };
-        const s = document.createElement("script");
-        s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=3.64&callback=__stMapsReady";
-        s.async = true;
-        s.onerror = () => resolve(null);
-        document.head.appendChild(s);
-    });
+    mapsPromise = (async () => {
+        const state = refusedState();
+        if (state === "1") { mapsRefused = true; return null; }
+        let key = mainKey, usingOverflow = false;
+        if (state === "overflow") {
+            key = await overflowKey();
+            usingOverflow = !!key;
+            if (!key) { rememberRefused("1"); mapsRefused = true; return null; }
+        }
+        return new Promise((resolve) => {
+            window.__stMapsReady = () => resolve(window.google && window.google.maps ? window.google.maps : null);
+            // Called by Google when the key is refused: try the overflow key once (a reload), else every live map falls back to the grid
+            window.gm_authFailure = async () => {
+                if (!usingOverflow && refusedState() === "" && await overflowKey() && rememberRefused("overflow")) {
+                    console.warn("Google refused the Maps key; reloading with this computer's overflow key.");
+                    window.location.reload();
+                    return;
+                }
+                rememberRefused("1");
+                mapsRefused = true;
+                for (const m of liveMaps) m.toGrid("Map key refused");
+            };
+            const s = document.createElement("script");
+            s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=3.64&callback=__stMapsReady";
+            s.async = true;
+            s.onerror = () => resolve(null);
+            document.head.appendChild(s);
+        });
+    })();
     return mapsPromise;
 }
 
