@@ -20,9 +20,44 @@
 .mg-fly-back kbd { font: 12px var(--mg-mono); opacity: .75; }
 .mg-fly-cross { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border: 2px solid rgba(255, 255, 255, .8); border-radius: 50%; pointer-events: none; }
 .mg-fly-hud, .mg-fly-swarm { position: absolute; margin: 0; padding: 12px 14px; border-radius: var(--mg-radius); background: rgba(13, 42, 64, .9); }
-.mg-fly-hud { left: 16px; top: 84px; display: grid; grid-template-columns: auto auto; gap: 4px 14px; }
-.mg-fly-hud dt { color: #c5d6e2; }
-.mg-fly-hud dd { margin: 0; min-width: 72px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The instrument cluster (app/flight/instruments.js), top left in every view, with the figures in a row below and the aids' buttons */
+.mg-fly-gauges { position: absolute; left: 16px; top: 84px; width: min(480px, calc(100vw - 300px)); padding: 8px 10px 8px; box-sizing: border-box; border-radius: var(--mg-radius); background: rgba(0, 16, 8, .55); border: 1px solid rgba(125, 255, 154, .35); color: #7dff9a; }
+.mg-fly-instruments { display: block; width: 100%; height: 116px; }
+.mg-fly-gauges .mg-fly-hud { position: static; display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 6px 0 0; padding: 0; background: none; font: 12px var(--mg-mono); }
+.mg-fly-gauges .mg-fly-hud dt { color: rgba(125, 255, 154, .65); }
+.mg-fly-gauges .mg-fly-hud dd { margin: 0 6px 0 0; color: #b9ffc8; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg-fly-aidbar { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.mg-fly-status { flex: 1; font: 600 12px var(--mg-mono); letter-spacing: .03em; color: #5ad1ff; }
+.mg-fly-aidbar button { min-height: 26px; padding: 0 9px; border: 1px solid rgba(125, 255, 154, .45); border-radius: 4px; background: rgba(0, 16, 8, .6); color: #b9ffc8; font: 12px var(--mg-font); cursor: pointer; }
+.mg-fly-aidbar button:hover { background: rgba(125, 255, 154, .18); }
+.mg-fly.is-autopilot .mg-fly-ap-button { border-color: #5ad1ff; color: #5ad1ff; }
+.mg-fly-aidnote { position: absolute; left: 0; top: calc(100% + 6px); max-width: 100%; padding: 4px 10px; border-radius: 4px; background: rgba(0, 16, 8, .8); color: #b9ffc8; font: 13px var(--mg-font); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.mg-fly-aidnote.is-on { opacity: 1; }
+.mg-fly.no-gauges .mg-fly-instruments, .mg-fly.no-gauges .mg-fly-hud { display: none; }
+.mg-fly.no-gauges .mg-fly-gauges-toggle { transform: rotate(180deg); }
+/* The spot the camera is held on */
+.mg-fly-hold { position: absolute; display: none; width: 26px; height: 26px; transform: translate(-50%, -50%); border: 2px solid #ffd23c; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); pointer-events: none; }
+.mg-fly-hold::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; background: #ffd23c; }
+/* The menu of orders for a wingman or a team, as Arma 3's: F1 to F4 opens it, a number gives the order */
+.mg-fly-menu { position: absolute; left: 16px; top: calc(var(--below-gauges, 300px) + 36px); display: none; min-width: 230px; padding: 8px 0; border-radius: 4px; background: rgba(0, 16, 8, .85); border: 1px solid rgba(125, 255, 154, .5); color: #b9ffc8; font: 14px var(--mg-font); z-index: 3; }
+.mg-fly-menu.is-open { display: block; }
+.mg-fly-menu b { display: block; padding: 0 12px 6px; color: #7dff9a; font: 600 12px var(--mg-mono); letter-spacing: .05em; }
+.mg-fly-menu ol { margin: 0; padding: 0; list-style: none; }
+.mg-fly-menu li { padding: 4px 12px; cursor: pointer; }
+.mg-fly-menu li:hover { background: rgba(125, 255, 154, .15); }
+.mg-fly-menu li.is-off { color: rgba(185, 255, 200, .45); }
+.mg-fly-menu kbd, .mg-fly-card kbd { display: inline-block; min-width: 16px; margin-right: 8px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; text-align: center; font: 12px var(--mg-mono); }
+/* Every key, on a card: ? */
+.mg-fly-card { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); z-index: 5; }
+.mg-fly-card.is-open { display: flex; }
+.mg-fly-card-in { box-sizing: border-box; width: min(1100px, 94vw); max-height: 88vh; overflow: auto; padding: 18px 24px; border-radius: var(--mg-radius); background: rgba(6, 22, 34, .97); border: 1px solid rgba(125, 255, 154, .4); }
+.mg-fly-card h2 { margin: 0 0 4px; font: 600 18px var(--mg-font); }
+.mg-fly-card p { margin: 0 0 12px; color: #c5d6e2; }
+.mg-fly-card .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 24px; }
+.mg-fly-card table { align-self: start; border-collapse: collapse; font-size: 13px; }
+.mg-fly-card caption { text-align: left; padding-bottom: 4px; color: #7dff9a; font: 600 12px var(--mg-mono); letter-spacing: .05em; text-transform: uppercase; }
+.mg-fly-card td { padding: 2px 8px 2px 0; vertical-align: top; color: #e8f1f7; }
+.mg-fly-card td:first-child { white-space: nowrap; color: #b9ffc8; }
 .mg-fly-swarm { right: 16px; top: 84px; width: 240px; }
 .mg-fly-swarm h3 { margin: 0 0 8px; font: 600 14px var(--mg-font); color: #fff; }
 .mg-fly-swarm p { margin: 8px 0 0; line-height: 1.4; color: #e8f1f7; }
@@ -37,11 +72,12 @@
 .mg-fly-wing .mg-fly-shape { flex: 1 0 100%; margin: 0; }
 .mg-fly-headup { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; fill: none; stroke: #7dff9a; stroke-width: 1.5; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8)); }
 .mg-fly.is-cockpit .mg-fly-headup { display: block; }
-.mg-fly.is-cockpit .mg-fly-hud, .mg-fly.is-cockpit .mg-fly-cross, .mg-fly.is-chase .mg-fly-cross { display: none; }
+.mg-fly.is-cockpit .mg-fly-cross, .mg-fly.is-chase .mg-fly-cross { display: none; }
 .mg-fly-headup text { fill: #7dff9a; stroke: none; font: 13px var(--mg-font); }
 .mg-fly-headup text.big { font-size: 22px; font-weight: 600; }
 .mg-fly-headup rect { fill: rgba(0, 0, 0, .35); }
-.mg-fly-wingviews { position: absolute; left: 16px; bottom: var(--over-help, 16px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.mg-fly-wingviews { position: absolute; left: 16px; bottom: var(--over-help, 16px); display: flex; flex-direction: column-reverse; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 8px; pointer-events: none;
+    max-height: calc(100% - var(--below-gauges, 300px) - var(--over-help, 16px)); }
 .mg-fly-wingviews figure { margin: 0; position: relative; width: 240px; border: 2px solid rgba(13, 42, 64, .9); border-radius: 6px; overflow: hidden; background: #0d2a40; }
 .mg-fly-wingviews canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
 .mg-fly-wingviews figcaption { position: absolute; left: 0; bottom: 0; padding: 1px 6px; background: rgba(13, 42, 64, .8); font-size: 12px; }
@@ -130,3 +166,67 @@ body.mg-flying #map_canvas { visibility: hidden; }
 .mg-fly.is-asking .mg-fly-headup .boxes { display: none; }
 .is-asking .mg-fly-wingviews .is-sent figcaption { white-space: nowrap; }
 .is-asking .mg-fly-wingviews.has-many .is-sent figcaption { font-size: 13px; }
+
+/* Teams of wingmen (docs/hand-flight.md): a block for each team, in its own colour, and its letter on the picture and the map */
+.mg-fly.is-teamed .mg-fly-swarm { width: 290px; }
+.mg-fly-team { display: grid; grid-template-columns: 26px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; margin-top: 6px; padding: 6px 8px; border: 1.5px solid transparent; border-left: 4px solid var(--team); border-radius: 4px; background: rgba(0, 20, 8, .35); color: #e8f1f7; }
+.mg-fly-team > b { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 13px; background: var(--team); color: #00140a; font: 700 15px/26px var(--mg-font); text-align: center; }
+.mg-fly-team > span { min-width: 0; }
+.mg-fly-team strong { color: var(--team); font-size: 14px; letter-spacing: .03em; text-transform: uppercase; }
+.mg-fly-team small { margin-left: 4px; color: #b8c4c8; font-size: 11px; letter-spacing: .06em; }
+.mg-fly-team em { display: block; font-style: normal; font-size: 13px; }
+.mg-fly-team > i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--team); font-weight: 600; }
+.mg-fly-team > u { grid-column: 2 / 4; display: flex; gap: 4px; margin-top: 4px; text-decoration: none; }
+.mg-fly-team s { width: 14px; height: 6px; border-radius: 3px; border: 1.5px solid var(--team); }
+.mg-fly-team s.is-outbound, .mg-fly-team s.is-on-scene { background: var(--team); }
+.mg-fly-team s.is-returning { background: linear-gradient(90deg, var(--team) 50%, transparent 50%); }
+.mg-fly-team.is-chosen { border-color: var(--team); border-left-width: 4px; background: rgba(0, 20, 8, .7); }
+.mg-fly-team:not(.is-formation) em { color: var(--team); font-weight: 600; }
+.mg-fly-names span.is-teamed b { min-width: 30px; background: var(--team); font-size: 14px; }
+.mg-fly-names span.is-teamed { color: var(--team); }
+.mg-fly-names span.is-teamed:not(.is-chosen) { opacity: .75; }
+.mg-fly-marks .is-casualty { fill: #ffd23f; stroke: #ffd23f; }
+.mg-fly-marks .is-clear { stroke: #b8c4c8; }
+/* With teams the panels take the head-up display's look: dark glass, thin green lines, capitals. Green is the normal
+   state; amber only for a weak or lost link, yellow for a casualty, never red. */
+.mg-fly.is-teamed .mg-fly-top { background: linear-gradient(rgba(0, 20, 8, .85), rgba(0, 20, 8, .55)); border-bottom: 1px solid rgba(125, 255, 154, .35); }
+.mg-fly.is-teamed .mg-fly-top b, .mg-fly.is-teamed .mg-fly-swarm h3 { color: #7dff9a; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+.mg-fly.is-teamed .mg-fly-source { color: #9fd8ae; }
+.mg-fly.is-teamed .mg-fly-back { background: transparent; border: 1.5px solid #7dff9a; color: #7dff9a; text-transform: uppercase; letter-spacing: .06em; }
+.mg-fly.is-teamed .mg-fly-back:hover { background: rgba(125, 255, 154, .2); }
+.mg-fly.is-teamed .mg-fly-swarm, .mg-fly.is-teamed .mg-fly-help { border: 1px solid rgba(125, 255, 154, .45); border-radius: 2px; background: rgba(0, 20, 8, .72); color: #d9ffe3; }
+.mg-fly.is-teamed .mg-fly-hud dt { color: #9fd8ae; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+.mg-fly.is-teamed .mg-fly-hud dd { color: #7dff9a; font-variant-numeric: tabular-nums; }
+.mg-fly.is-teamed .mg-fly-help { font-size: 12px; letter-spacing: .02em; }
+.mg-fly.is-teamed .mg-fly-chart { border: 1px solid rgba(125, 255, 154, .3); }
+.mg-fly.is-teamed .mg-fly-wing > span:first-child { color: #9fd8ae; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+.mg-fly.is-teamed .mg-fly-wing button { border: 1px solid rgba(125, 255, 154, .5); border-radius: 2px; background: transparent; color: #7dff9a; }
+.mg-fly.is-teamed .mg-fly-wing button.is-on { background: #7dff9a; color: #00140a; }
+.mg-fly.is-teamed .mg-fly-team { border-radius: 2px; background: rgba(0, 20, 8, .5); }
+.mg-fly-team s.is-picked { outline: 2px solid #fff; outline-offset: 1px; }
+.mg-fly-team u em { margin-left: 6px; color: #fff; font-size: 11px; line-height: 9px; }
+.mg-fly-team q { display: flex; align-items: flex-end; gap: 2px; margin-left: auto; color: #ffb547; font: 600 10px var(--mg-font); letter-spacing: .06em; quotes: none; }
+.mg-fly-team q s { width: 3px; height: 4px; border: 0; border-radius: 0; background: rgba(255, 255, 255, .25); }
+.mg-fly-team q s:nth-child(2) { height: 6px; } .mg-fly-team q s:nth-child(3) { height: 8px; } .mg-fly-team q s:nth-child(4) { height: 10px; margin-right: 4px; }
+.mg-fly-team q s.is-on { background: #7dff9a; }
+.mg-fly-team q.is-weak s.is-on, .mg-fly-team q.is-lost s.is-on { background: #ffb547; }
+.mg-fly-marks .is-unsure { stroke: #ffd23f; stroke-dasharray: 4 3; }
+.mg-fly .mg-fly-judge button.unsure { border-style: dashed; }
+.mg-fly-judge kbd { margin-left: 4px; font: 11px var(--mg-mono); opacity: .7; }
+.mg-fly.is-teamed .mg-fly-judge span { display: none; }
+/* Voice: what is heard, then what was understood, under the top of the view */
+.mg-fly-voice { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); padding: 5px 14px; border: 1px solid rgba(125, 255, 154, .6); border-radius: 2px; background: rgba(0, 20, 8, .8); color: #7dff9a; font: 600 15px var(--mg-font); letter-spacing: .05em; pointer-events: none; white-space: nowrap; }
+.mg-fly-voice.is-hearing { border-color: #fff; color: #fff; font-weight: 400; letter-spacing: 0; }
+/* A job offered for each find (contracts): where to send whom, how long, and what they do there. HUD green, amber for the detector's word */
+.mg-fly-job { position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 6px; z-index: 3; }
+.mg-fly-job > div { display: grid; grid-template-columns: auto 1fr auto auto auto auto; align-items: center; gap: 4px 10px; padding: 7px 10px; border: 1.5px solid #7dff9a; border-radius: 2px; background: rgba(0, 20, 8, .86); color: #eafff0; font: 600 14px var(--mg-font); letter-spacing: .04em; }
+.mg-fly-job b { padding: 1px 6px; border: 1px solid currentColor; color: #7dff9a; }
+.mg-fly-job i { font-style: normal; color: #7dff9a; font-variant-numeric: tabular-nums; }
+.mg-fly-job small { grid-column: 1 / -1; color: #a9d8b5; font-weight: 400; font-size: 12px; letter-spacing: 0; }
+.mg-fly-job button { padding: 3px 8px; border: 1px solid rgba(125, 255, 154, .6); border-radius: 2px; background: transparent; color: #eafff0; font: inherit; cursor: pointer; }
+.mg-fly-job button:hover { background: rgba(125, 255, 154, .15); }
+.mg-fly-job button.how { min-width: 9.5em; }
+.mg-fly-job button.how.is-tell, .mg-fly-job button.how.is-log { border-style: dashed; }
+.mg-fly-job kbd { margin-left: 3px; padding: 0 4px; border: 1px solid currentColor; border-radius: 2px; font: 11px var(--mg-font); opacity: .8; }
+.mg-fly-job .is-auto { grid-template-columns: auto 1fr auto auto auto; border-color: #ffbf3c; }
+.mg-fly-job .is-auto b, .mg-fly-job .is-auto i { color: #ffbf3c; }

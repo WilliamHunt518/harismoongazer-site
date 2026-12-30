@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flowchart · Witsmith · HARIS</title>
+    <link rel="icon" href="../theme/hare.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../theme/tokens.css">
+    <link rel="stylesheet" href="../theme/witsmith.css">
+    <style>
+        html, body { height: 100%; margin: 0; }
+        .ws { min-height: 0; height: 100%; }
+        .ws-fw-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--mg-line); background: var(--mg-surface); font-size: 14px; }
+        .ws-fw-top h1 { margin: 0; font-size: 16px; }
+        .ws-fw-top p { margin: 0; color: var(--mg-muted); }
+        #ws-flow { flex: 1; min-height: 0; margin: 10px 12px 12px; }
+    </style>
+</head>
+<body class="ws">
+<header class="ws-fw-top">
+    <h1 id="ws-fw-title">Flowchart</h1>
+    <label>Show <select id="ws-fw-pick" aria-label="Which behaviour to show"><option value="">What the Witsmith page shows</option></select></label>
+    <p id="ws-fw-live" role="status"></p>
+</header>
+<div id="ws-flow" class="ws-canvas ws-flowchart"></div>
+<script src="../app/witsmith/flow.js"></script>
+<script>
+    // A flowchart in a window of its own, to put on another screen. Witsmith's page tells it everything (a BroadcastChannel between
+    // pages of this browser): what the behaviours are, which one the page shows, and where the drones and the try are in them. It can
+    // follow the page, or keep to one behaviour; open as many as are wanted.
+    (function () {
+        "use strict";
+        const $ = id => document.getElementById(id), view = WitsmithFlow.viewer($("ws-flow"));
+        let state = null, heard = false;
+        const shown = () => $("ws-fw-pick").value || (state && state.selected);
+
+        function draw() {
+            if (!state) return;
+            const pick = $("ws-fw-pick"), keep = pick.value, ids = state.behaviours.map(b => b.id).join("|");
+            if (pick.dataset.ids !== ids) {
+                pick.dataset.ids = ids;
+                pick.length = 1;
+                state.behaviours.forEach(b => { const o = document.createElement("option"); o.value = b.id; o.textContent = b.name; pick.appendChild(o); });
+                pick.value = state.behaviours.some(b => b.id === keep) ? keep : "";
+            }
+            const b = state.behaviours.find(x => x.id === shown());
+            const key = JSON.stringify(b || null);
+            if (view.drawn !== key) { view.drawn = key; view.show(b || null, state.behaviours.length ? "This behaviour has something to fix, or is written as code." : "The plan has no behaviours yet."); }
+            document.title = (b ? b.name + " · " : "") + "Flowchart · Witsmith";
+            $("ws-fw-title").textContent = b ? b.name : "Flowchart";
+            const l = state.live && b && state.live.behaviour === b.id ? state.live : null, t = state.tried && b && state.tried.behaviour === b.id ? state.tried : null;
+            view.live(l ? l.rule : null, l ? l.block : null);
+            view.tried(t ? t.rule : null, t ? t.block : null);
+            $("ws-fw-live").textContent = (l ? "Gold: where " + l.drone + " is now. " : "") + (t ? "Blue dashes: the try on the Witsmith page." : "");
+        }
+
+        let channel;
+        try { channel = new BroadcastChannel("witsmith-flow"); } catch (e) {
+            $("ws-fw-live").textContent = "This browser can't show the flowchart in a window of its own.";
+            return;
+        }
+        channel.onmessage = e => { if (e.data && e.data.type === "state") { state = e.data; heard = true; draw(); } };
+        $("ws-fw-pick").addEventListener("change", () => { view.drawn = null; draw(); });
+        channel.postMessage({type: "hello"});
+        setTimeout(() => { if (!heard) $("ws-fw-live").textContent = "Waiting for the Witsmith page: open it in this browser."; }, 1500);
+        setInterval(() => { if (!heard) channel.postMessage({type: "hello"}); }, 3000);
+    })();
+</script>
+</body>
+</html>

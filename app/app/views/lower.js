@@ -12,10 +12,13 @@
  * App.Lower.open(id) brings a panel forward (and shows it if the scenario didn't name it), App.Lower.inspect(agentId) shows one drone
  * in the whole right-hand side with a way back, and App.Lower.focus(agentId), called when a drone is clicked on the map, sends the
  * event "lower:focus" on document with the id. Focus changes nothing by itself; a panel that wants to come forward calls open().
+ *
+ * App.Lower.place(id, el) draws a panel somewhere else instead, such as an area of a custom layout (app/views/dock.js): it leaves the
+ * tabs and is drawn into el with each update until App.Lower.unplace(id). App.Lower.list(state) names every panel it knows.
  */
 window.App = window.App || {};
 App.Lower = (function () {
-    var known = {}, order = [], wanted = [], current = null, els = {}, last = null, focused = null, inspecting = null, warned = {};
+    var known = {}, order = [], wanted = [], current = null, els = {}, last = null, focused = null, inspecting = null, warned = {}, placed = {};
 
     function slot() {
         var el = document.getElementById("lower_panels");
@@ -35,8 +38,8 @@ App.Lower = (function () {
 
     /** The scenario's panels first, then any other whose shown() says this mission has something for it. */
     function showing() {
-        var named = wanted.filter(function (id) { return known[id] && (!known[id].shown || !last || known[id].shown(last)); });
-        var others = order.filter(function (id) { return named.indexOf(id) < 0 && known[id].shown && last && known[id].shown(last); });
+        var named = wanted.filter(function (id) { return known[id] && !placed[id] && (!known[id].shown || !last || known[id].shown(last)); });
+        var others = order.filter(function (id) { return named.indexOf(id) < 0 && !placed[id] && known[id].shown && last && known[id].shown(last); });
         return named.concat(others);
     }
 
@@ -51,7 +54,20 @@ App.Lower = (function () {
         return els[key];
     }
 
+    /** The panels drawn elsewhere: each into its own element, while that is on the page. */
+    function drawPlaced() {
+        Object.keys(placed).forEach(function (id) {
+            var p = placed[id];
+            if (!known[id] || !last || !p.el.isConnected) return;
+            var has = !known[id].shown || known[id].shown(last);
+            p.empty.hidden = has;
+            p.body.hidden = !has;
+            if (has) known[id].draw(p.body, last);
+        });
+    }
+
     function render() {
+        drawPlaced();
         var el = slot();
         if (!el) return;
         var ids = showing();
@@ -121,7 +137,7 @@ App.Lower = (function () {
         },
         /** One drone in the whole right-hand side, by the open panel if it can, else by the first that can. */
         inspect: function (agentId) {
-            var ids = [current].concat(showing()).filter(function (id) { return id && known[id] && known[id].inspect; });
+            var ids = [current].concat(showing()).filter(function (id) { return id && known[id] && known[id].inspect && !placed[id]; });
             if (!ids.length || !agentId) return false;
             inspecting = {id: ids[0], agentId: agentId};
             render();
@@ -136,6 +152,32 @@ App.Lower = (function () {
             document.dispatchEvent(new CustomEvent("lower:focus", {detail: focused}));
         },
         focused: function () { return focused; },
+        /** Every panel known here, with whether this mission has something for it: [{id, title, has}]. */
+        list: function () {
+            return order.map(function (id) { return {id: id, title: known[id].title || id, has: !known[id].shown || !last || !!known[id].shown(last)}; });
+        },
+        /** Draws the panel into el from now on, out of the tabs. */
+        place: function (id, el) {
+            el.textContent = "";
+            var empty = el.appendChild(document.createElement("p")), body = el.appendChild(document.createElement("div"));
+            empty.className = "mg-lower-empty";
+            empty.textContent = "Nothing for this panel in this mission yet.";
+            body.className = "mg-lower-panel";
+            body.dataset.panel = id;
+            placed[id] = {el: el, empty: empty, body: body};
+            if (current === id) current = null;
+            if (inspecting && inspecting.id === id) inspecting = null;
+            render();
+        },
+        /** Back among the tabs. */
+        unplace: function (id) {
+            if (!placed[id]) return;
+            delete placed[id];
+            render();
+        },
+        isPlaced: function (id) { return !!placed[id]; },
+        /** The lower half itself, made if it isn't there yet. */
+        slot: slot,
         isOpen: function (id) { return current === id && !inspecting && showing().indexOf(id) >= 0; }
     };
 })();

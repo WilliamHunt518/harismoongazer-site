@@ -22,6 +22,10 @@ App.Flight = {
         {name: "Turn, climb", up: ["climb", 1], down: ["climb", -1], left: ["turn", -1], right: ["turn", 1], signs: "⤒⤓⟲⟳"}
     ],
     SHAPES: {v: "Behind", line: "Beside", ahead: "Ahead"},
+    /** Each team's own colour, on the panel, the picture and the map. Never red or amber, which are for warnings. */
+    TEAM_COLOURS: ["#5ad1ff", "#c9a2ff", "#f2f5f7", "#7dff9a"],
+    ROLES: {look: "Look", watch: "Watch", relay: "Relay"},
+    ROLE_HINTS: {look: "circle close, one picture", watch: "keep watch all round", relay: "carry the link"},
     SEND_MS: 140,
     MAP_METRES: 700,
 
@@ -112,15 +116,25 @@ App.Flight.Pilot.prototype = {
             "<canvas class='mg-fly-cam'></canvas><div class='mg-fly-feed'></div><div class='mg-fly-names'></div><svg class='mg-fly-headup' viewBox='0 0 1000 562' preserveAspectRatio='xMidYMid slice'></svg><svg class='mg-fly-marks'></svg><div class='mg-fly-wingviews'></div><div class='mg-fly-data'></div>" +
             "<div class='mg-fly-top'><b></b><span class='mg-fly-source'></span><button type='button' class='mg-fly-back'>Hand back <kbd>Esc</kbd></button></div>" +
             "<div class='mg-fly-cross'></div>" +
+            "<div class='mg-fly-gauges'><canvas class='mg-fly-instruments' aria-label='Instruments: horizon, speed, compass, height and a model of the aircraft'></canvas>" +
             "<dl class='mg-fly-hud'><dt>Height</dt><dd data-v='height'></dd><dt>Speed</dt><dd data-v='speed'></dd><dt>Heading</dt><dd data-v='heading'></dd><dt>Battery</dt><dd data-v='battery'></dd></dl>" +
-            "<div class='mg-fly-swarm'><h3>The rest of the swarm</h3><div class='mg-fly-chart'><canvas class='mg-fly-map' title='Click another drone to fly that one instead'></canvas></div><p></p>" +
+            "<div class='mg-fly-aidbar'><span class='mg-fly-status'></span><button type='button' class='mg-fly-ap-button'>Circle here · Tab</button><button type='button' class='mg-fly-keys-button'>All keys · ?</button><button type='button' class='mg-fly-gauges-toggle' title='Instruments off and on (Shift H)'>▾</button></div>" +
+            "<div class='mg-fly-aidnote' role='status'></div></div>" +
+            "<div class='mg-fly-hold'></div><div class='mg-fly-menu' role='menu'></div><div class='mg-fly-card' role='dialog' aria-label='Keys'></div>" +
+            "<div class='mg-fly-swarm'><h3>The rest of the swarm</h3><div class='mg-fly-chart'><canvas class='mg-fly-map' title='Click a point to circle it on autopilot, or another drone to fly that one instead'></canvas></div><p></p>" +
             "<div class='mg-fly-wing'><span>Wingmen</span><span class='mg-fly-count'></span><button type='button' class='mg-fly-shape'></button></div></div>" +
             "<div class='mg-fly-pads'></div>" +
             "<div class='mg-fly-help'></div>");
         var limits = F.limits(this.state) || {};       // they may not have arrived yet
         this.marking = !!limits.marks;       // this scenario shows possible casualties, for wingmen to look at
         this.asking = !!limits.ask;         // and offers them one at a time, for the pilot to answer
+        this.teamList = limits.teams || [];       // with teams the pilot sends a team, not one wingman (docs/hand-flight.md)
+        this.teamed = this.marking && this.teamList.length > 0;
+        this.readouts = this.teamed && !!limits.voice;      // spoken callouts, K to switch
+        this.contracts = this.teamed && !!limits.contracts; // a job offered for each find: Z take it, Shift Z not now, T what they do there, G overrule
+        if (this.teamed && App.FlightVoice) App.FlightVoice.prepare();
         this.verdicts = {};
+        this.unsure = {};       // marks that the pilot couldn't tell from the picture: still open
         this.answered = {};       // the offered ones that the pilot has answered
         this.$el.toggleClass("has-marks", this.marking).toggleClass("is-asking", this.asking);
         if (this.marking) this.$el.find(".mg-fly-swarm h3").text("Our wing");
@@ -128,7 +142,12 @@ App.Flight.Pilot.prototype = {
         this.$el.find(".mg-fly-top b").text("You are flying " + this.id);
         this.$el.find(".mg-fly-back").on("click", function () { F.giveBack(); });
         this.wing = {count: 0, shape: "v"};
-        _.times(((F.limits(this.state) || {}).maxWingmen || 0) + 1, function (n) {
+        if (this.teamed) {
+            this.$el.addClass("is-teamed").find(".mg-fly-wing > span:first").text("Teams");
+            _.times(this.teamList.length + 1, function (n) {
+                $("<button type='button'></button>").text(n).attr("title", n ? _.pluck(self.teamList.slice(0, n), "name").join(", ") : "No wingmen").on("click", function () { self.setTeams(n); }).appendTo(self.$el.find(".mg-fly-count"));
+            });
+        } else _.times(((F.limits(this.state) || {}).maxWingmen || 0) + 1, function (n) {
             $("<button type='button'></button>").text(n).on("click", function () { self.setWing(n, self.wing.shape); }).appendTo(self.$el.find(".mg-fly-count"));
         });
         this.$el.find(".mg-fly-shape").on("click", function () { self.setWing(self.wing.count, F.nextShape(self.wing.shape)); });
@@ -153,6 +172,7 @@ App.Flight.Pilot.prototype = {
         cam.addEventListener("pointerdown", function (e) { if (e.button !== 0) return; drag = {x: e.clientX, y: e.clientY}; cam.setPointerCapture(e.pointerId); });
         cam.addEventListener("pointermove", function (e) {
             if (!drag) return;
+            if (self.hold) self.release();      // looking round by hand lets the held spot go
             var per = 0.15 / self.zoom;
             self.turnCamera((e.clientX - drag.x) * per, (e.clientY - drag.y) * per);
             drag = {x: e.clientX, y: e.clientY};
@@ -160,12 +180,13 @@ App.Flight.Pilot.prototype = {
         });
         ["pointerup", "pointercancel"].forEach(function (n) { cam.addEventListener(n, function () { drag = null; }); });
         cam.addEventListener("wheel", function (e) { e.preventDefault(); self.zoom = Math.max(1, Math.min(8, self.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); self.sendSoon(); }, {passive: false});
-        cam.addEventListener("dblclick", function () { self.pan = 0; self.zoom = 1; self.tilt = 25; self.sendSoon(); });
+        cam.addEventListener("dblclick", function () { self.release(); self.pan = 0; self.zoom = 1; self.tilt = 25; self.sendSoon(); });
         this.mountCamera();
         this.sender = setInterval(function () { self.send(); }, F.SEND_MS);
         this.send();
         var frame = function (t) { if (self.stopped) return; self.frame(t); self.raf = requestAnimationFrame(frame); };
         this.raf = requestAnimationFrame(frame);
+        this.startAids();
     },
     stop: function () {
         this.stopped = true;
@@ -186,11 +207,14 @@ App.Flight.Pilot.prototype = {
         var el = this.$el[0], help = this.$el.find(".mg-fly-help")[0], high = help.offsetHeight;
         el.style.setProperty("--over-help", (high && help.offsetWidth > el.clientWidth - 560 ? high + 28 : 16) + "px");
         el.style.setProperty("--data-over-help", high + 24 + "px");
+        if (this.placeAids) this.placeAids();
     },
     /** The line of keys at the bottom: first how this vehicle moves. */
+    /** The line of keys at the bottom: first how this vehicle moves, then only what is used most. Everything else is on the card (?). */
     showHelp: function (moves) {
-        this.$el.find(".mg-fly-help").text(moves + " · T G tilt · P camera · I picture · M second picture · " + (this.jet ? "" : "L light · ") + "C wingmen's cameras · N feed data · drag to look, wheel to zoom · 0 to " + App.Flight.limits(this.state).maxWingmen + " wingmen · V their places · H hide this")
-            .append(this.marking ? $("<div></div>").text(this.asking ? "J another drone · Enter yes · Backspace no" : "X lock what is nearest the middle · J choose a wingman · Enter send it · Backspace call it back") : "");
+        this.$el.find(".mg-fly-help").text(moves + (this.driven ? "" : " · Tab autopilot · click the map to circle a point") + " · right-click to hold the camera · " + (this.teamed ? "+ − teams" : "+ − wingmen") + " · ? all keys · H hide this")
+            .append(this.marking ? $("<div></div>").text(this.asking ? "J another drone · Enter yes · Backspace no" : this.teamed ? "X lock · F1 to F" + Math.min(4, this.teamList.length) + " pick a team, then a number for the order · Y casualty · O none · U not sure · hold Space to talk" + (this.contracts ? " · Z take the offer · Shift Z not now" : "")
+                : "X lock · F1 to F4 pick a wingman, then a number for the order · Enter send · Backspace call back") : "");
     },
 
     // ----- Camera -----
@@ -225,6 +249,7 @@ App.Flight.Pilot.prototype = {
     // ----- Sticks -----
     key: function (e) {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (this.aidKey(e)) { e.preventDefault(); e.stopPropagation(); return; }
         var F = App.Flight, k = F.KEYS[e.code], down = e.type === "keydown";
         if (e.code === "Escape") { if (down && !e.repeat) App.Flight.giveBack(); }
         // Only a 3D companion has these: where the camera sits, and the style of its picture
@@ -235,17 +260,21 @@ App.Flight.Pilot.prototype = {
         else if (e.code === "KeyN") { if (down && !e.repeat) { this.feedData = !this.feedData; if (!this.feedData) this.$el.find(".mg-fly-data, .mg-fly-wingviews small").text(""); } }
         else if (e.code === "KeyH") { if (down && !e.repeat) this.$el.toggleClass("no-help"); }
         else if (e.code === "KeyC") { if (down && !e.repeat) this.wingViews = !this.wingViews; }  // likewise
+        else if (this.teamed && e.code === "Space") { if (!e.repeat) this.talk(down); }
+        else if (this.contracts && _.contains(["KeyZ", "KeyB"], e.code)) { if (down && !e.repeat) { if (e.code === "KeyB") this.nextProtocol(); else this.contractAnswer(!e.shiftKey); } }
+        else if (this.teamed && e.code === "KeyK") { if (down && !e.repeat) { this.readouts = !this.readouts; this.voiceSays(this.readouts ? "CALLOUTS SPOKEN" : "CALLOUTS SILENT"); } }
+        else if (this.teamed && _.contains(["KeyY", "KeyU", "KeyO"], e.code)) { if (down && !e.repeat) this.answerKey({KeyY: 0, KeyO: 1, KeyU: 2}[e.code]); }
         else if (this.marking && _.contains(["KeyX", "KeyJ", "Enter", "NumpadEnter", "Backspace"], e.code)) {
             if (this.asking) {
                 if (down && !e.repeat && e.code === "KeyJ") this.choose();
                 else if (down && !e.repeat && e.code !== "KeyX") this.answer(e.code !== "Backspace");
             }
+            else if (down && !e.repeat && this.teamed) ({KeyX: this.lock, KeyJ: e.shiftKey ? this.chooseSingle : this.chooseTeam, Backspace: this.recallTeam}[e.code] || this.sendTeam).call(this);
             else if (down && !e.repeat) ({KeyX: this.lock, KeyJ: this.choose, Backspace: this.recall}[e.code] || this.sendWingman).call(this);
         }
         else if (e.code === "KeyT" || e.code === "KeyG") this.tilting = down ? (e.code === "KeyG" ? 1 : -1) : 0;
-        else if (/^Digit[0-9]$/.test(e.code)) {
-            if (down && !e.repeat && +e.code[5] <= (F.limits(this.state) || {}).maxWingmen) this.setWing(+e.code[5], this.wing.shape);
-        } else if (e.code === "KeyV") { if (down && !e.repeat) this.setWing(this.wing.count, F.nextShape(this.wing.shape)); }
+        // The number keys no longer set how many wingmen there are (+ and − do): they give the order in the menu (pilotaids.js)
+        else if (e.code === "KeyV") { if (down && !e.repeat) this.setWing(this.wing.count, F.nextShape(this.wing.shape)); }
         else if (k) { if (down) this.held[e.code] = k; else delete this.held[e.code]; }
         else return;
         e.preventDefault();
@@ -260,9 +289,19 @@ App.Flight.Pilot.prototype = {
             if (r.wingmen < count) App.Flight.say(r.wingmen ? "Only " + r.wingmen + " can join now" : "No drone can join now");
         }, function (why) { if (!self.stopped) App.Flight.say(why); });
     },
+    /** The first n of the scenario's teams join, all of each. */
+    setTeams: function (n) {
+        this.setWing(_.reduce(this.teamList.slice(0, n), function (sum, t) { return sum + t.size; }, 0), this.wing.shape);
+    },
+    /** How many teams that many wingmen make: one that is only partly there counts. */
+    teamsFor: function (count) {
+        var n = 0;
+        while (n < this.teamList.length && count > 0) { count -= this.teamList[n].size; n++; }
+        return n;
+    },
     showWing: function () {
-        var wing = this.wing;
-        this.$el.find(".mg-fly-count button").each(function (n) { $(this).toggleClass("is-on", n === wing.count).attr("aria-pressed", n === wing.count); });
+        var wing = this.wing, on = this.teamed ? this.teamsFor(wing.count) : wing.count;
+        this.$el.find(".mg-fly-count button").each(function (n) { $(this).toggleClass("is-on", n === on).attr("aria-pressed", n === on); });
         this.$el.find(".mg-fly-shape").text("Places: " + App.Flight.SHAPES[wing.shape].toLowerCase());
     },
     buildPads: function () {
@@ -307,6 +346,7 @@ App.Flight.Pilot.prototype = {
         if (this.leaving) return;
         if (this.waiting && Date.now() - this.waiting < 1000) return;       // one at a time, so that none arrives late
         this.waiting = Date.now();
+        this.aim();
         App.Flight.post("stick", _.extend({token: this.token, tilt: this.tilt, mode: this.mode || "ordinary", view: this.view || "nose", light: !!this.light, pan: this.pan || 0, zoom: this.zoom || 1, wingViews: !!this.wingViews, second: this.second || undefined}, this.sticks())).then(function (r) {
             // A boat or a ground vehicle is driven: it goes where it points and stays on the surface
             var driven = r && (r.aircraft === "boat" || r.aircraft === "vehicle");
@@ -314,24 +354,27 @@ App.Flight.Pilot.prototype = {
                 self.jet = true;
                 self.$el.addClass("is-jet");      // the jet's own glass has the heading, the horizon, speed and height
                 if (self.asking && !self.view) { self.view = "cockpit"; self.sayLook(); }      // what is ahead shows from there, and not from under the nose
-                self.showHelp("W S throttle · A D or Q E bank · R F climb");
+                self.showHelp("W S throttle · A D bank · Q E rudder · R F climb");
             }
             var wing = self.jet || r && r.wing;
             if (r && self.$el && driven !== self.driven) {
                 self.driven = driven;
                 self.$el.find(".mg-fly-top b").text((driven ? "You are driving " : "You are flying ") + self.id);
-                if (!self.jet) self.showHelp(wing ? "W S throttle · A D or Q E bank · R F climb" : driven ? "W S drive · Q E steer" : "W A S D move · Q E turn · R F climb");
+                if (!self.jet) self.showHelp(wing ? "W S throttle · A D bank · Q E rudder · R F climb" : driven ? "W S drive · Q E steer" : "W A S D move · Q E turn · R F climb");
             }
             self.waiting = 0;
             self.companion(r.camera);
             // A sent wingman's picture stays, as it last was, when its frames stop for a moment
             var away = _.pluck(_.filter(r.wingmen, function (w) { return w.target; }), "id");
-            self.sentCameras = _.union(r.sentCameras || [], _.filter(self.sentCameras || [], function (id) { return r.camera && _.contains(away, id); }));
+            // With teams one picture a team: an old one stays only if its team has no other now
+            var now = r.sentCameras || [], teamsNow = _.map(now, function (id) { var w = _.findWhere(r.wingmen, {id: id}); return w && w.team; });
+            self.sentCameras = _.union(now, _.filter(self.sentCameras || [], function (id) { var w = _.findWhere(r.wingmen, {id: id}); return r.camera && _.contains(away, id) && !(w && w.team && _.contains(teamsNow, w.team)); }));
             self.wingCameras(self.sentCameras.concat(self.wingViews && r.wingCameras || []), r.secondCamera);
             r.at = performance.now();
             self.server = r;
             self.$el.removeClass("is-lost");
             self.readings(r);
+            self.aidsAnswer(r);
         }, function (why, status) {
             self.waiting = 0;
             if (self.stopped) return;
@@ -444,13 +487,14 @@ App.Flight.Pilot.prototype = {
     // ----- What a sent wingman's picture shows, for the pilot to judge -----
     /** Once it is there: a box round what is warm in the middle of its picture, and the question. */
     judging: function (id, t) {
-        if (!this.asking) return;
+        if (!this.asking && !this.teamed) return;
         var self = this, w = this.wingman(id), there = w && w.state === "on-scene";
         if (!t.$box) {
             t.$box = $("<div class='mg-fly-box'></div>").appendTo(t.$el);
-            t.$judge = $("<div class='mg-fly-judge'><span>What do you see?</span><button type='button'>Casualty</button><button type='button'>No casualty</button></div>").hide().insertAfter(t.$el);
+            // With teams, "Not sure" too: the mark stays open, for a longer look or another team
+            t.$judge = $("<div class='mg-fly-judge'><span>What do you see?</span><button type='button'>Casualty" + (this.teamed ? " <kbd>Y</kbd>" : "") + "</button><button type='button'>No casualty" + (this.teamed ? " <kbd>O</kbd>" : "") + "</button>" + (this.teamed ? "<button type='button' class='unsure'>Not sure <kbd>U</kbd></button>" : "") + "</div>").hide().insertAfter(t.$el);
             t.$judge.find("button").each(function (n) {
-                $(this).on("click", function () { var b = $(this); b.addClass("is-picked"); setTimeout(function () { self.judge(id, n === 0); }, self.paced(500)); });
+                $(this).on("click", function () { var b = $(this); b.addClass("is-picked").siblings().removeClass("is-picked"); setTimeout(function () { self.judge(id, n === 2 ? "unsure" : n === 0); }, self.paced(500)); });
             });
         }
         if (there && !t.there) t.there = performance.now();
@@ -459,12 +503,24 @@ App.Flight.Pilot.prototype = {
         t.$box.toggleClass("is-on", !!(ready && t.warm)).toggleClass("is-none", said === false);
         t.$judge.toggle(!!ready && said === undefined);
     },
+    /**
+     * With teams, the answer by key, so that the hands stay on the throttle and stick: Y casualty, O no casualty, U not sure.
+     * For the picture that asks, the chosen team's first.
+     */
+    answerKey: function (n) {
+        var self = this, asking = _.filter(_.keys(this.tiles || {}), function (id) { var t = self.tiles[id]; return t.$judge && t.$judge.is(":visible"); });
+        // With no picture waiting, Y and O answer the wingmen's detector instead: the same word overrules it, if it said otherwise
+        if (!asking.length && n < 2 && this.overrulable()) return this.overrule(n === 0);
+        if (!asking.length) return this.tell("No picture to answer");
+        var id = _.find(asking, function (id) { return (self.teamOf(id) || {}).name === self.chosenTeam; }) || asking[0];
+        this.tiles[id].$judge.find("button").eq(n).trigger("click");
+    },
     judge: function (id, casualty) {
-        var self = this, w = this.wingman(id), n = _.indexOf(this.wingIds, id) + 1;
+        var self = this, w = this.wingman(id), n = _.indexOf(this.wingIds, id) + 1, open = casualty === "unsure";
         if (!w || !w.target || this.verdicts[w.target] !== undefined) return;
-        App.Flight.post("judge", {token: this.token, wingman: id, casualty: casualty}).then(function (r) {
-            self.verdicts[r.mark] = r.casualty;
-            self.announce("Drone " + n + ": " + (casualty ? "casualty confirmed" : "no casualty"));
+        App.Flight.post("judge", open ? {token: this.token, wingman: id, unsure: true} : {token: this.token, wingman: id, casualty: casualty}).then(function (r) {
+            if (r.unsure) self.unsure[r.mark] = true; else { self.verdicts[r.mark] = r.casualty; delete self.unsure[r.mark]; }
+            self.announce((self.teamed ? self.teamOf(id).name : "Drone " + n) + ": " + (open ? "not sure, still open" : casualty ? "casualty confirmed" : "no casualty"));
         }, function (why) { self.tell(why); });
     },
     /**
@@ -473,7 +529,7 @@ App.Flight.Pilot.prototype = {
      */
     findWarm: function (t, c) {
         var now = performance.now();
-        if (!this.asking || !t.there || now - (t.looked || 0) < 120) return;
+        if (!this.asking && !this.teamed || !t.there || now - (t.looked || 0) < 120) return;
         t.looked = now;
         var W = 160, H = 90, small = this.warm || (this.warm = $("<canvas width='160' height='90'></canvas>")[0]), g = small.getContext("2d", {willReadFrequently: true});
         g.drawImage(c, c.width * 0.3, c.height * 0.3, c.width * 0.4, c.height * 0.4, 0, 0, W, H);
@@ -513,20 +569,34 @@ App.Flight.Pilot.prototype = {
         // Which one the keys are for, and whether what is locked is still there
         if (!_.contains(this.wingIds, this.chosen)) this.chosen = this.wingIds[0];
         if (this.locked && !_.findWhere(r.marks || [], {id: this.locked})) this.locked = null;
-        (r.marks || []).forEach(function (m) { if (m.casualty !== undefined) self.verdicts[m.id] = m.casualty; });
+        (r.marks || []).forEach(function (m) {
+            if (m.casualty !== undefined) self.verdicts[m.id] = m.casualty;
+            if (m.unsure) self.unsure[m.id] = true; else delete self.unsure[m.id];
+            // Found by those keeping watch, out of the pilot's own sight
+            if (m.by && self.teamed) self.announce(m.by + ": possible casualty " + self.markName(m.id));
+        });
         this.showWing();
         set("height", Math.round(r.height) + " m");
         set("speed", r.speed.toFixed(1) + " m/s");
         set("heading", ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(r.heading / 45) % 8] + " " + Math.round(r.heading) + "°");
         set("battery", Math.round(r.battery * 100) + "%");
-        this.news(r.wingmen);
+        if (this.teamed) {
+            this.teamNews(r.teams || []);
+            if (this.contracts) this.contractNews(r);
+            var live = _.filter(r.teams || [], function (t) { return t.members.length; });
+            if (!_.findWhere(live, {name: this.chosenTeam})) { this.chosenTeam = live.length ? live[0].name : null; this.single = null; }
+            if (this.single && !_.contains((_.findWhere(live, {name: this.chosenTeam}) || {members: []}).members, this.single)) this.single = null;
+            this.$el.find(".mg-fly-swarm p").html(live.length ? live.map(function (t) { return self.teamBlock(t); }).join("") : "No teams yet. Press + to add one, or a button below.");
+        }
+        else this.news(r.wingmen);
         // With wingmen to send, the panel is about the wing alone
+        if (this.teamed) return;
         if (this.marking) this.$el.find(".mg-fly-swarm p").html(this.wingIds.length ? this.wingIds.map(function (id, i) {
             var w = _.findWhere(r.wingmen, {id: id});
             // The one that the keys are for has a frame
             return "<span class='mg-fly-member" + (w.state === "formation" ? "" : " is-away") + (id === self.chosen ? " is-chosen" : "") + "'><b>" + (i + 1) + "</b>" + App.Flight.DOING[w.state] +
                 "<i>" + (w.eta === undefined ? "" : self.clock(w.eta)) + "</i></span>";
-        }).join("") : "No wingmen yet.");
+        }).join("") : "No wingmen yet. Press + to add one.");
         else this.$el.find(".mg-fly-swarm p").text(s.busy + " working, " + s.idle + " waiting. " + (s.tasks === 0 ? "No tasks open."
             : s.tasks + (s.tasks === 1 ? " task open" : " tasks open") + (s.unattended ? ", " + s.unattended + " with no drone." : "."))
             + (s.scans ? " " + s.scans + (s.scans === 1 ? " scan" : " scans") + " to review." : ""));
@@ -544,8 +614,10 @@ App.Flight.Pilot.prototype = {
         s.x += r.east * speed * dt; s.y += r.north * speed * dt;
         s.x += (want.x - s.x) * k; s.y += (want.y - s.y) * k; s.z += (want.z - s.z) * k; s.heading += turn * k;
         var others = this.others(1 - Math.exp(-dt * 4));
+        this.aidsFrame(dt);
         if (this.camera) {
-            var eye = {x: s.x, y: s.y, z: s.z, heading: s.heading, tilt: this.tilt}, live = this.live && this.live.on && this.live.canvas, v = live && this.live.view;
+            // The sketch turns and zooms as a companion's camera does, so that a held spot stays in the middle there too
+            var eye = {x: s.x, y: s.y, z: s.z, heading: s.heading + (this.pan || 0), tilt: this.tilt, fov: App.SketchCamera.FIELD_OF_VIEW / (this.zoom || 1)}, live = this.live && this.live.on && this.live.canvas, v = live && this.live.view;
             if (v) {        // the labels go where the picture was drawn from, which is a little behind the drone
                 var at = App.SketchCamera.prototype.metres.call({centre: this.centre()}, v[0], v[1]);
                 eye = {x: at[0], y: at[1], z: v[2], heading: v[3], tilt: v[4], fov: v[5], roll: v[6]};
@@ -599,10 +671,13 @@ App.Flight.Pilot.prototype = {
                 return p && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? "style='left:" + (x * 100).toFixed(2) + "%;top:" + (y * 100).toFixed(2) + "%'" : null;
             };
             // From behind and from the cockpit wingmen are small: brackets show where. The one that the keys are for always has them
-            var chosen = self.marking && o.wing && o.id === self.chosen, marked = self.marking && o.wing;
+            var team = self.teamed && o.wing && self.teamOf(o.id);
+            var chosen = self.marking && o.wing && (self.teamed ? (self.single ? o.id === self.single : (self.teamOf(o.id) || {}).name === self.chosenTeam) : o.id === self.chosen), marked = self.marking && o.wing;
             var mark = o.wing && (chosen || there && (self.view === "chase" || self.view === "cockpit")) && on(o.z), at = on(o.z + 1.5);
+            if (mark && team) mark = mark.replace("style='", "style='--c:linear-gradient(" + self.colour(team.name) + "," + self.colour(team.name) + ");");
             if (mark) html += "<i " + (chosen ? "class='is-chosen' " : "") + mark + "></i>";
-            if (at) html += "<span " + (marked ? "class='is-wing" + (chosen ? " is-chosen" : "") + "' " : "") + at + ">" + (marked ? "<b>" + (_.indexOf(self.wingIds, o.id) + 1) + "</b>" + _.escape(self.said(o.id, true).replace(/^\d+ ?/, "")).replace(/^(.+)$/, "&nbsp;$1&nbsp;") : _.escape(o.id + (o.wing ? " · wingman" : ""))) + "</span>";
+            if (at && team) at = at.replace("style='", "style='--team:" + self.colour(team.name) + ";");
+            if (at) html += "<span " + (marked ? "class='is-wing" + (chosen ? " is-chosen" : "") + (team ? " is-teamed" : "") + "' " : "") + at + ">" + (marked ? "<b>" + self.tag(o.id) + "</b>" + _.escape(self.said(o.id, true).replace(/^\d+ ?/, "")).replace(/^(.+)$/, "&nbsp;$1&nbsp;") : _.escape(o.id + (o.wing ? " · wingman" : ""))) + "</span>";
         });
         if (html !== this.lastNames) box.html(this.lastNames = html);
     },
@@ -612,13 +687,132 @@ App.Flight.Pilot.prototype = {
     wingman: function (id) { return this.server && _.findWhere(this.server.wingmen, {id: id}); },
     /** "2 OUTBOUND 0:18". Short: only its number while it is in formation. */
     said: function (id, short) {
-        var w = this.wingman(id), n = _.indexOf(this.wingIds, id) + 1;
+        var w = this.wingman(id), n = this.tag(id);
         if (!w) return id;
         if (short && w.state === "formation") return String(n);
         var left = w.eta === undefined ? "" : " " + this.clock(Math.max(0, w.eta - (performance.now() - this.server.at) / 1000 * (this.state.get("simSpeed") || 1)));
         return n + " " + w.state.replace("-", " ").toUpperCase() + left;
     },
-    caption: function (id) { return (this.asking ? "DRONE " : "WINGMAN ") + this.said(id) + " · THERMAL"; },
+    caption: function (id) {
+        var t = this.teamed && this.teamOf(id);
+        var w = t && this.wingman(id), link = w && w.link !== undefined && w.link < 0.95 ? " · LINK " + Math.round(w.link * 100) + "%" : "";
+        return t ? t.name.toUpperCase() + " · " + App.Flight.ROLES[t.role].toUpperCase() + " · " + this.said(id) + " · THERMAL" + link : (this.asking ? "DRONE " : "WINGMAN ") + this.said(id) + " · THERMAL";
+    },
+    /** A wingman's name on the display: its number from 1, or with teams its team's letter and its number in the team, A1. */
+    tag: function (id) {
+        var t = this.teamed && this.teamOf(id);
+        return t ? t.name.charAt(0).toUpperCase() + (_.indexOf(t.members, id) + 1) : String(_.indexOf(this.wingIds, id) + 1);
+    },
+    /** The team that a wingman is in, as the last answer has it. */
+    teamOf: function (id) {
+        return this.server && _.find(this.server.teams || [], function (t) { return _.contains(t.members, id); });
+    },
+    colour: function (team) {
+        var i = _.findIndex ? _.findIndex(this.teamList, {name: team}) : _.indexOf(_.pluck(this.teamList, "name"), team);
+        return App.Flight.TEAM_COLOURS[Math.max(0, i) % App.Flight.TEAM_COLOURS.length];
+    },
+    /** With teams a possible casualty is #12, as C12 would read as the twelfth of Charlie. */
+    markName: function (id) { return this.teamed && /^C\d+$/.test(id || "") ? "#" + id.slice(1) : id; },
+    /** A team on the panel: its letter, name and job, what it is doing, and a pip for each of it. The chosen one is framed. */
+    teamBlock: function (t) {
+        var self = this, F = App.Flight, clock = t.eta === undefined ? "" : this.clock(Math.max(0, t.eta - (performance.now() - this.server.at) / 1000 * (this.state.get("simSpeed") || 1)));
+        var verdict = t.target && this.verdicts[t.target], doing = F.TEAM_DOING[t.state] + (t.target ? " " + this.markName(t.target) : "") + (t.state === "on-scene" && verdict !== undefined ? verdict ? " · casualty" : " · clear" : t.state === "on-scene" && this.unsure[t.target] ? " · not sure" : "");
+        var single = t.name === this.chosenTeam && this.single;
+        var pips = t.members.map(function (id) { var w = self.wingman(id); return "<s class='is-" + (w ? w.state : "formation") + (id === single ? " is-picked" : "") + "' title='" + _.escape(self.tag(id) + " " + id) + "'></s>"; }).join("");
+        // How much of what it sees reaches the jet, while it is away: four bars, and words when it is poor
+        var link = t.state === "formation" || t.link === undefined ? "" : "<q class='" + (t.link < 0.3 ? "is-lost" : t.link < 0.7 ? "is-weak" : "") + "' title='Link " + Math.round(t.link * 100) + "%'>" +
+            [0.15, 0.4, 0.65, 0.9].map(function (b) { return "<s" + (t.link >= b ? " class='is-on'" : "") + "></s>"; }).join("") + (t.link < 0.3 ? "NO LINK" : t.link < 0.7 ? "WEAK LINK" : "") + "</q>";
+        return "<span class='mg-fly-team is-" + t.state + (t.name === this.chosenTeam ? " is-chosen" : "") + "' style='--team:" + this.colour(t.name) + "'><b>" + _.escape(t.name.charAt(0)) + "</b>" +
+            "<span title='" + _.escape(F.ROLES[t.role] + ": " + F.ROLE_HINTS[t.role]) + "'><strong>" + _.escape(t.name) + "</strong> <small>" + F.ROLES[t.role].toUpperCase() + "</small><em>" + _.escape(doing) + "</em></span><i>" + clock + "</i><u>" + pips + (single ? "<em>" + this.tag(single) + " only</em>" : "") + link + "</u></span>";
+    },
+    /** As news, for a whole team: it has been sent, is there, or is coming back. */
+    teamNews: function (teams) {
+        var self = this, before = this.teamDoing;
+        this.teamDoing = {};
+        teams.forEach(function (t) {
+            var was = before && before[t.name], now = self.teamDoing[t.name] = t.state + (t.target || "");
+            if (!was || was === now || !t.members.length) return;
+            var words = {outbound: t.name + " sent to " + self.markName(t.target), "on-scene": t.name + " on scene", returning: t.name + " called back", formation: t.name + " back in formation"}[t.state];
+            if (words) self.announce(words);
+        });
+    },
+    // ----- Contracts: for each find, a job offered to take or turn down (docs/hand-flight.md, "Contracts") -----
+    /** What the wingmen do there, said as the pilot would: in the loop, on the loop, and only the casualties. */
+    PROTOCOL_WORDS: {ask: ["ASK ME", "you decide from the picture"], tell: ["TELL ME", "they decide, you hear it and can overrule"], log: ["JUST LOG IT", "they decide; you hear only of a casualty"]},
+    contractNews: function (r) {
+        var self = this, o = r.offer || null, was = this.offered;
+        if (o && this.pickedProtocol && this.pickedProtocol.mark !== o.mark) this.pickedProtocol = null;
+        this.offered = o;
+        if (o && (!was || was.mark !== o.mark)) this.announce("Offer: " + this.crew(o.wingmen) + " to " + this.markName(o.mark) + ", " + this.spokenTime(o.eta) + ", " + this.PROTOCOL_WORDS[o.protocol][0].toLowerCase());
+        // What their detector made of it, said once: with just log it, only a casualty
+        this.heardAuto = this.heardAuto || {};
+        (r.contracts || []).forEach(function (c) {
+            if (c.auto === undefined || self.heardAuto[c.mark]) return;
+            self.heardAuto[c.mark] = true;
+            if (c.protocol === "log" && !c.auto) return;
+            self.announce(self.markName(c.mark) + ": they say " + (c.auto ? "casualty" : "clear") + ", " + Math.round(c.confidence * 100) + " percent" + (c.protocol === "tell" ? ". Y or O to answer" : ""));
+        });
+        this.running = r.contracts || [];
+        this.showOffer();
+    },
+    /** A1 + B2, from the wingmen's ids. */
+    crew: function (ids) { var self = this; return _.map(ids, function (id) { return self.tag(id); }).join(" + "); },
+    /** How long the job's wingmen take: a find already inside their circle is "now", one too far to tell has no time. */
+    etaText: function (s) { return s < 0 ? "—" : s < 5 ? "NOW" : this.clock(s); },
+    spokenTime: function (s) { if (s < 0) return "time unknown"; if (s < 5) return "there now"; s = Math.round(s); return s < 60 ? s + " seconds" : Math.floor(s / 60) + " minute" + (s >= 120 ? "s" : "") + (s % 60 >= 15 ? " " + s % 60 : ""); },
+    protocolOf: function (o) { return this.pickedProtocol && this.pickedProtocol.mark === o.mark ? this.pickedProtocol.protocol : o.protocol; },
+    /** The card under the voice line: the job on offer, and below it the last word of a detector that can still be overruled. */
+    showOffer: function () {
+        var self = this, $c = this.$el.find(".mg-fly-job"), o = this.offered;
+        if (!$c.length) {
+            $c = $("<div class='mg-fly-job'></div>").appendTo(this.$el);
+            $c.on("click", "button", function () { var a = $(this).data("a"); if (a === "take") self.contractAnswer(true); else if (a === "skip") self.contractAnswer(false); else if (a === "how") self.nextProtocol(); else self.overrule(a === "yes"); });
+        }
+        var html = "";
+        if (o) {
+            var p = this.protocolOf(o), w = this.PROTOCOL_WORDS[p];
+            html += "<div class='is-offer'><b>" + _.escape(this.markName(o.mark)) + "</b><span>SEND " + _.escape(this.crew(o.wingmen)) + "</span><i>" + this.etaText(o.eta) + "</i>" +
+                "<button type='button' data-a='how' class='how is-" + p + "' title='" + _.escape(w[1]) + "'>" + w[0] + " <kbd>B</kbd></button>" +
+                "<button type='button' data-a='take'>Take <kbd>Z</kbd></button><button type='button' data-a='skip'>Not now <kbd>⇧Z</kbd></button>" +
+                "<small>" + _.escape(w[1]) + (p === o.protocol && p !== "ask" ? " · offered because " + _.escape(o.why) : "") + "</small></div>";
+        }
+        var last = _.find(this.running.slice().reverse(), function (c) { return c.auto !== undefined && c.protocol === "tell" && c.overrule > 0; });
+        if (last) html += "<div class='is-auto" + (last.auto ? " is-casualty" : "") + "'><b>" + _.escape(this.markName(last.mark)) + "</b><span>THEY SAY " + (last.auto ? "CASUALTY" : "CLEAR") + " " + Math.round(last.confidence * 100) + "%</span><i>" + this.clock(last.overrule) + "</i>" +
+            "<button type='button' data-a='yes'>Casualty <kbd>Y</kbd></button><button type='button' data-a='no'>Clear <kbd>O</kbd></button></div>";
+        $c.html(html).toggle(!!html);
+    },
+    /** Z takes the job on offer, as it stands; Shift Z turns it down, and that find isn't offered again. */
+    contractAnswer: function (take) {
+        var self = this, o = this.offered, V = App.FlightVoice;
+        var say = function (words) { self.voiceSays(words); if (self.readouts && V) V.say(words, true); };
+        if (!o) return say("NOTHING ON OFFER");
+        var p = this.protocolOf(o);
+        this.offered = null;
+        this.showOffer();
+        if (!take) { say("NOT NOW " + this.markName(o.mark)); return App.Flight.post("decline", {token: this.token, mark: o.mark}); }
+        say(this.crew(o.wingmen) + " TO " + this.markName(o.mark) + ", " + this.PROTOCOL_WORDS[p][0]);
+        App.Flight.post("contract", {token: this.token, mark: o.mark, wingmen: o.wingmen, protocol: p}).fail(function () { self.tell("Could not send them"); });
+    },
+    nextProtocol: function () {
+        var o = this.offered, all = _.keys(this.PROTOCOL_WORDS);
+        if (!o) return this.tell("Nothing on offer");
+        this.pickedProtocol = {mark: o.mark, protocol: all[(_.indexOf(all, this.protocolOf(o)) + 1) % all.length]};
+        this.voiceSays(this.PROTOCOL_WORDS[this.pickedProtocol.protocol][0]);
+        this.showOffer();
+    },
+    /** G: the detector's last word, turned round while there is still time. */
+    overrulable: function () { return _.find((this.running || []).slice().reverse(), function (c) { return c.auto !== undefined && c.overrule > 0; }); },
+    /** The detector's last word, turned round (or given as said, which settles it) while there is still time. */
+    overrule: function (casualty) {
+        var self = this, last = this.overrulable();
+        if (!last) return this.tell("Nothing to overrule");
+        if (casualty === undefined) casualty = !last.auto;
+        if (casualty === last.auto) { this.voiceSays("AGREED " + this.markName(last.mark) + ": " + (casualty ? "CASUALTY" : "CLEAR")); }
+        App.Flight.post("overrule", {token: this.token, mark: last.mark, casualty: casualty}).then(function (r) {
+            self.verdicts[r.mark] = r.casualty;
+            if (r.casualty !== last.auto) self.voiceSays("OVERRULED " + self.markName(r.mark) + ": " + (r.casualty ? "CASUALTY" : "CLEAR"));
+        }, function () { self.tell("Too late to overrule"); });
+    },
     clock: function (seconds) {
         var s = Math.ceil(seconds);
         return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
@@ -637,7 +831,70 @@ App.Flight.Pilot.prototype = {
             if (words) self.announce(words);
         });
     },
-    announce: function (words) { this.latest = {text: words.toUpperCase(), until: performance.now() + this.paced(4500)}; },
+    announce: function (words) {
+        this.latest = {text: words.toUpperCase(), until: performance.now() + this.paced(4500)};
+        if (this.readouts && App.FlightVoice) App.FlightVoice.say(words);
+    },
+
+    // ----- Voice (app/flight/voice.js): hold Space to talk, K for spoken callouts -----
+    talk: function (down) {
+        var self = this, V = App.FlightVoice;
+        if (!V) return;
+        if (down) {
+            V.hold(true);
+            this.hearing = {text: "", since: performance.now()};
+            this.showVoice();
+            V.listen(V.phrases(_.pluck(this.teamList, "name")), function (text) { self.hearing = null; V.hold(false); if (!self.stopped) self.heard(text); },
+                function (text) { if (self.hearing) { self.hearing.text = text; self.showVoice(); } },
+                function (why) { self.hearing = null; V.hold(false); self.voiceSays(why.toUpperCase(), true); });
+        } else V.stop();
+    },
+    /** What was heard: read back, in words and on the display, then done. Anything unclear is not guessed at. */
+    heard: function (text) {
+        var self = this, V = App.FlightVoice, F = App.Flight;
+        if (!text) return this.voiceSays("NOTHING HEARD");
+        var teams = _.filter(this.server && this.server.teams || [], function (t) { return t.members.length; });
+        var o = V.parse(text, {teams: _.pluck(this.teamList, "name"), members: _.object(_.pluck(teams, "name"), _.map(teams, function (t) { return t.members.length; }))});
+        var mark = function (n) { var id = "C" + n; return _.findWhere(self.server.marks || [], {id: id}) ? id : null; };
+        var team = o.team && _.findWhere(teams, {name: o.team}), member = team && o.member ? team.members[o.member - 1] : null;
+        var say = function (words) { self.voiceSays(words); if (self.readouts) V.say(words, true); };
+        if (o.act === "unknown") return say("SAY AGAIN");
+        if (o.team && !team) return say("NO " + o.team.toUpperCase() + " WITH YOU");
+        if (o.act === "send") {
+            var to = o.mark === null ? this.locked : mark(o.mark);
+            if (!to) return say(o.mark === null ? "NOTHING LOCKED" : "NO #" + o.mark);
+            this.locked = to;
+            say(o.readback);
+            this.chosenTeam = team.name; this.single = member;
+            return this.order("send", member ? {token: this.token, wingman: member, target: to} : {token: this.token, team: team.name, target: to});
+        }
+        if (o.act === "recall") {
+            say(o.readback);
+            return this.order("recall", member ? {token: this.token, wingman: member} : {token: this.token, team: team.name});
+        }
+        if (o.act === "answer") { say(o.readback); return this.answerKey(o.answer); }
+        if (o.act === "lock") {
+            if (o.mark === null) { this.lock(); return say(this.locked ? "LOCKED " + this.markName(this.locked) : "NOTHING TO LOCK"); }
+            if (!mark(o.mark)) return say("NO #" + o.mark);
+            this.locked = mark(o.mark);
+            return say(o.readback);
+        }
+        if (o.act === "unlock") { this.locked = null; return say(o.readback); }
+        if (o.act === "teams") { say(o.readback); return this.setTeams(Math.min(o.count, this.teamList.length)); }
+        if (o.act === "again") return V.last ? V.say(V.last, true) : say("NOTHING TO REPEAT");
+        if (o.act === "status") return say(_.map(o.team ? [team] : teams, function (t) {
+            return t.name + " " + F.TEAM_DOING[t.state].toLowerCase() + (t.target ? " " + self.markName(t.target) : "") + (t.state !== "formation" && t.link < 0.3 ? ", no link" : t.state !== "formation" && t.link < 0.7 ? ", weak link" : "");
+        }).join(". ") || "No teams");
+        if (o.act === "accept" || o.act === "decline") return this.contractAnswer ? this.contractAnswer(o.act === "accept") : say("NOTHING TO " + o.act.toUpperCase());
+    },
+    /** The line under the top of the view: what is being heard, then what was understood. */
+    voiceSays: function (words) { this.voiceLine = {text: words, until: performance.now() + 4000}; this.showVoice(); },
+    showVoice: function () {
+        var $v = this.$el.find(".mg-fly-voice");
+        if (!$v.length) $v = $("<div class='mg-fly-voice' aria-live='polite'></div>").appendTo(this.$el);
+        var line = this.hearing ? "● " + (this.hearing.text ? "\u201c" + this.hearing.text + "\u201d" : "LISTENING") : this.voiceLine && performance.now() < this.voiceLine.until ? this.voiceLine.text : "";
+        $v.text(line).toggleClass("is-hearing", !!this.hearing).toggle(!!line);
+    },
 
     /** Milliseconds that this many are at the simulation's speed, so that the pilot's steps keep their pace in a slowed one. */
     paced: function (ms) { return ms / (this.state.get("simSpeed") || 1); },
@@ -700,6 +957,37 @@ App.Flight.Pilot.prototype = {
         if (!ids.length) return this.tell("No wingmen");
         this.chosen = ids[(_.indexOf(ids, this.chosen) + 1) % ids.length];
     },
+    /** J with teams: the next team. */
+    chooseTeam: function () {
+        var live = _.pluck(_.filter(this.server && this.server.teams || [], function (t) { return t.members.length; }), "name");
+        if (!live.length) return this.tell("No teams");
+        this.chosenTeam = live[(_.indexOf(live, this.chosenTeam) + 1) % live.length];
+        this.single = null;
+    },
+    /** Shift J: one wingman of the chosen team, then the next, then the whole team again. */
+    chooseSingle: function () {
+        var t = this.server && _.findWhere(this.server.teams || [], {name: this.chosenTeam});
+        if (!t || !t.members.length) return this.tell("No teams");
+        var i = this.single ? _.indexOf(t.members, this.single) + 1 : 0;
+        this.single = i < t.members.length ? t.members[i] : null;
+    },
+    sendTeam: function () {
+        if (!this.chosenTeam) return this.tell("No teams");
+        if (!this.locked) return this.tell("Nothing locked");
+        if (this.single) return this.order("send", {token: this.token, wingman: this.single, target: this.locked});
+        this.order("send", {token: this.token, team: this.chosenTeam, target: this.locked});
+    },
+    recallTeam: function () {
+        var t = this.server && _.findWhere(this.server.teams || [], {name: this.chosenTeam});
+        if (!t) return this.tell("No teams");
+        if (this.single) {
+            var w = this.wingman(this.single);
+            if (!w || w.state === "formation") return this.tell(this.tag(this.single) + " is with you");
+            return this.order("recall", {token: this.token, wingman: this.single});
+        }
+        if (t.state === "formation") return this.tell(t.name + " is with you");
+        this.order("recall", {token: this.token, team: t.name});
+    },
     sendWingman: function () {
         if (!this.chosen) return this.tell("No wingmen");
         if (!this.locked) return this.tell("Nothing locked");
@@ -716,6 +1004,7 @@ App.Flight.Pilot.prototype = {
         App.Flight.post(what, body).then(function (w) {
             // At once, and not only with the next answer to the sticks
             if (!self.server) return;
+            if (body.team) { self.server.teams = self.server.teams.map(function (t) { return t.name === w.name ? w : t; }); self.teamNews(self.server.teams); return; }
             self.server.wingmen = self.server.wingmen.map(function (o) { return o.id === w.id ? w : o; });
             self.news(self.server.wingmen);
         }, function (why) { self.tell(why); });
@@ -743,11 +1032,14 @@ App.Flight.Pilot.prototype = {
         // The locked one first, then the nearest: they have the room for their words
         _.sortBy(marks, function (m) { return m.locked ? -1 : m.far; }).forEach(function (m) {
             if (self.asking && !m.locked && !m.jobs) return;      // only what the pilot is asked about, or has sent a drone to
-            if (!self.asking && self.locked && !m.locked) return;      // with one chosen, the others would only be in the way
+            if (!self.asking && self.locked && !m.locked && !(self.teamed && (m.jobs || m.casualty !== undefined || self.unsure[m.id]))) return;      // with one chosen, the others would only be in the way
             if (!m.shown) { arrows.push(m); return; }
             var x = W / 2 + m.dx, y = H / 2 + m.dy, r = m.locked ? 15 : 8;
             var diamond = function (r) { return "M" + x.toFixed(1) + " " + (y - r).toFixed(1) + " l" + r + " " + r + " l" + -r + " " + r + " l" + -r + " " + -r + " z"; };
-            out += "<path class='mark" + (m.locked ? " is-locked" : "") + "' d='" + diamond(r) + (m.locked ? " " + diamond(4) + "'/>" : "'/>");
+            // With teams the pilot's word shows in its shape: a filled diamond for a casualty, a ring for nothing there
+            var team = self.teamed && m.jobs && self.teamOf(m.jobs[0].id), tint = team ? " style='stroke:" + self.colour(team.name) + "'" : "";
+            if (self.teamed && m.casualty === false && !m.locked) out += "<circle class='mark is-clear' cx='" + x.toFixed(1) + "' cy='" + y.toFixed(1) + "' r='6'/>";
+            else out += "<path class='mark" + (m.locked ? " is-locked" : "") + (self.teamed && m.casualty ? " is-casualty" : "") + (self.teamed && self.unsure[m.id] && m.casualty === undefined ? " is-unsure" : "") + "'" + tint + " d='" + diamond(r) + (m.locked ? " " + diamond(4) + "'/>" : "'/>");
             if (m.locked) {      // four corners round the diamond
                 var c = "";
                 [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) { c += "M" + (x + k[0] * 24).toFixed(1) + " " + (y + k[1] * 15).toFixed(1) + " V" + (y + k[1] * 24).toFixed(1) + " H" + (x + k[0] * 15).toFixed(1) + " "; });
@@ -755,7 +1047,8 @@ App.Flight.Pilot.prototype = {
             }
             // The locked one's words are below it: a wingman on its way there has its own above
             var words = self.far(m.far), below = y + (m.locked ? 64 : 24);
-            if (m.locked && !self.asking) out += text(x, y + 45, "POSSIBLE CASUALTY", "middle", "is-locked");
+            if (m.locked && !self.asking) out += text(x, y + 45, "POSSIBLE CASUALTY" + (self.teamed ? " " + self.markName(m.id) : ""), "middle", "is-locked");
+            if (self.teamed && !m.locked) words = m.casualty === true ? "CASUALTY" : m.casualty === false ? "CLEAR" : m.auto !== undefined ? "THEY SAY " + (m.auto ? "CASUALTY" : "CLEAR") : self.unsure[m.id] ? "NOT SURE · " + words : team ? team.name.toUpperCase() + " · " + words : words;
             if (self.asking) {
                 below = y + (m.locked ? 44 : 26);
                 if (m.jobs) words = m.casualty === undefined ? "DRONE " + (_.indexOf(self.wingIds, m.jobs[0].id) + 1) + " · " + words : m.casualty ? "CASUALTY" : "NO CASUALTY";
@@ -777,7 +1070,7 @@ App.Flight.Pilot.prototype = {
         });
         if (this.asking) this.drawAsk(W, H);
         if (this.latest && performance.now() < this.latest.until) {
-            var long = this.latest.text.length * 14 + 44, top = H * 0.243;
+            var long = this.latest.text.length * 14 + 44, top = Math.max(H * 0.243, long / 2 > W / 2 - 520 ? this.belowGauges || 0 : 0);      // below the instruments when it would reach them
             out += "<rect class='news' x='" + (W / 2 - long / 2).toFixed(1) + "' y='" + top.toFixed(1) + "' width='" + long.toFixed(1) + "' height='42'/>" + text(W / 2, top + 29, this.latest.text, "middle", "news");
         }
         if (this.told && performance.now() < this.told.until) out += text(W / 2, H * 0.68, this.told.text, "middle", "is-locked");
@@ -796,10 +1089,17 @@ App.Flight.Pilot.prototype = {
     mapMetres: function (others) {
         var self = this, s = this.shown, far = App.Flight.MAP_METRES / 2.3;
         if (this.marking) {
-            others.forEach(function (o) { var w = o.wing && self.wingman(o.id); if (w && w.state !== "formation") far = Math.max(far, Math.hypot(o.x - s.x, o.y - s.y)); });
+            // With teams the whole wing is wide enough to need room on the map, also in formation
+            others.forEach(function (o) { var w = o.wing && self.wingman(o.id); if (w && (w.state !== "formation" || self.teamed)) far = Math.max(far, Math.hypot(o.x - s.x, o.y - s.y) * (self.teamed ? 1.25 : 1)); });
             (this.inView || []).forEach(function (m) { if (m.locked || m.jobs) far = Math.max(far, Math.hypot(m.x - s.x, m.y - s.y)); });
         }
-        var want = Math.min(far * 2.3, 20000);
+        // The autopilot's circle, all of it
+        if (this.autopilot) {
+            var c = this.centre(), ax = (this.autopilot.lng - c.lng) * 111320 * Math.cos(c.lat * Math.PI / 180), ay = (this.autopilot.lat - c.lat) * 111320;
+            far = Math.max(far, Math.hypot(ax - s.x, ay - s.y) + this.autopilot.radius);
+        }
+        // Across the map's width, which is more than its height: what is ahead or behind has to fit in the height too
+        var tall = this.map && this.map.clientHeight ? Math.max(1, this.map.clientWidth / this.map.clientHeight) : 1, want = Math.min(far * 2.3 * (this.marking ? tall : 1), 20000);
         this.mapWide = this.mapWide ? this.mapWide * Math.pow(want / this.mapWide, 0.06) : want;      // glides to it
         return this.mapWide;
     },
@@ -810,8 +1110,9 @@ App.Flight.Pilot.prototype = {
         g.strokeStyle = g.fillStyle = this.chart ? "#0b6b34" : "#7dff9a";
         if (this.chart) { g.shadowColor = "#fff"; g.shadowBlur = 3; }
         others.forEach(function (o) {
-            var trail = o.wing && self.trails && self.trails[o.id], man = o.wing && self.wingman(o.id);
+            var trail = o.wing && self.trails && self.trails[o.id], man = o.wing && self.wingman(o.id), team = self.teamed && self.teamOf(o.id);
             if (!trail) return;
+            if (team) g.strokeStyle = self.chart ? "#0d2a40" : self.colour(team.name);
             g.globalAlpha = 0.8; g.lineWidth = 1.5; g.setLineDash([]);
             g.beginPath();
             trail.points.forEach(function (p, i) { g[i ? "lineTo" : "moveTo"](px(p[0]), py(p[1])); });
@@ -822,7 +1123,7 @@ App.Flight.Pilot.prototype = {
         });
         g.setLineDash([]); g.globalAlpha = 1;
         (this.inView || []).forEach(function (m) {
-            if (!m.locked && !(self.asking && m.jobs)) return;      // the map is for the wing and where it is sent
+            if (!m.locked && !((self.asking || self.teamed) && (m.jobs || m.casualty !== undefined))) return;      // the map is for the wing and where it is sent
             var x = px(m.x), y = py(m.y), r = 6;
             if (x < 4 || y < 4 || x > w - 4 || y > h - 4) return;
             g.lineWidth = 2;
@@ -883,28 +1184,35 @@ App.Flight.Pilot.prototype = {
         this.onMap.forEach(function (o) {
             g.globalAlpha = o.off && !(self.marking && o.wing) ? 0.5 : 1;
             if (o.task) { g.fillStyle = chart ? "#0b5f8f" : "#3093c7"; g.fillRect(o.px - 3, o.py - 3, 6, 6); }
-            else App.Flight.arrow(g, o.px, o.py, o.heading, o.wing ? "#8fe05a" : o.drone ? "#ffaf46" : "#d4dee1", self.marking ? 8 : 6, chart);
+            else App.Flight.arrow(g, o.px, o.py, o.heading, o.wing ? self.teamed && self.teamOf(o.id) ? self.colour(self.teamOf(o.id).name) : "#8fe05a" : o.drone ? "#ffaf46" : "#d4dee1", self.marking ? 8 : 6, chart);
             if (self.marking && o.wing) {      // its number, on a disc beside it
-                var n = _.indexOf(self.wingIds, o.id) + 1, side = n % 2 ? 1 : -1;      // on the side it flies on, so that two close together stay apart
+                var n = _.indexOf(self.wingIds, o.id) + 1, side = n % 2 ? 1 : -1, team = self.teamed && self.teamOf(o.id);      // on the side it flies on, so that two close together stay apart
                 if (o.px < 30) side = 1; else if (o.px > w - 30) side = -1;
                 var x = o.px + 16 * side, y = Math.max(10, o.py - 6);
-                g.fillStyle = "#0d2a40"; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
-                g.fillStyle = "#8fe05a"; g.font = "600 11px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, x, y + 0.5);
+                g.fillStyle = "#0d2a40"; g.beginPath(); g.arc(x, y, team ? 10 : 8, 0, 7); g.fill();
+                g.fillStyle = team ? self.colour(team.name) : "#8fe05a"; g.font = "600 " + (team ? 10 : 11) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(self.tag(o.id), x, y + 0.5);
             }
         });
         g.globalAlpha = 1;
         if (this.marking) this.mapMarks(g, others, w, h, scale);
+        this.mapAids(g, w, h, scale);
         App.Flight.arrow(g, w / 2, h / 2, s.heading, "#ffffff", 8, chart);
     },
     switchTo: function (e) {
         var r = this.map.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, F = App.Flight, state = this.state;
         var near = _.min(_.filter(this.onMap || [], function (o) { return o.canFly; }), function (o) { return Math.hypot(o.px - x, o.py - y); });
-        if (!near || !near.id || Math.hypot(near.px - x, near.py - y) > 18) return;
+        if (!near || !near.id || Math.hypot(near.px - x, near.py - y) > 18) {
+            // Anywhere else: the autopilot circles that point, as a waypoint is set on Arma 3's map
+            var scale = this.map.clientWidth / (this.mapWide || 1);
+            if (!this.driven) this.circleAt(this.shown.x + (x - this.map.clientWidth / 2) / scale, this.shown.y - (y - this.map.clientHeight / 2) / scale);
+            return;
+        }
         F.post("give-back", {token: this.token}).then(function () { return F.take(state, near.id); }, F.say);
     }
 };
 
 App.Flight.DOING = {formation: "In formation", outbound: "Going to look", "on-scene": "On scene", returning: "Coming back"};
+App.Flight.TEAM_DOING = {formation: "In formation", outbound: "On its way to", "on-scene": "There at", returning: "Coming back"};
 
 App.Flight.arrow = function (g, x, y, heading, colour, size, edge) {
     g.save();

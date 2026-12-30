@@ -112,13 +112,14 @@
         checked = c;
         drawState();
         if (tab === "flow") drawFlow();
+        tell({});
         if (tab === "python" && behaviour() && code(behaviour()) === undefined) drawPython();
         tryIt();
     }
 
     // The try in the corner ------------------------------------------------------------------------------------------------
 
-    let trying = null, tries = 0, liveLit = false, tryFrame = null;
+    let trying = null, tries = 0, liveLit = false, tryFrame = null, flowView = null;
 
     async function tryIt() {
         if (!trying) return;
@@ -138,10 +139,11 @@
         tryFrame = f;
         if (!ws) return;
         document.querySelectorAll("#ws-canvas .ws-try").forEach(e => e.classList.remove("ws-try"));
-        const on = f && !liveLit && f.r;
+        const on = f && !liveLit && f.behaviour === behaviourId() && f.r;
         const k = on && ws.getBlockById(ids[f.k || f.r]);
         if (k) k.getSvgRoot().classList.add("ws-try");
-        WitsmithFlow.tried($("ws-flow"), on ? f.r : null, on ? f.k : null);
+        if (flowView) flowView.tried(on ? f.r : null, on ? f.k : null);
+        tell({tried: on ? {behaviour: f.behaviour, rule: f.r, block: f.k} : null});
     }
 
     /** What makes two plans the same to a drone. */
@@ -285,8 +287,10 @@
     }
 
     function choose(g, d) {
+        const was = behaviourId();
         group = Math.max(0, g);
         drone = d;
+        if (trying && behaviourId() !== was) { trying.look(behaviourId()); tryIt(); }
         drawGroups();
         drawMiddle();
         drawState();
@@ -371,14 +375,31 @@
     }
 
     function drawFlow() {
-        const b = checked && checked.behaviours.find(x => x.id === behaviourId()), c = $("ws-flow");
-        if (b) WitsmithFlow.draw(c, b);
-        else {
-            c.textContent = "";
-            add(c, "p", checked ? "The flowchart is drawn once everything on the right is fixed." : "…");
-        }
+        const b = checked && checked.behaviours.find(x => x.id === behaviourId());
+        flowView.show(b || null, checked ? "The flowchart is drawn once everything on the right is fixed." : "…");
         $("ws-picture").disabled = !b;
         drawLive();
+    }
+
+    // Flowcharts in windows of their own (behaviours/flowchart.html): they are told what this page knows, whenever it changes -------
+
+    let channel = null, told = {}, windows = false;       // windows: one has opened, so it is worth telling
+    try { channel = new BroadcastChannel("witsmith-flow"); } catch (e) { /* an old browser: no windows of their own */ }
+    if (channel) channel.onmessage = e => { if (e.data && e.data.type === "hello") { windows = true; told.key = null; tell({}); } };
+
+    function tell(part) {
+        if (!channel) return;
+        if (!windows) { Object.assign(told, part); return; }
+        const now = {live: told.live || null, tried: told.tried || null};
+        Object.assign(now, part, {behaviours: checked ? checked.behaviours : [], selected: behaviourId(), plan: draft ? draft.name : ""});
+        const key = JSON.stringify(now);
+        if (key === told.key) return;
+        told = Object.assign(now, {key: key});
+        channel.postMessage({type: "state", live: now.live, tried: now.tried, behaviours: now.behaviours, selected: now.selected, plan: now.plan});
+    }
+
+    function openFlowWindow() {
+        window.open("behaviours/flowchart.html", "_blank", "popup,width=1200,height=800");
     }
 
     function drawState() {
@@ -443,7 +464,8 @@
         if (k) k.getSvgRoot().classList.add("ws-live");
         liveLit = !!same;
         lightTry(tryFrame);
-        WitsmithFlow.live($("ws-flow"), same ? d.rule : null, same ? d.block : null);
+        if (flowView) flowView.live(same ? d.rule : null, same ? d.block : null);
+        tell({live: same ? {behaviour: d.behaviour, rule: d.rule, block: d.block, drone: d.id} : null});
         $("ws-why-title").textContent = d ? "Why is " + d.id + " doing this?" : "Why is it doing this?";
         $("ws-now").textContent = d ? (live.running ? d.doing : "Not started") + " · battery " + d.battery + " %" : "Choose a drone that has a behaviour.";
         const ol = $("ws-why");
@@ -545,7 +567,14 @@
         $("ws-b-name").addEventListener("change", e => { if (behaviour()) { behaviour().name = e.target.value.trim() || behaviour().name; changed(); drawGroups(); } });
         document.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => { tab = t.dataset.tab; if (draft) drawMiddle(); }));
         $("ws-undo").addEventListener("click", () => ws.undo(false));
-        $("ws-picture").addEventListener("click", () => save(new XMLSerializer().serializeToString($("ws-flow").firstElementChild), behaviour().name + ".svg", "image/svg+xml"));
+        $("ws-picture").addEventListener("click", () => { const svg = flowView.picture(); if (svg) save(new XMLSerializer().serializeToString(svg), behaviour().name + ".svg", "image/svg+xml"); });
+        $("ws-room").addEventListener("click", () => {
+            const on = !document.body.classList.contains("ws-roomy");
+            document.body.classList.toggle("ws-roomy", on);
+            $("ws-room").setAttribute("aria-pressed", on);
+            $("ws-room").textContent = on ? "Less room" : "More room";
+            setTimeout(() => Blockly.svgResize(ws));
+        });
         $("ws-start").addEventListener("click", () => doing(async () => {
             if (!live.running) await form("mode/scenario/start");
             else await post("witsmith/clock", {pause: !live.paused});
@@ -615,6 +644,7 @@
                 take(o.plan, "Here is the plan as blocks. Look through each group, then press “Use on the drones”.");
             } catch (e) { show([e.message]); }
         });
+        talk();
         $("ws-copy-faults").addEventListener("click", e => copyText(faults, () => { e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy the mistakes"; }, 2000); }));
         const placed = () => { WitsmithPlaces.show(mission, draft.places, false); shown = null; changed(); };
         WitsmithPlaces.start($("ws-map"), $("ws-place-list"), {
@@ -660,6 +690,127 @@
         window.addEventListener("resize", () => Blockly.svgResize(ws));
     }
 
+    /**
+     * Planning by talking (POST /witsmith/talk): what the person says, by microphone or typed, goes to an assistant inside HARIS with
+     * the same briefing as "Plan it with an AI". HARIS checks every plan it writes, sends faults back to it, and only a plan with
+     * none comes here, where it is shown as blocks. Nothing runs until "Use on the drones".
+     */
+    function talk() {
+        const box = $("ws-talk-box"), log = $("ws-talk-log"), say = $("ws-say"), mic = $("ws-mic"), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let turns = [], waiting = false, hearing = null, before = "", noKey = false;
+
+        function line(cls, text, small) {
+            const li = add(log, "li", undefined, "ws-talk-" + cls);
+            if (small) add(li, "b", small);
+            add(li, "span", text);
+            li.scrollIntoView({block: "nearest"});
+            return li;
+        }
+
+        function shown() {
+            log.querySelectorAll(".ws-talk-person, .ws-talk-assistant, .ws-talk-done, .ws-talk-bad").forEach(e => e.remove());
+            // The plan itself is shown as blocks, not as JSON
+            const words = t => t.role === "assistant" ? t.text.replace(/```(?:json)?\s*\{[\s\S]*?\}\s*```/g, "").replace(/\n{3,}/g, "\n\n").trim() || "Here is the plan." : t.text;
+            turns.filter(t => !t.hidden).forEach(t => line(t.role, words(t), t.role === "person" ? "You" : "Assistant"));
+        }
+
+        async function send() {
+            const text = say.value.trim();
+            if (!text || waiting) return;
+            if (hearing) { hearing.onend = null; hearing.stop(); listening(false); }
+            turns.push({role: "person", text: text});
+            say.value = "";
+            shown();
+            waiting = true;
+            $("ws-send").disabled = true;
+            const wait = line("wait", "Thinking… (this can take a minute)");
+            try {
+                const body = {turns: turns, present: $("ws-talk-plan").checked && draft.groups.length ? toSend(draft) : null};
+                const r = await fetch("witsmith/talk", {method: "POST", headers: HEAD, body: JSON.stringify(body)}), o = await r.json().catch(() => ({}));
+                wait.remove();
+                if (r.status === 503) { noKey = true; turns.pop(); say.value = text; shown(); $("ws-talk-nokey").hidden = false; return; }
+                if (!r.ok) { turns.pop(); say.value = text; shown(); line("bad", o.error || "HARIS answered " + r.status); return; }
+                turns = o.turns;
+                shown();
+                if (o.plan) {
+                    take(o.plan, "The assistant’s plan is shown as blocks. Look through each group, then press “Use on the drones”.");
+                    $("ws-talk-plan").checked = true;
+                    line("done", "Shown as blocks. The drones don't have it yet.");
+                } else if (o.faults) line("bad", "Still to fix: " + o.faults.join("; "));
+            } catch (e) {
+                wait.remove();
+                turns.pop();
+                say.value = text;
+                shown();
+                line("bad", "HARIS isn't answering: " + e.message);
+            } finally {
+                waiting = false;
+                $("ws-send").disabled = false;
+            }
+        }
+
+        function listening(on) {
+            mic.setAttribute("aria-pressed", on);
+            mic.classList.toggle("on", on);
+            mic.lastElementChild.textContent = on ? "Stop" : "Talk";
+            mic.title = on ? "Listening: press to stop and send" : "Start listening; press again to stop and send";
+            if (!on) hearing = null;
+        }
+
+        function listen() {
+            if (hearing) {                                 // a second press: stop, and send what was heard
+                hearing.onend = () => { listening(false); send(); };
+                hearing.stop();
+                return;
+            }
+            const r = new SR();
+            r.lang = navigator.language || "en-GB";
+            r.continuous = true;
+            r.interimResults = true;
+            before = say.value.trim() ? say.value.trim() + " " : "";
+            r.onresult = e => {
+                let heard = "";
+                for (let i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
+                say.value = before + heard.trim();
+            };
+            r.onerror = e => {
+                const why = {"not-allowed": "The browser wasn't allowed to use the microphone. Allow it for this page, or type instead.", "no-speech": "Nothing was heard.", "audio-capture": "No microphone was found.", network: "The browser couldn't reach its speech service. Type instead."}[e.error];
+                line("bad", why || "Listening stopped: " + e.error);
+            };
+            r.onend = () => listening(false);
+            try { r.start(); } catch (e) { line("bad", "Listening couldn't start: " + e.message); return; }
+            hearing = r;
+            listening(true);
+        }
+
+        if (!SR) {
+            mic.hidden = true;
+            $("ws-talk-small").textContent = "This browser can't turn speech into words: type instead, or open this page in Chrome or Edge. The words, and this mission's drones, tasks and places, go to the assistant. It only writes a draft: nothing runs until you press “Use on the drones”.";
+        }
+        mic.addEventListener("click", listen);
+        $("ws-send").addEventListener("click", send);
+        say.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+        $("ws-talk-x").addEventListener("click", () => { if (hearing) hearing.abort(); box.close(); });
+        $("ws-talk-new").addEventListener("click", () => { turns = []; shown(); say.focus(); });
+        $("ws-talk-copy").addEventListener("click", () => {
+            $("ws-wish").value = turns.filter(t => t.role === "person").map(t => t.text).concat(say.value.trim() ? [say.value.trim()] : []).join("\n");
+            box.close();
+            $("ws-ai").click();
+        });
+        $("ws-talk").addEventListener("click", async () => {
+            if (box.open) { box.close(); return; }
+            $("ws-talk-plan").checked = draft.groups.length > 0 && (!!turns.length || !!checked && !checked.faults.length);
+            box.show();
+            say.focus();
+            try {
+                const o = await get("witsmith/talk");
+                noKey = !o.model;
+                $("ws-talk-model").textContent = o.model ? "with " + o.model : "";
+                $("ws-talk-nokey").hidden = !noKey;
+            } catch (e) { /* said when it is sent */ }
+        });
+    }
+
     function save(text, name, type) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([text], {type: type}));
@@ -686,6 +837,7 @@
             firstPerson();
             changed();
         });
+        flowView = WitsmithFlow.viewer($("ws-flow"), {window: openFlowWindow});
         trying = WitsmithPreview.create($("ws-try"), lightTry);
         trying.again = tryIt;
         listen();

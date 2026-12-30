@@ -16,6 +16,10 @@ App.Views.Layout = Backbone.View.extend({
 				east__size: 415,
 				//east__initClosed: true,
 				east__initHidden: false,
+				// The left-hand panel of a custom layout (app/views/dock.js); hidden unless one has it
+				west__size: 380,
+				west__minSize: 220,
+				west__initHidden: true,
 				onopen: refresh,
 				onclose: refresh,
 				onresize: refresh,

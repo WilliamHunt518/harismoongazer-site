@@ -79,7 +79,10 @@ $LAB.setOptions({
     .script("app/views/sensorViewer.js")
     .script("app/flight/sketch.js")
     .script("app/feeds.js")
+    .script("app/flight/instruments.js")
     .script("app/flight/flight.js")
+    .script("app/flight/pilotaids.js")
+    .script("app/flight/voice.js")
     .script("app/views/liveView.js")
     .script("app/views/map/MapController.js")
     .script("app/views/map/dronePopup.js")
@@ -99,6 +102,8 @@ $LAB.setOptions({
     .script("app/views/map/MapImageController.js")
     .script("app/views/map/MapLinksController.js")
     .script("app/views/lower.js")
+    .script("app/views/droneCorner.js")
+    .script("app/views/dock.js")
     .script("app/panels/communication.js")
     .script("app/portreeve/diagram.js")
     .script("app/panels/modules.js")
@@ -124,6 +129,7 @@ $LAB.setOptions({
     .wait(function () {
         $(document).ready(function () {
             window.app = simulator.init();
+            if (window.MGDock) MGDock.start(simulator);
             $('body')[0].style.visibility = 'visible';
             $('body').addClass('ready');
         });

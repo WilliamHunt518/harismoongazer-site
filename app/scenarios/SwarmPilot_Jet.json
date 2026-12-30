@@ -1,6 +1,6 @@
 {
  "gameId": "Jet and wingmen: Lake District",
- "gameDescription": "A jet with three fast uncrewed wingmen over 20 km of the Lake District, and the usual drones below. Click the jet (JET-6) and press <b>Fly</b>: W and S are the throttle, A D or Q E bank it, R F climb. It always flies forwards.",
+ "gameDescription": "A jet with three fast uncrewed wingmen over 20 km of the Lake District, and the usual drones below. Click the jet (JET-6) and press <b>Fly</b>: W and S are the throttle, A D bank it, Q E are the rudder, R F climb. It always flies forwards. Click a point on the small map and the autopilot circles it with the camera held there; press ? for every key.",
  "comment": "A first fixed wing for flying by hand (docs/hand-flight.md). The hills and roads are not in the repository; build them once with: python tools/world/make_place.py Lakes --at 54.4287,-2.9613 --across 20. Without them the scenario still opens, over flat ground.",
  "hub": {
   "lat": 54.4287,

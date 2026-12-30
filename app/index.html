@@ -32,44 +32,46 @@
 </header>
 
 <main class="mg-wrap">
+    <!-- The mission that is loaded or running: back to it, the pages that go with it, or end it (app/menu.js) -->
     <section id="inProgressBanner" class="mg-banner" hidden>
         <div>
-            <strong>A mission is already running.</strong>
+            <strong id="inProgressTitle">A mission is running.</strong>
             <span id="inProgressName"></span>
         </div>
         <div class="mg-banner-actions">
-            <button id="buttonResumeOperation" class="mg-btn mg-btn-primary" type="button">Resume</button>
+            <button id="buttonResumeOperation" class="mg-btn mg-btn-primary" type="button">Go back to it</button>
+            <span id="inProgressWith" class="mg-banner-with"></span>
             <button id="buttonAbortOperation" class="mg-btn mg-btn-ghost" type="button">End it</button>
         </div>
     </section>
 
-    <!-- Flying for real: its own way in, apart from the scenarios. Only on the computer that runs HARIS (app/menu.js) -->
-    <section id="deployBand" class="mg-deploy" hidden>
-        <div>
-            <p class="mg-eyebrow">For real flying</p>
-            <h2>Deployment mode</h2>
-            <p>Set up where you are, connect your drones and build a mission on the spot. Real and simulated drones can fly together, and each is always marked.</p>
-        </div>
-        <button id="buttonDeploy" class="mg-btn mg-btn-primary" type="button">Open deployment mode</button>
-    </section>
-
-    <!-- A new place for Eardstapa, the 3D companion, from a point on the map (places.html). Only on the computer that runs HARIS -->
-    <section id="placesBand" class="mg-deploy mg-places" hidden>
-        <div>
-            <p class="mg-eyebrow">For the 3D view</p>
-            <h2>Build a place</h2>
-            <p>Choose any spot on the map. HARIS builds its hills, trees, roads and buildings from open data in about half a minute, with a scenario to fly there.</p>
-        </div>
-        <span><a class="mg-btn mg-btn-secondary" href="places.html">Build a place</a> <a class="mg-btn mg-btn-secondary" href="cameras.html">Cameras</a> <a class="mg-btn mg-btn-secondary" href="hub.html">Hub</a></span>
-    </section>
-
     <section class="mg-intro">
-        <h1>Choose a scenario</h1>
-        <p>Each scenario shows a HARIS feature from published human–swarm interaction research. Pick one to launch it, or open the sandbox to build your own mission.</p>
+        <h1 id="menuTitle">Choose a scenario</h1>
+        <p id="menuIntro">Each scenario shows a HARIS feature from published human–swarm interaction research. Pick one to launch it, or open the sandbox to build your own mission.</p>
         <p id="demoNote" class="mg-demo-note" hidden>Watch an example plays a recorded run here. Play it yourself opens the scenario on the live demo server, where you are in control.</p>
     </section>
 
-    <section id="tiles" class="mg-grid" aria-label="Showcase scenarios">
+    <!-- The main menu's own parts, on a HARIS of one's own (not the online demo): a search over everything, and jumps -->
+    <nav id="menuNav" class="mg-nav" aria-label="Main menu" hidden>
+        <input id="menuSearch" class="mg-input mg-search" type="search" placeholder="Find a demo or a tool" autocomplete="off" aria-label="Find a demo or a tool">
+        <a href="#tools">Tools</a>
+        <a href="#demos">Demos</a>
+        <a href="#studies">Research studies</a>
+        <button id="buttonLoadScenarioNav" class="mg-linkbtn" type="button">Every scenario file</button>
+    </nav>
+
+    <section id="tools" class="mg-section" aria-label="Tools" hidden>
+        <h2 class="mg-section-title">Tools</h2>
+        <p class="mg-section-blurb">Pages of their own. Those marked <em>with a mission</em> show the one that is running, so start a demo first.</p>
+        <div id="toolGroups"></div>
+    </section>
+
+    <section id="demos" class="mg-section" aria-label="Demos" hidden></section>
+
+    <section id="studies" class="mg-section">
+        <h2 id="studiesTitle" class="mg-section-title" hidden>Research studies</h2>
+        <p id="studiesBlurb" class="mg-section-blurb" hidden>The studies HARIS was built for, each with its published conditions.</p>
+        <div id="tiles" class="mg-grid" aria-label="Showcase scenarios">
         <article class="mg-tile" id="sandboxTile">
             <div class="mg-tile-media" id="sandboxMedia">
                 <img src="showcase/img/alloc.webp" alt="" loading="lazy">
@@ -85,10 +87,13 @@
                 <button id="buttonSandboxMode" class="mg-btn mg-btn-primary" type="button">Open sandbox</button>
             </div>
         </article>
+        </div>
     </section>
 
+    <p id="menuEmpty" class="mg-empty" hidden>Nothing matches. <button class="mg-linkbtn" type="button" id="buttonLoadScenarioEmpty">Search every scenario file</button></p>
+
     <section class="mg-more">
-        <p>Looking for a study condition or a test mission? Every file in <code>web/scenarios</code> is listed here. <a href="vehicle-types.html">The types of drone and vehicle</a> have a page too. <a href="witsmith.html">Witsmith</a> shows drones that decide for themselves. <span id="realDrones" hidden>Flying real drones? <a href="fleet.html">Set them up and connect them</a>. Or <a href="recordings.html">watch a flight again</a>.</span> <span id="modulesLink" hidden>Joining another program to HARIS? <a href="portreeve.html">See the modules</a>.</span></p>
+        <p>Looking for a study condition or a test mission? Every file in <code>web/scenarios</code> is listed here.</p>
         <button id="buttonLoadScenario" class="mg-btn mg-btn-secondary" type="button">Browse all scenarios</button>
     </section>
 </main>

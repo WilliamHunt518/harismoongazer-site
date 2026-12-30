@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="theme/recordings.css">
     <link rel="stylesheet" href="theme/ask.css">
     <link rel="stylesheet" href="theme/witsmith.css">
+    <script src="theme/home.js"></script>
 </head>
 <body class="ws">
 <header class="rc-top ws-top">
@@ -31,6 +32,7 @@
     <button type="button" id="ws-use" class="ws-primary" disabled>Use on the drones</button>
     <button type="button" id="ws-revert" hidden>Back to what the drones run</button>
     <span class="ws-gap"></span>
+    <button type="button" id="ws-talk" aria-haspopup="dialog" title="Say what the drones should do; an assistant inside HARIS asks back and writes the plan as blocks">🎤 Plan by talking</button>
     <button type="button" id="ws-ai">Plan it with an AI…</button>
     <button type="button" id="ws-open">Open…</button>
     <button type="button" id="ws-save">Save…</button>
@@ -53,6 +55,7 @@
             <span class="ws-gap"></span>
             <button type="button" id="ws-undo" title="Ctrl+Z">Undo</button>
             <button type="button" id="ws-picture" hidden>Save picture</button>
+            <button type="button" id="ws-room" aria-pressed="false" title="Hides the groups on the left and the try on the right, to give the blocks or the flowchart the whole width">More room</button>
         </div>
         <div id="ws-canvas" class="ws-canvas" role="tabpanel"></div>
         <div id="ws-flow" class="ws-canvas ws-flowchart" role="tabpanel" hidden></div>
@@ -99,6 +102,22 @@
     <textarea id="ws-answer" rows="6" aria-label="The assistant's plan" placeholder="Paste the whole answer"></textarea>
     <p><button type="button" id="ws-read" class="ws-primary">Show it as blocks</button></p>
     <div id="ws-answer-faults" role="alert" hidden><p>This plan can't be used yet. Copy these mistakes back to the assistant, and paste its new answer here.</p><ul></ul><button type="button" id="ws-copy-faults">Copy the mistakes</button></div>
+</dialog>
+<dialog id="ws-talk-box" class="ws-talk" aria-labelledby="ws-talk-title">
+    <div class="ws-talk-head"><h2 id="ws-talk-title">Plan by talking</h2><span id="ws-talk-model" class="ws-small"></span><span class="ws-gap"></span>
+        <button type="button" id="ws-talk-new" title="Forget this talk and start another">New talk</button><button type="button" id="ws-talk-x" class="ws-x" aria-label="Close">×</button></div>
+    <ol id="ws-talk-log" aria-live="polite"><li class="ws-talk-hint">Press the microphone and say what the drones should do, for example: “UAV-1 leads and takes the tasks, the rest keep with it, and anything found is reported after I say yes.” The assistant asks if it needs to, then writes the plan, which you see as blocks.</li></ol>
+    <div id="ws-talk-nokey" class="ws-talk-nokey" hidden>
+        <p><b>No assistant is set up in HARIS yet.</b> To talk with one here, HARIS needs an Anthropic API key: set the environment variable <code>ANTHROPIC_API_KEY</code> on this computer, then start HARIS again. You can choose the model with <code>HARIS_WITSMITH_MODEL</code>.</p>
+        <p>Until then, what you said can go to any assistant you like, the copy-and-paste way. <button type="button" id="ws-talk-copy">Use it as a briefing…</button></p>
+    </div>
+    <div class="ws-talk-say">
+        <button type="button" id="ws-mic" class="ws-mic" aria-pressed="false" title="Start listening; press again to stop and send">🎤<span>Talk</span></button>
+        <textarea id="ws-say" rows="3" aria-label="What you want the drones to do" placeholder="Speak, or type here. Enter sends."></textarea>
+        <button type="button" id="ws-send" class="ws-primary">Send</button>
+    </div>
+    <label class="ws-check"><input type="checkbox" id="ws-talk-plan"> Change the plan on the page (else the assistant starts afresh)</label>
+    <p class="ws-small" id="ws-talk-small">Your browser turns your voice into words (Chrome and Edge do it on Google’s or Microsoft’s servers). The words, and this mission’s drones, tasks and places, go to the assistant. It only writes a draft: nothing runs until you press “Use on the drones”.</p>
 </dialog>
 <script src="lib/blockly/blockly.min.js"></script>
 <script src="app/witsmith/blocks.js"></script>

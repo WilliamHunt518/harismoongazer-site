@@ -98,7 +98,7 @@
             add(box, "h3", "Why is it doing this?");
             add(box, "ol", undefined, "wb-why");
             if (b && window.WitsmithFlow) {
-                const svg = WitsmithFlow.draw(box.querySelector(".wb-flow"), b), w = Number(svg.getAttribute("width")), room = box.clientWidth - 4;
+                const room = box.clientWidth - 4, svg = WitsmithFlow.draw(box.querySelector(".wb-flow"), b, {wrap: Math.max(520, room / 0.8)}), w = Number(svg.getAttribute("width"));
                 // As wide as the panel, but never so small that it can't be read
                 const k = Math.max(box.classList.contains("wb-inspect") ? 0.8 : 0.55, Math.min(1, room / w));
                 svg.style.minWidth = "0";

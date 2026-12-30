@@ -1,0 +1,113 @@
+/* Custom layouts of the Mission page: areas, their title bars, the Layout button and windows for other monitors (app/views/dock.js) */
+
+/* ---------- The Layout button ---------- */
+.mg-dock-button {
+    position: absolute; top: 9px; right: 10px; z-index: 20;
+    padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: var(--mg-radius-sm);
+    background: rgba(255, 255, 255, .08); color: #fff; font: 600 12px var(--mg-font); cursor: pointer;
+}
+.mg-dock-button:hover { background: rgba(255, 255, 255, .2); }
+body:not(.mg-docked) .mg-panel-brand { padding-right: 88px; }
+body.mg-docked .mg-panel-brand { display: none; }        /* the strip above says it */
+.in-deploy body:not(.mg-docked) .mg-dock-button { top: 6px; background: var(--mg-navy); }
+
+.mg-dock-strip { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; background: var(--mg-navy); color: #fff; font-size: 13px; }
+.mg-dock-strip .mg-dock-button { position: static; margin-left: auto; }
+.mg-dock-home { color: #b9cfdd; text-decoration: none; font-size: 12px; }
+.mg-dock-home:hover { color: #fff; }
+.mg-dock-strip-title { font-weight: 600; letter-spacing: .03em; }
+
+.mg-dock-menu {
+    position: fixed; z-index: 3000; width: 330px; max-height: 80vh; overflow: auto; padding: 10px 12px 12px;
+    background: var(--mg-surface); color: var(--mg-text); border: 1px solid var(--mg-line); border-radius: var(--mg-radius); box-shadow: var(--mg-shadow-lg);
+    font: 13px/1.4 var(--mg-font);
+}
+.mg-dock-menu[hidden] { display: none; }
+.mg-dock-menu h3 { margin: 8px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mg-muted); }
+.mg-dock-menu h3:first-child { margin-top: 0; }
+.mg-dock-choice { display: block; width: 100%; margin: 0 0 4px; padding: 6px 9px; text-align: left; border: 1px solid var(--mg-line); border-radius: var(--mg-radius-sm);
+    background: var(--mg-surface); color: var(--mg-navy); font: 600 13px var(--mg-font); cursor: pointer; }
+.mg-dock-choice small { display: block; font-weight: 400; color: var(--mg-muted); font-size: 12px; }
+.mg-dock-choice:hover { border-color: var(--mg-line-strong); }
+.mg-dock-choice.is-on { border-color: var(--mg-orange); background: var(--mg-orange-50); }
+.mg-dock-buttons { display: flex; flex-wrap: wrap; gap: 0; margin-bottom: 4px; }
+.mg-dock-go { padding: 6px 10px; border: 0; border-radius: var(--mg-radius-sm); background: var(--mg-navy); color: #fff; font: 600 12px var(--mg-font); cursor: pointer; margin: 0 6px 6px 0; }
+.mg-dock-go:hover { background: var(--mg-navy-700); }
+.mg-dock-go.mg-dock-quiet { background: var(--mg-surface-2); color: var(--mg-navy); border: 1px solid var(--mg-line); }
+.mg-dock-hint { margin: 2px 0 8px; color: var(--mg-muted); font-size: 12px; }
+.mg-dock-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3001; margin: 0; padding: 8px 14px;
+    background: var(--mg-navy-900); color: #fff; border-radius: var(--mg-radius-sm); font: 13px var(--mg-font); box-shadow: var(--mg-shadow-lg); }
+
+/* ---------- A side with a layout ---------- */
+body.mg-docked .ui-layout-east { display: flex !important; flex-direction: column; overflow: hidden !important; }
+body.mg-docked .ui-layout-east > #lower_panels { display: none !important; }      /* only in an area, as "Lower panels, as tabs" */
+.ui-layout-west { padding: 0 !important; overflow: hidden !important; background: var(--mg-bg); border-right: 1px solid var(--mg-line); display: flex; flex-direction: column; }
+.mg-dock-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.mg-dock-root > * { flex: 1 1 auto; min-height: 0; }
+
+.mg-dock-split { display: flex; min-width: 0; min-height: 0; }
+.mg-dock-col { flex-direction: column; }
+.mg-dock-row { flex-direction: row; }
+.mg-dock-split > * { min-width: 0; min-height: 0; }
+.mg-dock-handle { flex: 0 0 5px; background: var(--mg-line); touch-action: none; }
+.mg-dock-col > .mg-dock-handle { cursor: row-resize; }
+.mg-dock-row > .mg-dock-handle { cursor: col-resize; }
+.mg-dock-handle:hover, .mg-dock-handle:active { background: var(--mg-orange-300); }
+
+.mg-dock-area { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--mg-bg); }
+.mg-dock-bar { flex: none; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 6px; background: var(--mg-surface-2); border-bottom: 1px solid var(--mg-line); }
+.mg-dock-choose { flex: 1 1 auto; min-width: 0; max-width: 260px; height: 22px; border: 0; background: transparent; color: var(--mg-navy); font: 600 12px var(--mg-font); cursor: pointer; }
+.mg-dock-choose:hover, .mg-dock-choose:focus { background: var(--mg-surface); }
+.mg-dock-tools { margin-left: auto; display: flex; gap: 1px; }
+.mg-dock-tool { width: 24px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--mg-muted); font-size: 13px; line-height: 22px; cursor: pointer; }
+.mg-dock-tool:hover { background: var(--mg-line); color: var(--mg-navy); }
+.mg-dock-body { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; }
+
+/* What an area holds is always shown there: Monitor, Task Edit and the scans aren't hidden by a change of mode */
+.mg-dock-body > .mg-piece-forced { display: block !important; }
+.mg-dock-body > #control { min-height: 100%; }
+.mg-dock-body > .mg-dock-lower { padding: 0; }
+.mg-dock-body > .mg-dock-lower > .mg-lower-panel { padding: 8px 10px; }
+.mg-dock-body > #lower_panels { display: flex !important; flex-direction: column; height: 100%; border-top: 0; }
+.mg-dock-body > #lower_panels[hidden] { display: none !important; }
+.mg-dock-away { margin: 10px 12px; padding: 8px 10px; border: 1px dashed var(--mg-line-strong); border-radius: var(--mg-radius-sm); color: var(--mg-muted); font-size: 13px; }
+.mg-dock-away[hidden] { display: none; }
+.mg-lower-empty { margin: 12px; color: var(--mg-muted); font-size: 13px; }
+.mg-lower-empty[hidden], .mg-dock-lower > .mg-lower-panel[hidden] { display: none; }
+.mg-dock-wait { margin: 14px; color: var(--mg-muted); font-size: 13px; }
+
+/* Task Edit and the scans belong to a mode of the map */
+.mg-dock-mode { display: flex; align-items: center; gap: 8px; margin: 6px 8px; padding: 6px 8px; border-radius: var(--mg-radius-sm); background: var(--mg-blue-50); color: var(--mg-navy); font-size: 12px; }
+.mg-dock-mode-go { margin-left: auto; padding: 3px 9px; border: 0; border-radius: 4px; background: var(--mg-navy); color: #fff; font: 600 12px var(--mg-font); cursor: pointer; }
+body[data-mg-mode="2"] .mg-dock-mode[data-mode="2"], body[data-mg-mode="3"] .mg-dock-mode[data-mode="3"] { display: none; }
+body:not([data-mg-mode="2"]) .mg-dock-body > #edit_contexts { opacity: .45; pointer-events: none; }
+
+/* Choosing what an empty area shows */
+.mg-dock-pick { padding: 10px 12px; }
+.mg-dock-pick p { margin: 0 0 8px; color: var(--mg-muted); font-size: 13px; }
+.mg-dock-pick-one { display: block; width: 100%; margin: 0 0 5px; padding: 6px 9px; text-align: left; border: 1px solid var(--mg-line); border-radius: var(--mg-radius-sm);
+    background: var(--mg-surface); color: var(--mg-navy); font: 600 13px var(--mg-font); cursor: pointer; }
+.mg-dock-pick-one:hover { border-color: var(--mg-orange); }
+.mg-dock-pick-one small { display: block; font-weight: 400; color: var(--mg-muted); font-size: 12px; }
+
+/* ---------- The clicked drone in an area: the corner view grows with it ---------- */
+.mg-dock-body > #accordion_smallview { height: 100%; display: flex !important; flex-direction: column; }
+.mg-dock-body > #accordion_smallview > h3 { display: none; }
+.mg-dock-body > #accordion_smallview > .canvas_small { flex: 1 1 auto; min-height: 0; display: flex !important; height: auto !important; }
+.mg-dock-body > #accordion_smallview #canvas_small_info { width: 170px; flex: none; height: auto; overflow: auto; }
+.mg-dock-body > #accordion_smallview .canvas_small > div:last-child { flex: 1 1 auto; min-width: 0; display: flex; }
+.mg-dock-body > #accordion_smallview #camera_canvas_s { width: auto; height: auto; flex: 1 1 auto; min-height: 220px; }
+
+/* ---------- A window for another monitor ---------- */
+body.mg-dock-window { overflow: hidden; }
+body.mg-dock-window > .ui-layout-east, body.mg-dock-window > .ui-layout-west, body.mg-dock-window > .ui-layout-center,
+body.mg-dock-window > .ui-layout-resizer, body.mg-dock-window > .ui-layout-toggler { visibility: hidden !important; }
+.mg-dock-frame { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: var(--mg-bg); }
+.mg-dock-windowbar { position: relative; flex: none; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; background: var(--mg-navy); color: #fff; font: 13px var(--mg-font); }
+.mg-dock-windowbar .mg-dock-button { position: static; }
+.mg-dock-windowbar .mg-dock-menu { position: absolute; top: 40px; right: 10px; }
+.mg-dock-windowname { color: #b9cfdd; margin-right: auto; }
+.mg-dock-wbtn { padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: var(--mg-radius-sm); background: none; color: #fff; font: 600 12px var(--mg-font); cursor: pointer; }
+.mg-dock-wbtn:hover { background: rgba(255, 255, 255, .15); }
+/* The map, moved into an area of a window */
+.mg-dock-body > .ui-layout-center { position: relative !important; inset: auto !important; width: 100% !important; height: 100% !important; visibility: visible !important; display: block !important; padding: 0 !important; }

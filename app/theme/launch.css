@@ -172,3 +172,47 @@ code { font-family: var(--mg-mono); font-size: .9em; background: var(--mg-blue-5
 .mg-deploy p { margin: 0; color: var(--mg-muted); }
 .mg-deploy .mg-btn { white-space: nowrap; }
 @media (max-width: 700px) { .mg-deploy { flex-direction: column; align-items: flex-start; } }
+
+/* Main menu (a HARIS of one's own): jumps and search, demo groups, tools */
+.mg-nav {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    margin: 0 -24px 8px; padding: 10px 24px; background: rgba(238,242,245,.94); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--mg-line);
+}
+.mg-nav a, .mg-linkbtn { color: var(--mg-navy); font-weight: 600; text-decoration: none; font-size: 14.5px; }
+.mg-nav a:hover, .mg-linkbtn:hover { color: var(--mg-orange); }
+.mg-linkbtn { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; color: var(--mg-blue); }
+.mg-nav .mg-search { margin: 0; flex: 0 1 320px; min-width: 200px; }
+.mg-section { padding: 18px 0 8px; scroll-margin-top: 64px; }
+.mg-section-title { margin: 10px 0 2px; font-size: 22px; font-weight: 650; color: var(--mg-navy); }
+.mg-section-blurb { margin: 0 0 16px; color: var(--mg-muted); }
+.mg-group { margin: 0 0 22px; }
+.mg-group h3 { margin: 0 0 2px; font-size: 16.5px; color: var(--mg-navy); }
+.mg-group-blurb { margin: 0 0 10px; color: var(--mg-muted); font-size: 14px; max-width: 860px; }
+.mg-group-tools { margin: 8px 0 0; font-size: 13.5px; color: var(--mg-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mg-chip-link { text-decoration: none; }
+.mg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.mg-card {
+    background: var(--mg-surface); border: 1px solid var(--mg-line); border-radius: var(--mg-radius); padding: 12px 14px 12px;
+    display: flex; flex-direction: column; gap: 4px;
+}
+.mg-card:hover { border-color: var(--mg-line-strong); box-shadow: var(--mg-shadow); }
+.mg-card h4 { margin: 0; font-size: 15px; color: var(--mg-navy); }
+.mg-card p { margin: 0; font-size: 13.5px; color: var(--mg-text); flex: 1; }
+.mg-card-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.mg-card-foot .mg-btn { padding: 6px 12px; font-size: 13.5px; }
+.mg-card-foot .mg-file { margin-left: auto; font-size: 11px; max-width: 100%; }
+.mg-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.mg-tool {
+    font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-decoration: none;
+    background: var(--mg-surface); border: 1px solid var(--mg-line); border-radius: var(--mg-radius-sm); padding: 10px 12px; color: var(--mg-text);
+}
+.mg-tool:hover { border-color: var(--mg-navy-700); box-shadow: var(--mg-shadow); }
+.mg-tool strong { color: var(--mg-navy); font-size: 14.5px; }
+.mg-tool span { font-size: 13px; color: var(--mg-muted); }
+.mg-tool em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--mg-orange); letter-spacing: .04em; text-transform: uppercase; }
+.mg-banner-with { display: inline-flex; gap: 8px; }
+.mg-banner-with a.mg-btn { text-decoration: none; }
+.mg-banner-actions { flex-wrap: wrap; justify-content: flex-end; }
+.mg-miss { display: none !important; }
+.mg-empty { color: var(--mg-muted); padding: 10px 0 0; }

@@ -1,0 +1,456 @@
+{
+  "_about": "The main menu (index.html, app/menu.js). groups: demos, each a scenario file under web/scenarios/. An item's 'opens' are its launch buttons: 'page' sends you there instead of the scenario's own page, 'start' starts the clock first (for pages with no start button of their own). 'with': pages that go with the mission, offered on the 'now running' bar. 'local': only on the computer that runs HARIS. 'needs': a file under web/ that must exist. tools: pages, each with 'mission' when it shows the running mission. None of this is shown on the online demo, which keeps to the studies.",
+  "groups": [
+    {
+      "id": "fly",
+      "title": "Fly one yourself",
+      "blurb": "Take any drone, plane or boat out of the swarm and fly it by hand while HARIS carries on with the rest. Click it on the map, then press Fly.",
+      "items": [
+        {
+          "file": "SwarmPilot_Demo.json",
+          "title": "Swarm and pilot",
+          "line": "Five drones over Southampton Common. Take one and fly it, then hand it back."
+        },
+        {
+          "file": "SwarmPilot_LeadDrone.json",
+          "title": "Lead drone and small drones",
+          "line": "Fly the large drone and take four small ones along. Send one to a possible casualty."
+        },
+        {
+          "file": "SwarmPilot_Helicopter.json",
+          "title": "Helicopter and wingmen",
+          "line": "A crewed helicopter with drones as wingmen."
+        },
+        {
+          "file": "SwarmPilot_Plane.json",
+          "title": "Plane and drones",
+          "line": "A plane with two fixed-wing drones over the Lake District."
+        },
+        {
+          "file": "SwarmPilot_Jet.json",
+          "title": "Jet and wingmen",
+          "line": "A fast jet and three wingmen over 20 km of the Lake District. W and S are the throttle."
+        },
+        {
+          "file": "SwarmPilot_Boat.json",
+          "title": "Boat and drones",
+          "line": "Drive a boat or a truck around Windermere with drones overhead."
+        },
+        {
+          "file": "SwarmPilot_FogAtDusk.json",
+          "title": "In fog and rain at dusk",
+          "line": "Swarm and pilot, with the weather closing in."
+        },
+        {
+          "file": "SwarmPilot_PoorLink.json",
+          "title": "Over a poor video link",
+          "line": "Swarm and pilot, with a camera picture that breaks up."
+        }
+      ]
+    },
+    {
+      "id": "witsmith",
+      "title": "Drones that decide for themselves",
+      "blurb": "Programmed in Witsmith. Start on the map to run the mission, or start in Witsmith to see each drone's plan first: the clock waits there until you press Start.",
+      "items": [
+        {
+          "file": "Witsmith_Demo.json",
+          "title": "Search and report",
+          "line": "Three drones take the nearest task and report what they find; a fourth patrols. Nothing to allocate.",
+          "opens": [
+            {
+              "label": "Start in Witsmith",
+              "page": "witsmith.html"
+            },
+            {
+              "label": "Start on the map"
+            }
+          ],
+          "with": [
+            "witsmith"
+          ]
+        },
+        {
+          "file": "Witsmith_People.json",
+          "title": "Ask me first",
+          "line": "The drones ask you before they report. The questions come up on the map page.",
+          "opens": [
+            {
+              "label": "Start on the map"
+            },
+            {
+              "label": "Start in Witsmith",
+              "page": "witsmith.html"
+            }
+          ],
+          "with": [
+            "witsmith",
+            "people"
+          ]
+        },
+        {
+          "file": "Witsmith_Team.json",
+          "title": "Drones talking",
+          "line": "Scouts tell a waiting drone where a casualty is, over 500 m radios.",
+          "opens": [
+            {
+              "label": "Start in Witsmith",
+              "page": "witsmith.html"
+            },
+            {
+              "label": "Start on the map"
+            }
+          ],
+          "with": [
+            "witsmith"
+          ]
+        },
+        {
+          "file": "Witsmith_Flock.json",
+          "title": "Leaders and a flock",
+          "line": "Four leaders take the tasks; nine more keep with them. Give tasks as usual.",
+          "opens": [
+            {
+              "label": "Start on the map"
+            },
+            {
+              "label": "Start in Witsmith",
+              "page": "witsmith.html"
+            }
+          ],
+          "with": [
+            "witsmith"
+          ]
+        },
+        {
+          "file": "Witsmith_Rescue.json",
+          "title": "Rescue crews",
+          "line": "Mark a casualty and give it a priority: the crews go, most urgent first.",
+          "opens": [
+            {
+              "label": "Start on the map"
+            },
+            {
+              "label": "Start in Witsmith",
+              "page": "witsmith.html"
+            }
+          ],
+          "with": [
+            "witsmith"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "title": "Hand over and take back",
+      "blurb": "Agents run the mission. Take any seat, change the plan, and hand it back.",
+      "items": [
+        {
+          "file": "Handover_StridingEdge.json",
+          "title": "Mountain rescue on Striding Edge",
+          "line": "Two walkers missing on Helvellyn: two sector commanders, an image analyst and the pilots. The mission starts as the page opens.",
+          "opens": [
+            {
+              "label": "Start",
+              "start": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "title": "Radio links",
+      "blurb": "Every message goes through a radio model: drones out of reach fade, and messages hop from drone to drone.",
+      "items": [
+        {
+          "file": "Communication_Demo.json",
+          "title": "The web of radio links",
+          "line": "Nine drones. Who hears whom, how many messages are lost, and the way each one takes to the hub."
+        },
+        {
+          "file": "Communication_Hills.json",
+          "title": "Hills block the radio",
+          "line": "Over Helvellyn: one drone is heard only through another on the ridge."
+        },
+        {
+          "file": "Communication_Buildings.json",
+          "title": "Houses in the way",
+          "line": "Flying low beside the houses: the hub can't hear past the first rows."
+        },
+        {
+          "file": "Testing/Communication_Range.json",
+          "title": "Fixed range",
+          "line": "100 m radios: drones carry messages along a line."
+        },
+        {
+          "file": "Testing/Communication_Dynamic.json",
+          "title": "Drones that take the nearest task",
+          "line": "A drone sent out of reach flies back until it is heard."
+        },
+        {
+          "file": "Testing/Communication_Boda.json",
+          "title": "Radio worked out in ns-3",
+          "line": "Needs the Boda module running; otherwise HARIS's own radio model is used.",
+          "local": true,
+          "with": [
+            "portreeve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "movement",
+      "title": "How drones move",
+      "blurb": "Real drone types with their own speeds and batteries, momentum, wind and keeping clear of each other. Right-click a drone to see its type.",
+      "items": [
+        {
+          "file": "Physics_Demo.json",
+          "title": "Movement with physics",
+          "line": "Five different drones in a gusty west wind. The fixed wing can't stop, so it circles."
+        },
+        {
+          "file": "Physics_Crossing.json",
+          "title": "Wings and quadcopters crossing",
+          "line": "Two groups cross and keep out of each other's way, then the wind gets up."
+        },
+        {
+          "file": "VehicleTypes_Demo.json",
+          "title": "Drone types",
+          "line": "A Mavic 3, a Mini 4 Pro, a Matrice 350, a small quadcopter and an eBee X, each at its real speed.",
+          "with": [
+            "vehicle-types"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "title": "Search and rescue",
+      "blurb": "Drones search, you look at what they find and set priorities, and boats and trucks go to the casualties.",
+      "items": [
+        {
+          "file": "Demos/TryScanTriage.json",
+          "title": "Try controlling a swarm",
+          "line": "A short guide walks you through it. The best place to start."
+        },
+        {
+          "file": "SeaAirLand/Common.json",
+          "title": "Sea, air and land: Southampton Common",
+          "line": "Trucks follow the roads."
+        },
+        {
+          "file": "SeaAirLand/Windermere.json",
+          "title": "Sea, air and land: Lake Windermere",
+          "line": "Boats on the lake, trucks round it."
+        },
+        {
+          "file": "SeaAirLand/BeachyHead.json",
+          "title": "Sea, air and land: Beachy Head",
+          "line": "People below the chalk cliffs."
+        },
+        {
+          "file": "SeaAirLand/Itchen.json",
+          "title": "Sea, air and land: River Itchen",
+          "line": "The hurricane response use case on the river."
+        },
+        {
+          "file": "SeaAirLand/Lyndhurst.json",
+          "title": "Sea, air and land: Lyndhurst",
+          "line": "A New Forest village after a storm."
+        },
+        {
+          "file": "Demos/DigitalTwinRoads.json",
+          "title": "Hurricane response",
+          "line": "Search and patrol areas, triage, and a high-resolution revisit when a scan is too blurry."
+        },
+        {
+          "file": "VideoFeeds_Demo.json",
+          "title": "Camera feeds",
+          "line": "Three drones carry cameras. Open View Scans to watch them."
+        },
+        {
+          "file": "SARD_Demo.json",
+          "title": "Trained person detector",
+          "line": "Each drone carries a detector trained on real drone frames.",
+          "needs": "images/SARD/detections.json"
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "title": "In 3D (Eardstapa)",
+      "blurb": "Needs Eardstapa, the 3D companion, running on this computer. Any place can be built from the map.",
+      "local": true,
+      "items": [
+        {
+          "file": "Eardstapa_Test.json",
+          "title": "Southampton Common in 3D",
+          "line": "Find the targets; the drones' cameras show the 3D world.",
+          "with": [
+            "cameras",
+            "hub"
+          ]
+        },
+        {
+          "file": "Eardstapa_FogAtDusk.json",
+          "title": "Fog at dusk in 3D",
+          "line": "The same search in poor light.",
+          "with": [
+            "cameras",
+            "hub"
+          ]
+        }
+      ],
+      "tools": [
+        "places",
+        "cameras",
+        "hub"
+      ]
+    },
+    {
+      "id": "connect",
+      "title": "Outside programs and real drones",
+      "blurb": "Modules join through Portreeve, and drones from other autopilots through the vehicle gateway. Each needs its program running.",
+      "local": true,
+      "items": [
+        {
+          "file": "Portreeve_Test.json",
+          "title": "A mission modules may join",
+          "line": "See who has joined, what each asked for and what it was given.",
+          "with": [
+            "portreeve"
+          ]
+        },
+        {
+          "file": "Interop_Mixed.json",
+          "title": "ArduPilot and PX4 together",
+          "line": "Two simulated autopilots take tasks like any HARIS drone."
+        },
+        {
+          "file": "Interop_Crazyflie.json",
+          "title": "Crazyflies",
+          "line": "Simulated Crazyflies at 1:25 scale."
+        },
+        {
+          "file": "RealVehicles_Test.json",
+          "title": "Real vehicles",
+          "line": "Start the fake drone or a real adapter, then give tasks as usual.",
+          "with": [
+            "fleet"
+          ]
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "deploy",
+      "title": "Deployment mode",
+      "line": "Fly for real: set up where you are, connect drones and build a mission on the spot.",
+      "href": "deploy.html",
+      "group": "Flying for real",
+      "local": true,
+      "action": "deploy"
+    },
+    {
+      "id": "fleet",
+      "title": "Set up drones",
+      "line": "Connect, calibrate and check real drones.",
+      "href": "fleet.html",
+      "group": "Flying for real",
+      "local": true
+    },
+    {
+      "id": "monitor",
+      "title": "Fleet monitor",
+      "line": "Every drone at a glance, for a second screen.",
+      "href": "monitor.html",
+      "group": "Flying for real",
+      "local": true,
+      "mission": true
+    },
+    {
+      "id": "range",
+      "title": "Signal",
+      "line": "Radio strength and range walks, on a phone.",
+      "href": "range.html",
+      "group": "Flying for real",
+      "local": true
+    },
+    {
+      "id": "phone",
+      "title": "Phone readouts",
+      "line": "Spoken readouts on a phone over the remote's Bluetooth.",
+      "href": "phone.html",
+      "group": "Flying for real",
+      "local": true
+    },
+    {
+      "id": "recordings",
+      "title": "Recorded flights",
+      "line": "Every mission kept, to watch again.",
+      "href": "recordings.html",
+      "group": "Flying for real",
+      "local": true
+    },
+    {
+      "id": "witsmith",
+      "title": "Witsmith",
+      "line": "Program the drones with blocks or code, and watch what each one decides.",
+      "href": "witsmith.html",
+      "group": "Programming the drones",
+      "mission": true
+    },
+    {
+      "id": "people",
+      "title": "Questions from the drones",
+      "line": "Answer what the drones ask, as any seat.",
+      "href": "people.html",
+      "group": "Programming the drones",
+      "mission": true
+    },
+    {
+      "id": "vehicle-types",
+      "title": "Vehicle types",
+      "line": "Every type of drone and vehicle, with its speed, battery and handling.",
+      "href": "vehicle-types.html",
+      "group": "Programming the drones"
+    },
+    {
+      "id": "places",
+      "title": "Build a place",
+      "line": "Pick any spot on the map; HARIS builds it for the 3D view in about half a minute.",
+      "href": "places.html",
+      "group": "3D and cameras",
+      "local": true
+    },
+    {
+      "id": "cameras",
+      "title": "Camera wall",
+      "line": "Several drones' 3D views at once, for a second screen.",
+      "href": "cameras.html",
+      "group": "3D and cameras",
+      "local": true,
+      "mission": true
+    },
+    {
+      "id": "hub",
+      "title": "Hub",
+      "line": "What somebody at the hub would see.",
+      "href": "hub.html",
+      "group": "3D and cameras",
+      "local": true,
+      "mission": true
+    },
+    {
+      "id": "portreeve",
+      "title": "Portreeve",
+      "line": "Everything connected to HARIS, with its key and what it may do.",
+      "href": "portreeve.html",
+      "group": "Connections",
+      "local": true
+    }
+  ]
+}

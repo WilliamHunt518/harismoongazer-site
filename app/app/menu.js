@@ -8,6 +8,10 @@
  * Online demo (window.MG_DEMO, set by the GitHub Pages build): there is no server, so Play opens the scenario on the
  * live demo server instead, Watch plays the recording here, and the parts that need a live server are hidden.
  * On a public server, Watch opens the recording on the Pages demo so a visitor doesn't hold a simulator while watching.
+ *
+ * Main menu (a HARIS of one's own, not hosted): the demos grouped by what they show and the tool pages, from
+ * launcher/launcher.json, a search over all of it, and a "now running" bar that goes back to the loaded mission's own
+ * page and offers the pages that go with it. The online demo (hosted mode or the Pages build) shows only the studies.
  */
 var MG_LIVE_DEMO = "https://haris-moongazer.fly.dev/";
 var MG_PAGES_DEMO = "https://harismoongazer.uk/app/";
@@ -33,8 +37,11 @@ function menuInit() {
 
     // One launch per page: a second click (or a click on another tile) while one is loading is ignored,
     // otherwise the later scenario silently replaces the first on the server.
+    // opts.page: open this page instead of the scenario's own; opts.start: start the clock first, for a page that has no
+    // start button of its own (the handover page). Loading replaces whatever mission is loaded.
     var launching = false;
-    var launchScenario = function (fileName, button) {
+    var launchScenario = function (fileName, button, opts) {
+        opts = opts || {};
         if (demo) {
             window.location = playUrl(fileName);
             return;
@@ -42,24 +49,43 @@ function menuInit() {
         if (launching) return;
         launching = true;
         if (button) button.prop("disabled", true).text("Loading…");
+        var failed = function (what) {
+            launching = false;
+            if (button) button.prop("disabled", false).text(button.data("label") || "Launch");
+            showError(what);
+        };
+        var go = function (page) {
+            if (!opts.start) { window.location = page; return; }
+            $.post('/mode/scenario/start').done(function () { window.location = page; })
+                .fail(function () { failed("Loaded " + fileName + ", but it would not start."); });
+        };
         // Reset first: loading a scenario on top of another one fails on the server.
         // Then set the engine tick rate for the chosen look (classic keeps the original 5 Hz).
         $.post('/reset').always(function () {
             setLookTiming().always(function () {
                 $.post('/mode/scenario', {'file-name': fileName}, function () {
+                    if (opts.page) return go(opts.page);
                     // A scenario can name its own page (the strategic/tactical study opens HARIS Studio)
                     $.getJSON('/mode/page').done(function (r) {
-                        window.location = (r && r.page) || "sandbox.html";
+                        go((r && r.page) || "sandbox.html");
                     }).fail(function () {
-                        window.location = "sandbox.html";
+                        go("sandbox.html");
                     });
                 }).fail(function () {
-                    launching = false;
-                    if (button) button.prop("disabled", false).text(button.data("label") || "Launch");
-                    showError("Unable to load " + fileName + ".");
+                    failed("Unable to load " + fileName + ".");
                 });
             });
         });
+    };
+
+    // Deployment mode (deploy.html): carry on with the mission that is running, or start an empty one
+    var openDeploy = function () {
+        var open = function () { window.location = "deploy.html"; };
+        $.getJSON("/mission").done(function (m) {
+            if (m && m.active) return open();
+            $.ajax({url: "/mission/start", type: "POST", contentType: "application/json", data: "{}", headers: {"X-HARIS-Mission": "1"}})
+                .done(open).fail(function (x) { showError((x.responseJSON && x.responseJSON.error) || "Unable to start deployment mode."); });
+        }).fail(function () { showError("Unable to start deployment mode."); });
     };
 
     var setLookTiming = function () {
@@ -171,14 +197,18 @@ function menuInit() {
         });
     });
 
-    // ------ In-progress banner ------
+    // ------ The mission that is loaded or running ------
+    var running = null;   // GET /mode/page while a scenario or the sandbox is loaded
     $("#buttonResumeOperation").on('click', function () {
         $.getJSON("/mission").always(function (m) {
-            window.location = m && m.active === true ? "deploy.html" : "sandbox.html";
+            if (m && m.active === true) { window.location = "deploy.html"; return; }
+            $.getJSON("/mode/page").done(function (r) { window.location = (r && r.page) || "sandbox.html"; })
+                .fail(function () { window.location = "sandbox.html"; });
         });
     });
     $("#buttonAbortOperation").on('click', function () {
         $.post('/reset', function () {
+            running = null;
             $("#inProgressBanner").prop("hidden", true);
         });
     });
@@ -190,9 +220,9 @@ function menuInit() {
     var startButton = $("#buttonStartScenario");
     var selectedFile = null;
 
-    $("#buttonLoadScenario").on('click', function () {
+    $("#buttonLoadScenario, #buttonLoadScenarioNav, #buttonLoadScenarioEmpty").on('click', function () {
         modal.prop("hidden", false);
-        search.val("").trigger("input").focus();
+        search.val($("#menuSearch").val() || "").trigger("input").focus();
     });
     var closeModal = function () {
         modal.prop("hidden", true);
@@ -219,19 +249,6 @@ function menuInit() {
         $("#demoNote").prop("hidden", false);
         return;
     }
-    // The Drones page only works on the computer that HARIS runs on
-    $("#realDrones, #modulesLink").prop("hidden", ["localhost", "127.0.0.1"].indexOf(location.hostname) < 0);
-    // Deployment mode (deploy.html): carry on with the mission that is running, or start an empty one
-    $("#deployBand").prop("hidden", ["localhost", "127.0.0.1"].indexOf(location.hostname) < 0);
-    $("#placesBand").prop("hidden", ["localhost", "127.0.0.1"].indexOf(location.hostname) < 0);
-    $("#buttonDeploy").on("click", function () {
-        var open = function () { window.location = "deploy.html"; };
-        $.getJSON("/mission").done(function (m) {
-            if (m && m.active) return open();
-            $.ajax({url: "/mission/start", type: "POST", contentType: "application/json", data: "{}", headers: {"X-HARIS-Mission": "1"}})
-                .done(open).fail(function (x) { showError((x.responseJSON && x.responseJSON.error) || "Unable to start deployment mode."); });
-        }).fail(function () { showError("Unable to start deployment mode."); });
-    });
 
     $.get("/mode/scenario-list", {}, function (data) {
         var items = [];
@@ -252,6 +269,13 @@ function menuInit() {
         showError("Unable to get the scenario list.");
     });
 
+    // What is loaded, and whether this is the online demo. The main menu's demos and tools wait for the answer, so the
+    // online demo never shows them, not even for a moment.
+    $.getJSON("/mode/page").done(function (r) {
+        if (!r || r.hosted) return;
+        mainMenu(r);
+    });
+
     $.get("/mode/in-progress", {}, function (data) {
         // No reset here when nothing is running: every launch resets first, and a reset sent from page load
         // could land after a quick click's scenario load and wipe it.
@@ -261,4 +285,116 @@ function menuInit() {
     }).fail(function () {
         showError("Unable to connect to the server.");
     });
+
+    // ------ Main menu: demos by what they show, tools, search ------
+    function mainMenu(page) {
+        var local = localHost;
+        $("#menuTitle").text("HARIS main menu");
+        $("#menuIntro").text("Open a tool, or start a demo or a study. Starting one ends the mission that is loaded now.");
+        $("#menuNav, #studiesTitle, #studiesBlurb").prop("hidden", false);
+
+        $.getJSON("launcher/launcher.json").done(function (menu) {
+            var tools = {};
+            (menu.tools || []).forEach(function (t) { tools[t.id] = t; });
+            var shown = function (x) { return x && (!x.local || local); };
+            var toolLink = function (id, cls) {
+                var t = tools[id];
+                if (!shown(t)) return null;
+                if (t.action === "deploy")
+                    return $('<button type="button">').addClass(cls).text(t.title).on("click", openDeploy);
+                return $('<a>').addClass(cls).attr({href: t.href, target: "haris-" + t.id}).text(t.title);
+            };
+
+            // The demos
+            var demos = $("#demos").empty().prop("hidden", false);
+            demos.append('<h2 class="mg-section-title">Demos</h2>',
+                '<p class="mg-section-blurb">Newer features, each in a mission of its own. Start loads it and opens the page it needs.</p>');
+            var byFile = {};
+            (menu.groups || []).forEach(function (g) {
+                if (!shown(g)) return;
+                var box = $('<div class="mg-group">').attr("id", "group_" + g.id);
+                box.append($('<h3>').text(g.title), $('<p class="mg-group-blurb">').text(g.blurb || ""));
+                var cards = $('<div class="mg-cards">');
+                (g.items || []).forEach(function (it) {
+                    if (!shown(it)) return;
+                    byFile[it.file] = it;
+                    var card = $('<article class="mg-card">').attr("data-file", it.file);
+                    card.append($('<h4>').text(it.title), $('<p>').text(it.line || ""));
+                    var foot = $('<div class="mg-card-foot">');
+                    (it.opens && it.opens.length ? it.opens : [{label: "Start"}]).forEach(function (o, i) {
+                        var b = $('<button type="button" class="mg-btn">').addClass(i ? "mg-btn-secondary" : "mg-btn-primary")
+                            .text(o.label).data("label", o.label);
+                        b.on("click", function () { launchScenario(it.file, b, o); });
+                        foot.append(b);
+                    });
+                    foot.append($('<span class="mg-file">').text(it.file).attr("title", "Scenario file"));
+                    card.append(foot);
+                    if (it.needs) {
+                        card.prop("hidden", true);
+                        $.ajax({url: it.needs, dataType: "text", cache: false}).done(function () { card.prop("hidden", false); });
+                    }
+                    cards.append(card);
+                });
+                box.append(cards);
+                var extra = (g.tools || []).map(function (id) { return toolLink(id, "mg-chip mg-chip-link"); }).filter(Boolean);
+                if (extra.length) box.append($('<p class="mg-group-tools">').append("Pages for this: ", extra));
+                demos.append(box);
+            });
+
+            // The tools, in their groups
+            var groups = {}, order = [];
+            (menu.tools || []).forEach(function (t) {
+                if (!shown(t)) return;
+                if (!groups[t.group]) { groups[t.group] = []; order.push(t.group); }
+                groups[t.group].push(t);
+            });
+            var tg = $("#toolGroups").empty();
+            order.forEach(function (name) {
+                var row = $('<div class="mg-tools">');
+                groups[name].forEach(function (t) {
+                    var a = t.action === "deploy" ? $('<button type="button" class="mg-tool">').on("click", openDeploy)
+                        : $('<a class="mg-tool">').attr("href", t.href);
+                    a.attr("id", "tool_" + t.id).append($('<strong>').text(t.title), $('<span>').text(t.line || ""));
+                    if (t.mission) a.append('<em>with a mission</em>');
+                    row.append(a);
+                });
+                tg.append($('<div class="mg-group">').append($('<h3>').text(name), row));
+            });
+            $("#tools").prop("hidden", false);
+
+            showRunning(page, byFile, toolLink);
+            if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+        }).fail(function () { showError("Unable to load the main menu's list."); });
+
+        // Search over demos, studies and tools
+        $("#menuSearch").on("input", function () {
+            var q = $(this).val().toLowerCase().trim(), any = false;
+            $(".mg-card, .mg-tile, .mg-tool").each(function () {
+                var hit = !q || $(this).text().toLowerCase().indexOf(q) !== -1 || String($(this).data("file") || "").toLowerCase().indexOf(q) !== -1;
+                $(this).toggleClass("mg-miss", !hit);
+                if (hit) any = true;
+            });
+            $(".mg-group").each(function () { $(this).toggleClass("mg-miss", !!q && !$(this).find(".mg-card:not(.mg-miss), .mg-tool:not(.mg-miss)").length); });
+            $("#studies").toggleClass("mg-miss", !!q && !$("#tiles .mg-tile:not(.mg-miss)").length);
+            $("#menuEmpty").prop("hidden", any);
+        }).on("keydown", function (e) {
+            if (e.key !== "Enter") return;
+            var first = $(".mg-card:not(.mg-miss):not([hidden]) .mg-btn-primary, .mg-tool:not(.mg-miss)").first();
+            if (first.length) first[0].click();
+        });
+    }
+
+    /** The "now running" bar: the scenario by name, back to its own page, and the pages that go with it. */
+    function showRunning(page, byFile, toolLink) {
+        if (!page || !page.file) return;
+        var it = byFile[page.file] || {};
+        $("#inProgressTitle").text(page.inProgress ? "Now running:" : "Loaded, not started yet:");
+        $("#inProgressName").text(it.title || page.name || page.file);
+        var w = $("#inProgressWith").empty();
+        (it.with || []).forEach(function (id) {
+            var l = toolLink(id, "mg-btn mg-btn-secondary");
+            if (l) w.append(l);
+        });
+        $("#inProgressBanner").prop("hidden", false);
+    }
 }

@@ -47,9 +47,25 @@
 .ws-bar [role=tab]:last-child { border-radius: 0 7px 7px 0; }
 .ws-bar [role=tab][aria-selected=true] { background: var(--mg-navy); color: #fff; }
 .ws-canvas { flex: 1; min-height: 440px; border: 1px solid var(--mg-line); border-radius: 10px; background: #fff; overflow: hidden; }
-.ws-flowchart { overflow: auto; }
-.ws-flowchart svg { max-width: 100%; height: auto; }
-.ws-flowchart > p, .ws-empty { padding: 20px; font-size: 14px; }
+.ws-flowchart { display: flex; flex-direction: column; }
+.ws-flowchart[hidden] { display: none; }
+.ws-empty, .ws-fv-stage > p { padding: 20px; font-size: 14px; }
+/* The flowchart's view: a bar, then the drawing, which can be zoomed and dragged about */
+.ws-fv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--mg-line); background: var(--mg-surface); font-size: 13px; }
+.ws-fv-bar[hidden] { display: none; }
+.ws-fv-bar button { padding: 3px 9px; font-size: 13px; }
+.ws-fv-bar button[aria-pressed="true"] { background: var(--mg-blue-50); border-color: var(--mg-navy); }
+.ws-fv-bar label { display: inline-flex; align-items: center; gap: 4px; }
+.ws-fv-zoom { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; color: var(--mg-muted); }
+.ws-fv-gap { flex: 1; }
+.ws-fv-stage { flex: 1 1 0; min-height: 0; overflow: auto; cursor: grab; touch-action: none; }
+.ws-fv-stage.ws-fv-drag { cursor: grabbing; user-select: none; }
+.ws-fv-stage svg { display: block; max-width: none; height: auto; }
+.ws-fv-stage .ws-f-fold:hover > rect, .ws-fv-stage .ws-f-fold:hover > path { filter: brightness(1.15); }
+/* More room: the groups and the try make way for the blocks or the flowchart */
+.ws-roomy .ws-main { grid-template-columns: minmax(0, 1fr); }
+.ws-roomy .ws-drones, .ws-roomy .ws-why { display: none; }
+.ws-roomy .ws-canvas { min-height: calc(100vh - 210px); }
 .ws-f-live > rect { stroke: var(--ws-live); stroke-width: 5px; }
 .ws-places { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; overflow: auto; }
 .ws-places > div { padding: 12px 12px 12px 0; font-size: 14px; }
@@ -130,3 +146,42 @@
 .ws-drone .ws-bat { display: inline-block; width: 26px; height: 7px; margin-left: 6px; border: 1px solid var(--mg-line-strong); border-radius: 2px; vertical-align: 1px; overflow: hidden; }
 .ws-drone .ws-bat i { display: block; height: 100%; }
 .ws-drone .ws-kind { margin-left: 6px; font-weight: 400; font-size: 12px; color: var(--mg-muted); }
+
+/* Try it: the whole team (several drones, a colour for each group) */
+.wp-follow { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 12px; color: var(--mg-muted); }
+.wp-follow select { flex: 1; min-width: 0; font-size: 12px; }
+.wp-key { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 5px 0 0; font-size: 12px; }
+.wp-key i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border: 1px solid #17262f; border-radius: 2px; vertical-align: -1px; }
+.wp-key .wp-muted { color: var(--mg-muted); }
+.ws-why .wp-events b { font-weight: 600; }
+.wp.wp-large { position: fixed; inset: 56px 40px 24px; z-index: 1000; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto; column-gap: 16px; margin: 0; box-shadow: 0 12px 48px rgba(0, 0, 0, .35); }
+.wp.wp-large > * { grid-column: 1; }
+.wp.wp-large canvas { grid-row: 3 / 8; width: 100%; height: 100%; min-height: 0; }
+.wp.wp-large .wp-head, .wp.wp-large .wp-follow { grid-column: 1 / -1; }
+.wp.wp-large .wp-key, .wp.wp-large .wp-bar, .wp.wp-large .wp-scrub, .wp.wp-large .wp-events, .wp.wp-large .wp-sum { grid-column: 2; }
+.wp.wp-large .wp-key { grid-row: 3; align-content: start; }
+.wp.wp-large .wp-events { min-height: 0; overflow: auto; }
+
+/* Plan by talking: a panel at the bottom right, over the page but not in the way of the blocks behind it */
+.ws-talk[open] { position: fixed; inset: auto 18px 18px auto; z-index: 900; display: flex; flex-direction: column; gap: 8px; width: min(460px, calc(100vw - 36px)); max-height: min(78vh, 720px); margin: 0; padding: 12px 14px; border: 1px solid var(--mg-line-strong); border-radius: 12px; background: var(--mg-surface); box-shadow: 0 10px 40px rgba(0, 0, 0, .28); font-size: 14px; }
+.ws-talk-head { display: flex; align-items: center; gap: 8px; }
+.ws-talk-head h2 { margin: 0; font-size: 15px; }
+.ws-talk-head .ws-x { padding: 2px 9px; }
+#ws-talk-log { flex: 1; min-height: 80px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+#ws-talk-log li { margin: 0 0 8px; padding: 8px 10px; border-radius: 9px; white-space: pre-wrap; line-height: 1.4; }
+#ws-talk-log li b { display: block; margin-bottom: 2px; font-size: 12px; color: var(--mg-muted); }
+.ws-talk-hint { color: var(--mg-muted); background: var(--mg-surface-2); }
+.ws-talk-person { margin-left: 36px !important; background: var(--mg-blue-50); }
+.ws-talk-assistant { margin-right: 36px !important; background: #fff; border: 1px solid var(--mg-line); }
+.ws-talk-wait { color: var(--mg-muted); font-style: italic; }
+.ws-talk-done { color: var(--mg-green); font-weight: 600; }
+.ws-talk-bad { color: var(--mg-red); }
+.ws-talk-nokey { padding: 8px 10px; border: 1px solid var(--mg-orange-300); border-radius: 8px; background: var(--mg-orange-50); }
+.ws-talk-nokey p { margin: 0 0 6px; }
+.ws-talk-say { display: flex; align-items: stretch; gap: 6px; }
+.ws-talk-say textarea { flex: 1; min-width: 0; resize: vertical; }
+.ws .ws-mic { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; padding: 4px; font-size: 22px; line-height: 1; }
+.ws .ws-mic span { margin-top: 3px; font-size: 12px; font-weight: 600; }
+.ws .ws-mic.on { border-color: var(--mg-red); background: #fdecea; color: var(--mg-red); animation: ws-listen 1.2s ease-in-out infinite; }
+@keyframes ws-listen { 50% { box-shadow: 0 0 0 6px rgba(210, 58, 58, .18); } }
+@media (prefers-reduced-motion: reduce) { .ws .ws-mic.on { animation: none; } }

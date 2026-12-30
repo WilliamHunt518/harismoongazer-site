@@ -1198,8 +1198,8 @@ body.mg-side-module #monitor_accordions, body.mg-side-module #edit_contexts, bod
 .mg-side-card td { padding: 3px 6px 3px 0; border-bottom: 1px solid #f0f3f5; vertical-align: top; overflow-wrap: break-word; }
 .mg-side-card td:first-child { font-weight: 550; }
 .mg-side-card tr:last-child td { border-bottom: none; }
-#control .mg-side-card table td, #control .mg-side-card table th { font-size: 12px; }
-#control .mg-side-card table td:last-child { text-align: left; font-weight: inherit; color: inherit; }
+:is(#control, .mg-in-control) .mg-side-card table td, :is(#control, .mg-in-control) .mg-side-card table th { font-size: 12px; }
+:is(#control, .mg-in-control) .mg-side-card table td:last-child { text-align: left; font-weight: inherit; color: inherit; }
 /* A module that has gone: its last panels stay on show, greyed */
 .mg-side-panel.mg-side-gone .mg-side-card, .mg-side-panel.mg-side-gone .mg-side-tiles { opacity: 0.6; }
 /* A route field: its points are clicked on the map */
