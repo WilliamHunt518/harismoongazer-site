@@ -312,8 +312,9 @@ var MapAgentController = {
                     "<a class='mg-vehicle-open' target='haris-monitor' href='monitor.html'>Fleet monitor (all drones, for a tablet)</a>";
                 $(v).find("button").on("click", function () {
                     $.ajax({url: "/vehicles/" + encodeURIComponent(agent.getId()) + "/command", type: "POST",
-                        contentType: "application/json", data: JSON.stringify({type: $(this).attr("data-cmd")})});
-                    iw.close();
+                        contentType: "application/json", data: JSON.stringify({type: $(this).attr("data-cmd")})})
+                        .done(function () { iw.close(); })
+                        .fail(function (x) { $(v).find(".mg-vehicle-title").text("That didn't get through: " + ((x.responseJSON || {}).error || "HARIS isn't answering") + ". Take over with the remote."); });
                 });
                 property.appendChild(v);
             }

@@ -58,7 +58,7 @@
     function refreshFleet() {
         getJson("/vehicles").then(function (all) {
             fleet = {enabled: !!all.enabled, limits: all.limits || null, vehicles: all.vehicles || []};
-            serverError = "";
+            serverError = all.mayCommand === false && fleet.vehicles.length ? "This device can watch but not command: Hold and Return home won't work from here. It can be allowed under Key ring on the laptop's Portreeve page." : "";
             var ids = {};
             fleet.vehicles.forEach(function (v) { ids[v.id] = true; });
             Object.keys(details).forEach(function (id) { if (!ids[id]) delete details[id]; });

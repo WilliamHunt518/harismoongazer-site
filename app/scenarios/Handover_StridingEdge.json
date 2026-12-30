@@ -1,6 +1,7 @@
 {
   "gameId": "Handover: mountain rescue on Striding Edge",
   "page": "handover.html",
+  "portreeve": {"modules": {"*": {"seat": true, "watch": true}}},
   "gameDescription": "Two walkers are missing on Helvellyn. Agents run the search: two sectors, an image analyst and the pilots. Take any seat, change the plan, and hand it back: the agent carries on with your plan.",
   "comment": "Handover mission (docs/handover.md). The hidden walkers, sheep and rucksack are made up. Terrain made by tools/world/make_world.py.",
   "conditions": {

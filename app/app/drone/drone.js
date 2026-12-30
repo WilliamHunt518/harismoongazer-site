@@ -76,6 +76,7 @@
             else if (!vs.length) banner("No real drone is connected. Start an adapter (the DJI app, or tools/vehicles/fake_drone.py for testing).");
             else if (vehicleId && !vs.some(function (v) { return v.id === vehicleId; })) banner(vehicleId + " is no longer connected. Pick another drone above.");
             else if (lastError) banner(lastError);
+            else if (all.mayCommand === false) banner("This device can watch but not command: Hold, Return home and steering won't work from here. It can be allowed under Key ring on the laptop's Portreeve page.");
             else banner("");
         }).catch(function (e) { banner(e.message); });
     }

@@ -96,13 +96,13 @@
     }
     function seats() {
         var box = $("ho-seats");
-        if (!changed(box, state.seats.map(function (s) { return [s.id, s.holder, s.summary, s.carries]; }))) return;
+        if (!changed(box, state.seats.map(function (s) { return [s.id, s.holder, s.summary, s.carries, s.program]; }))) return;
         var top = el("div", "ho-command");
         top.append(el("b", "", "You"), el("small", "", "Over every seat. In one at a time."));
         box.append(top);
         state.seats.forEach(function (s) {
             var e = el("article", "ho-seat is-" + s.holder + (s.carries ? " carries" : "") + (sector(s) ? "" : " sub")), h = el("header");
-            h.append(el("h3", "", s.name), el("span", "ho-who", s.holder === "operator" ? "You" : s.holder === "briefing" ? "Briefing you" : "Agent"));
+            h.append(el("h3", "", s.name), el("span", "ho-who", s.holder === "operator" ? "You" : s.holder === "briefing" ? "Briefing you" : s.program || "Agent"));
             e.append(h, el("p", "", s.summary));
             if (s.carries && s.id !== "pilot") e.append(el("p", "plan", "Carrying your plan on"));
             if (s.holder === "agent") e.append(button("Brief me", "", function () { act("brief", {seat: s.id, drone: chosen || state.drones[0].id}).then(play); }));

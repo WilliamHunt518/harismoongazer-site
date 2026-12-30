@@ -30,7 +30,7 @@
 
     <section id="pr-waiting-card" hidden>
         <h2>Asking to join</h2>
-        <p class="pr-hint">This mission doesn't list these modules. Allowing one lasts until the next mission is loaded.</p>
+        <p class="pr-hint">Each module and each device has a key of its own. Compare the code, untick what it shouldn't have, and allow it. HARIS then knows it by its key.</p>
         <div id="pr-waiting"></div>
     </section>
 
@@ -52,16 +52,22 @@
         <div id="pr-clashes"></div>
     </section>
 
+    <section id="pr-ring-card" hidden>
+        <h2>Key ring</h2>
+        <p class="pr-hint">Every module and device that you allowed, and what each may do. Open one to change it. A change counts at once.</p>
+        <div id="pr-ring"></div>
+    </section>
+
     <section id="pr-links-card" hidden>
         <h2>Also connected</h2>
-        <p class="pr-hint">These join HARIS by a way of their own, so they aren't in the load order and can't be moved in it.</p>
+        <p class="pr-hint">Everything else that is joined to HARIS now, by a way of its own. These aren't modules, so they have no load order.</p>
         <ul class="pr-card pr-links" id="pr-links"></ul>
     </section>
 
     <section class="pr-card pr-about">
         <h2>What this page is</h2>
         <p>A module is a separate program that joins HARIS: a simulator, a mission engine, a service that adapts the screen, a logger. Each signs in here and says what it wants. HARIS decides what it gets, and this page shows the decision.</p>
-        <p>Modules never reach a real drone. Those join through the vehicle gateway, which Portreeve can't touch, and while a real drone is connected no module gets the clock.</p>
+        <p>Modules never reach a real drone. Portreeve decides whether a real drone may join and who may command one, but no module has a way to it, and while a real drone is connected no module gets the clock.</p>
         <p id="pr-stage"></p>
     </section>
 </main>
