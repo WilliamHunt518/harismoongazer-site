@@ -1,7 +1,7 @@
 {
   "gameId": "GIS_BRIDGE",
-  "gameDescription": "Map layers edited in a GIS tool such as QGIS, shown live on HARIS's map through the GIS bridge module. Start modules/gis-bridge/gis_bridge.py with a layer, edit it and save.",
-  "comment": "GIS bridge demo (modules/gis-bridge/README.md): only the module 'gis-bridge' may join, to draw areas, lines and points, show its panel, and watch the mission so that it can serve HARIS's drones back to the GIS tool (--serve), and offer basemaps and overlays (--map, --overlay). Try: python modules/gis-bridge/gis_bridge.py --source modules/gis-bridge/sample/southampton.geojson",
+  "gameDescription": "Map layers edited in a GIS tool such as QGIS, shown live on HARIS's map through the Gismere module. Start modules/gis-bridge/gis_bridge.py with a layer, edit it and save.",
+  "comment": "Gismere demo (modules/gis-bridge/README.md): only the module 'gis-bridge' may join, to draw areas, lines and points, show its panel, and watch the mission so that it can serve HARIS's drones back to the GIS tool (--serve), and offer basemaps and overlays (--map, --overlay). Try: python modules/gis-bridge/gis_bridge.py --source modules/gis-bridge/sample/southampton.geojson",
   "portreeve": {
     "modules": {
       "gis-bridge": {

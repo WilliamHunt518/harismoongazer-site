@@ -44,7 +44,7 @@ header.top .wrap{display:flex;align-items:center;gap:24px;padding-block:8px}
 .brand .haris{height:80px}
 /* Eardstapa joins the other two from its own section on */
 .brand .eard{visibility:hidden;opacity:0;margin-left:calc(-14px - var(--ew));--ew:72px;transform:translateY(8px);transition:opacity .35s,transform .35s,margin-left .35s,visibility .35s}
-.brand.has-eard .eard{visibility:visible;opacity:1;margin-left:0;transform:none}
+.brand.has-eard .eard:not(.port),.brand.has-port .port{visibility:visible;opacity:1;margin-left:0;transform:none}
 @media (prefers-reduced-motion:reduce){.brand .eard{transition:none}}
 @media (max-width:860px){.brand{gap:10px}.brand img{height:61px}.brand .haris{height:64px}.brand .eard{margin-left:calc(-10px - 58px)}}
 nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
@@ -104,6 +104,26 @@ figcaption{margin-top:10px;font-size:13.5px;color:var(--muted);max-width:80ch}
 
 /* sections */
 section.block{padding-block:72px}
+.tl{overflow-x:auto;margin-top:28px;padding-bottom:14px;display:flex;align-items:flex-start}
+.tl>*{flex:none}.tl-name{position:sticky;left:0;width:max-content;margin:0 0 10px;font:400 13px/1.2 var(--body);color:var(--muted);white-space:nowrap}.tl-name b{font:600 17px/1.2 var(--display);color:var(--ink);margin-right:6px}
+.tl ol{list-style:none;margin:8px 0 0;padding:0;display:flex;border-top:3px solid var(--ink)}
+.tl-hutsim ol{border-color:var(--muted)}.tl-moongazer ol{border-color:var(--accent)}.tl-moongazer li::before{background:var(--accent)}.tl-hutsim li::before{background:var(--muted)}
+.tl li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 22px 0 0;min-width:110px}
+.tl li::before{content:"";position:absolute;left:0;top:-8px;width:13px;height:13px;border-radius:50%;background:var(--ink)}
+.tl-gap{align-self:flex-start;width:84px;margin-top:39px;border-top:3px dotted var(--line);text-align:center}.tl-gap span{display:inline-block;margin-top:8px;font:400 12px/1 var(--body);color:var(--muted)}
+.tl .when{font:600 13px/1.2 var(--body);color:var(--muted);margin-bottom:2px;white-space:nowrap}
+.tl a,.tl ol button{font:500 14px/1.25 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 9px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.tl a:hover,.tl ol button:hover{border-color:var(--accent);color:var(--accent)}
+.tl a::after{content:" \2191";color:var(--muted)}
+.tl .exp,.tl-key{border:1.5px dashed var(--muted)}.tl-key{border-radius:var(--r);padding:1px 6px;font-size:.9em}
+#tl-note{width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);border:1px solid var(--line);border-radius:8px;padding:0;color:var(--ink);overflow:auto}
+#tl-note::backdrop{background:rgba(20,33,61,.45)}#tl-note img{display:block;width:100%;max-height:340px;object-fit:contain;background:var(--sunk);border-bottom:1px solid var(--line)}#tl-note img[hidden]{display:none}
+.tl-body{padding:24px 28px 26px}#tl-note h3{margin:0 0 10px;font:600 26px/1.2 var(--display)}.tl-text{margin:0 0 16px;font-size:16.5px;line-height:1.6}
+.tl-exp{display:inline-block;margin:0 0 10px;font:600 12px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1.5px dashed var(--muted);border-radius:var(--r);padding:4px 7px}
+.tl-links{margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px 18px}.tl-links a{color:var(--accent)}
+#tl-note form button{font:500 14px/1 var(--body);padding:9px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer}
+.brand .port{--ew:72px}
+
 .sec-head{max-width:68ch;margin-bottom:40px}
 .sec-head h2{font-weight:700;font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin-top:8px}
 .sec-head p{margin-top:14px;color:var(--muted);font-size:17px}
@@ -156,6 +176,21 @@ pre.code .c{color:var(--muted)} pre.code .k{color:var(--accent)} pre.code .s{col
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
 @media (max-width:860px){.arch{grid-template-columns:1fr}.wire{writing-mode:horizontal-tb;padding:8px}.wire::before{content:"⇅";margin:0 8px 0 0}}
 
+/* a clip as wide as the column, with its text above */
+.feature.full{grid-template-columns:minmax(0,1fr);gap:22px}
+@media (min-width:861px){.feature.full .text{position:static;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 44px;align-items:start}.feature.full .text p{grid-column:2;grid-row:1/span 2}.feature.full .text h3{margin:0}.feature.full .text p~p{grid-row:auto;margin-top:0}}
+
+/* a small number after a name, that leads to what the name means */
+sup.fn{font:600 .68em/1 var(--body);margin-left:2px;vertical-align:super;letter-spacing:0}
+sup.fn a{color:var(--accent);text-decoration:none;padding:2px 3px}
+sup.fn a:hover,sup.fn a:focus-visible{text-decoration:underline}
+
+/* what plugs in */
+.joins{margin-top:12px}
+.joins table{min-width:0}
+.joins td:first-child{font-weight:600;width:30%}
+.plugs img{border:0;background:none;border-radius:0}
+
 /* research table */
 .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 table{border-collapse:collapse;width:100%;min-width:720px;font-size:14.5px}
@@ -188,10 +223,11 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img class="haris" src="img/haris.svg" width="80" height="80" alt="HARIS"><img src="img/moongazer.svg" width="72" height="76" alt="Moongazer"><img class="eard" src="img/eardstapa.svg" width="72" height="76" alt="Eardstapa"></a>
+    <a class="brand" href="#top"><img class="haris" src="img/haris.svg" width="80" height="80" alt="HARIS"><img src="img/moongazer.svg" width="72" height="76" alt="Moongazer"><img class="eard" src="img/eardstapa.svg" width="72" height="76" alt="Eardstapa"><img class="eard port" src="img/portreeve.svg" width="72" height="76" alt="Portreeve"></a>
     <nav aria-label="Sections">
       <a href="#features">Features</a>
       <a href="#eardstapa">3D</a>
+      <a href="#portreeve">Connect</a>
       <a href="#showcase">Showcase</a>
       <a href="#research">Research</a>
       <a href="#start">Use it</a>
@@ -234,7 +270,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
 <div class="wrap shot" id="film">
   <figure>
-    <video src="media/film.mp4" poster="media/film.jpg" width="1600" height="900" controls muted loop playsinline autoplay aria-label="The HARIS web app: planning a search with twelve drones, the camera wall, map lenses, scan triage, one drone in first person and a prediction for the mission"></video>
+    <video src="media/film.mp4" poster="media/film.jpg" width="1600" height="900" controls muted loop playsinline autoplay aria-label="A drone flies along a road in Eardstapa, the 3D view of HARIS. Then the HARIS web app: planning a search with twelve drones, the camera wall, map lenses, scan triage, one drone in first person and a prediction for the mission"></video>
     <figcaption>HARIS in use: twelve drones and one operator, in the browser.</figcaption>
   </figure>
 </div>
@@ -343,38 +379,26 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <img class="sec-logo" src="img/eardstapa.svg" width="99" height="105" alt="Eardstapa logo: a weary wanderer with a helmet and shield, looking down">
       <p class="eyebrow">New in Moongazer</p>
       <h2>Eardstapa: see the mission in 3D</h2>
-      <p>Eardstapa is an Unreal Engine companion to HARIS. The name is Old English for "earth-stepper", a wanderer.</p>
+      <p>Eardstapa<sup class="fn"><a href="https://en.wiktionary.org/wiki/eardstapa" title="What does this mean?" aria-label="What does this mean?" target="_blank" rel="noopener">1</a></sup> is an Unreal Engine companion to HARIS.</p>
     </div>
-    <article class="feature" id="world">
+    <article class="feature full" id="world">
       <div class="text">
         <span class="tag">The mission in 3D</span>
-        <h3>The mission area in 3D, in any light or weather</h3>
+        <h3>Any place, in any light or weather</h3>
         <p>Eardstapa builds the real place, with its hills, trees, roads and houses, and draws every vehicle as the mission runs. What a drone sees depends on where it is, the light and the weather.</p>
       </div>
       <div class="media">
-        <div class="seg" role="group" aria-label="Conditions" data-switch="world-v" data-sync>
-          <button aria-pressed="true" data-src="media/world_day.mp4">Day</button>
-          <button aria-pressed="false" data-src="media/world_night.mp4">Night</button>
-          <button aria-pressed="false" data-src="media/world_fog.mp4">Fog at dusk</button>
-          <button aria-pressed="false" data-src="media/world_thermal.mp4">Thermal</button>
-        </div>
-        <figure class="stage"><video id="world-v" src="media/world_day.mp4" poster="media/world_day.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="A drone flying over Southampton Common in Eardstapa"></video></figure>
+        <figure class="stage"><video id="world-v" src="media/world_tour.mp4" poster="media/world_tour.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="One drone in Eardstapa: first person along a road with pickups below, a plane above and other drones ahead, then from behind, then the same drone at dusk, over a mountain lake, a boat, a town at night, a cliff, in fog, in rain and in thermal. Then a camera high above a park zooms in, changing between colour and thermal, until it finds somebody lying in the grass"></video></figure>
       </div>
     </article>
     <article class="feature flip" id="fly">
       <div class="text">
         <span class="tag">Take the controls</span>
-        <h3>Fly any drone by hand</h3>
-        <p>The operator can take any drone out of the swarm, fly it through its own camera, and hand it back to its task. HARIS runs the rest of the swarm meanwhile. Trucks and boats can be driven in the same way.</p>
+        <h3>Fly or drive any vehicle by hand</h3>
+        <p>The operator can take any drone out of the swarm, fly it through its own camera, and hand it back to its task. HARIS runs the rest of the swarm meanwhile. Planes, trucks and boats work in the same way.</p>
       </div>
       <div class="media">
-        <div class="seg" role="group" aria-label="Vehicle" data-switch="fly-v">
-          <button aria-pressed="true" data-src="media/fly_first.mp4">First person</button>
-          <button aria-pressed="false" data-src="media/fly_drone.mp4">Third person</button>
-          <button aria-pressed="false" data-src="media/fly_truck.mp4">Truck</button>
-          <button aria-pressed="false" data-src="media/fly_boat.mp4">Boat</button>
-        </div>
-        <figure class="stage"><video id="fly-v" src="media/fly_first.mp4" poster="media/fly_first.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="A flight over a park and a lake in Eardstapa"></video></figure>
+        <figure class="stage"><video id="fly-v" src="media/fly_keys.mp4" poster="media/fly_keys.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="A drone, a pickup, a plane and a boat seen from behind, one after the other on the same path, with the keys that are held shown in the corner"></video></figure>
       </div>
     </article>
     <article class="feature" id="wingmen">
@@ -391,6 +415,43 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         <figure class="stage"><video id="wing" src="media/wing_plane.mp4" poster="media/wing_plane.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="The operator answers yes to sending a drone to a possible casualty, then confirms the person in its thermal picture as a casualty"></video><img id="wing-img" hidden width="1600" height="900" alt=""></figure>
       </div>
     </article>
+  </div>
+</section>
+
+<section class="block" id="portreeve" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <img class="sec-logo" src="img/portreeve.svg" width="99" height="105" alt="Portreeve logo: a harbour official reading a scroll beside a pier with two ships">
+      <p class="eyebrow">Integrations</p>
+      <h2>Portreeve: connect other programs</h2>
+      <p>Portreeve<sup class="fn"><a href="https://en.wikipedia.org/wiki/Portreeve" title="What does this mean?" aria-label="What does this mean?" target="_blank" rel="noopener">2</a></sup> is the part of HARIS that other programs plug into.</p>
+    </div>
+    <article class="feature full" id="modules">
+      <div class="text">
+        <span class="tag">Modular integration</span>
+        <h3>Swap in your own simulator, map or planner</h3>
+        <p>Each program is a module. It signs in, says what it wants to do, and the person running HARIS decides what it may have. If a module stops, HARIS carries on without it.</p>
+        <p>Modules work together. Connect Gazebo and Eardstapa, and Gazebo models the physics of each flight while Eardstapa draws it in 3D.</p>
+        <p>A module can be written in any language.</p>
+      </div>
+      <div class="media">
+<figure class="stage"><video src="media/portreeve.mp4" poster="media/portreeve.webp" width="1600" height="900" muted loop playsinline autoplay preload="none" aria-label="Eardstapa, Feldhus with Gazebo, and Gismere join HARIS one after the other, each with a line to the part of HARIS it works with and a window of its own. Last comes an empty place that says: your module here"></video></figure>
+      </div>
+    </article>
+    <div class="tbl joins">
+      <table>
+        <thead><tr><th>Connect</th><th>What it does in HARIS</th></tr></thead>
+        <tbody>
+          <tr><td>Gazebo physics simulation in real time (Feldhus)</td><td>Models how quadcopters and helicopters fly, in wind and gusts</td></tr>
+          <tr><td>Unreal Engine visualisation (Eardstapa)</td><td>Draws the mission in 3D and takes the drones' pictures</td></tr>
+          <tr><td>ns-3 radio network simulation (Boda)</td><td>Works out how good the radio link is between each drone and the hub</td></tr>
+          <tr><td>QGIS, ArcGIS and GeoServer map layers (Gismere)</td><td>Put map layers on the live map. Draw a no-fly zone, save it, and it appears about a second later</td></tr>
+          <tr><td>Your own simulator</td><td>Brings its own vehicles and areas, and can run the mission clock</td></tr>
+          <tr><td>Your own planner or detector</td><td>Proposes who does which task for the operator to confirm, or marks what it finds in scans</td></tr>
+          <tr><td>Real drones (ArduPilot, PX4, Crazyflie)</td><td>Join through a separate gateway with its own safety limits, which no module can reach. Tested against each autopilot's simulator</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
@@ -431,6 +492,102 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       </table>
     </div>
   </div>
+</section>
+
+<section class="block" id="timeline" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Timeline</p>
+      <h2>How HARIS has grown</h2>
+      <p>Choose a step to read about it or to jump to its section. The line is not to scale. Scroll sideways for the earlier years. <span class="tl-key">Dashed</span> steps are experimental.</p>
+    </div>
+    <div class="tl" tabindex="0" role="group" aria-label="Development timeline, oldest first">
+      <div class="tl-era tl-hutsim"><p class="tl-name"><b>HutSim</b> 2015 to 2018</p><ol>
+        <li><span class="when">2015</span>
+          <button type="button" data-n="0">HutSim</button>
+        </li>
+        <li><span class="when">2018</span>
+          <button type="button" data-n="1">Real DJI drones</button>
+        </li>
+      </ol></div>
+      <div class="tl-gap" aria-label="A gap of 3 years"><span>3 years</span></div>
+      <div class="tl-era tl-haris"><p class="tl-name"><b>HARIS</b> 2021 to 2026</p><ol>
+        <li><span class="when">2021</span>
+          <button type="button" data-n="2">First HARIS version</button>
+        </li>
+        <li><span class="when">2023</span>
+          <button type="button" data-n="3">Scan resolution study</button>
+          <button type="button" data-n="4">Prediction at run time</button>
+          <button type="button" data-n="5">Best Demo at AAMAS</button>
+        </li>
+        <li><span class="when">2024</span>
+          <button type="button" data-n="6">Digital twin</button>
+          <button type="button" data-n="7">PFM and performance</button>
+          <button type="button" data-n="8">Workload-adaptive interface</button>
+        </li>
+        <li><span class="when">2025</span>
+          <button type="button" data-n="9">PFM user study</button>
+        </li>
+        <li><span class="when">2026</span>
+          <button type="button" data-n="10">Swarm size and workload</button>
+        </li>
+      </ol></div>
+      <div class="tl-gap" aria-label="A gap of months"><span>months</span></div>
+      <div class="tl-era tl-moongazer"><p class="tl-name"><b>Moongazer</b> 21 Nov to 31 Dec 2026: six weeks</p><ol>
+        <li><span class="when">21 Nov</span>
+          <button type="button" data-n="11">Moongazer relaunch</button>
+        </li>
+        <li><span class="when">28 Nov</span>
+          <button type="button" data-n="12">StratTac assistants</button>
+        </li>
+        <li><span class="when">2 Dec</span>
+          <a href="#start">Online demo</a>
+        </li>
+        <li><span class="when">12 Dec</span>
+          <a href="#seaairland">Sea, air and land routing</a>
+        </li>
+        <li><span class="when">16 Dec</span>
+          <a href="#rescue">Scan viewer and triage</a>
+        </li>
+        <li><span class="when">18 Dec</span>
+          <button type="button" data-n="13">Real ArduPilot drones</button>
+        </li>
+        <li><span class="when">22 Dec</span>
+          <button type="button" data-n="14">Mission from here</button>
+        </li>
+        <li><span class="when">24 Dec</span>
+          <a href="#world">Weather</a>
+          <button type="button" data-n="15">Recorded flights</button>
+        </li>
+        <li><span class="when">25 Dec</span>
+          <a href="#eardstapa">Eardstapa</a>
+          <a href="#fly">Hand flight</a>
+          <a class="exp" href="#wingmen">Wingmen</a>
+        </li>
+        <li><span class="when">28 Dec</span>
+          <a href="#portreeve">Portreeve</a>
+          <button class="exp" type="button" data-n="16">Tag team relay search</button>
+        </li>
+        <li><span class="when">29 Dec</span>
+          <a href="#modules">Feldhus (Gazebo)</a>
+          <a class="exp" href="#modules">Boda (ns-3)</a>
+          <button class="exp" type="button" data-n="17">Witsmith</button>
+          <button type="button" data-n="18">Drone types and physics</button>
+        </li>
+        <li><span class="when">30 Dec</span>
+          <button class="exp" type="button" data-n="19">Custom panel layouts</button>
+          <button type="button" data-n="20">God camera</button>
+        </li>
+        <li><span class="when">31 Dec</span>
+          <a class="exp" href="#modules">Gismere (QGIS)</a>
+          <button type="button" data-n="21">HARIS&#x27;s own map</button>
+          <button class="exp" type="button" data-n="22">Faster big swarms</button>
+        </li>
+      </ol></div>
+    </div>
+    <dialog id="tl-note" aria-labelledby="tl-h"><img alt="" hidden><div class="tl-body"><p class="tl-exp" hidden>Experimental</p><h3 id="tl-h"></h3><p class="tl-text"></p><p class="tl-links"></p><form method="dialog"><button>Close</button></form></div></dialog>
+  </div>
+  <script>(function(){var N=[{"t": "HARIS grew out of HutSim, the University of Southampton's simulator for sharing tasks between people and software agents. It is the simulator behind the work of Ramchurn and colleagues at IJCAI 2015. An operator sees the drones and their tasks on a map, and the allocation can be made by hand or by the computer. The original server and Android controller were written by Joe Early and others.", "img": "img/alloc.webp", "links": [], "exp": false}, {"t": "HutSim could also fly real DJI drones through an Android app, and let an operator take one over by hand. That app is kept in the repository but is no longer built. Real drones came back in December 2026 through a new gateway.", "img": null, "links": [], "exp": false}, {"t": "The first version of HARIS, the Human And Robot Interactive Swarm simulator. It took HutSim's map and allocation and turned them into a platform for user studies: one operator, a swarm of simulated drones, scenario files that set up each study, and logs of everything the operator does.", "img": null, "links": [], "exp": false}, {"t": "A study of how the quality of the pictures a drone sends back, and the number of tasks on the map, change what an operator does. Published at IEEE RO-MAN 2023.", "img": "img/tl/paper-visualisation-quality.webp", "links": [["See it on this page", "#rescue"], ["About the paper", "https://williamhunt.uk/papers/paper-visualisation-quality/"], ["Watch and play the demo", "demos/paper-visualisation-quality/"]], "exp": false}, {"t": "Predictive formal modelling (PFM): while the mission runs, a formal model works out how it is likely to end, and the operator sees that prediction. Published at IEEE RO-MAN 2023.", "img": "img/tl/paper-successful-swarms-roman.webp", "links": [["See it on this page", "#predict"], ["About the paper", "https://williamhunt.uk/papers/paper-successful-swarms-roman/"], ["Watch and play the demo", "demos/paper-successful-swarms-roman/"]], "exp": false}, {"t": "A live demonstration of a person and a swarm doing better together than either does alone. Published at the AAMAS 2023 Demo Track, where it won Best Demo.", "img": "img/tl/paper-aamas-demo.webp", "links": [["About the paper", "https://williamhunt.uk/papers/paper-aamas-demo/"], ["Watch and play the demo", "demos/paper-aamas-demo/"]], "exp": false}, {"t": "HARIS as a digital twin for making human-swarm systems trustworthy. Published at Putting AI in the Critical Loop (Elsevier book chapter), 2024.", "img": "img/tl/paper-digital-twin.webp", "links": [["About the paper", "https://williamhunt.uk/papers/paper-digital-twin/"], ["Watch and play the demo", "demos/paper-digital-twin/"]], "exp": false}, {"t": "The effect on performance of showing the operator a prediction while the mission runs. Published at HRI Companion 2024.", "img": "img/pfm_amber.webp", "links": [["See it on this page", "#predict"], ["About the paper", "https://williamhunt.uk/papers/paper-predictive-formal-modelling-demo/"], ["Watch and play the demo", "demos/paper-predictive-formal-modelling-demo/"]], "exp": false}, {"t": "An interface that adapts to the operator's workload, measured with functional near-infrared spectroscopy. Published at arXiv, 2024.", "img": "img/tl/paper-adaptive-workload.webp", "links": [["About the paper", "https://williamhunt.uk/papers/paper-adaptive-workload/"], ["Watch and play the demo", "demos/paper-adaptive-workload/"]], "exp": false}, {"t": "A user study of predictive formal modelling at run time. Published at ACM Transactions on Human-Robot Interaction 14(4), 2025.", "img": "img/tl/paper-user-study-predictive-modelling.webp", "links": [["See it on this page", "#predict"], ["About the paper", "https://williamhunt.uk/papers/paper-user-study-predictive-modelling/"], ["Watch and play the demo", "demos/paper-user-study-predictive-modelling/"]], "exp": false}, {"t": "How a swarm that changes in size affects the operator's workload. Published at AHFE 2026.", "img": "img/tl/paper-swarm-size-workload.webp", "links": [["About the paper", "https://williamhunt.uk/papers/paper-swarm-size-workload/"], ["Watch and play the demo", "demos/paper-swarm-size-workload/"]], "exp": false}, {"t": "Project Moongazer brings five years of research branches together into one version of HARIS, with a new look. The original look is kept for studies, so earlier results can still be reproduced.", "img": "img/launch.webp", "links": [], "exp": false}, {"t": "A strategic view next to the tactical one: a reserve of drones, mission cards, a strategic map, and an assistant that suggests what to do next.", "img": null, "links": [], "exp": false}, {"t": "HARIS can put real drones into a mission next to simulated ones, or instead of them. A real drone appears on the map like any other, takes tasks from the same allocator, and has its own screen with telemetry, camera and Hold and Return home buttons. HARIS never talks to a drone directly. A separate gateway with its own safety limits does, through an adapter for ArduPilot, PX4 or Crazyflie.", "img": null, "links": [], "exp": false}, {"t": "Start a mission at the place where the drones are standing. Simulated drones can join it, and they hold short of the fence and of no-fly areas.", "img": null, "links": [], "exp": false}, {"t": "HARIS keeps where every vehicle was during a mission and plays it back, at any speed from a quarter to thirty times. With Eardstapa running, the same moment is shown in 3D from any angle. A path that was flown once can also be flown again.", "img": "img/tl/recorded-flights.webp", "links": [], "exp": false}, {"t": "Two operators run one search in turns, each handing the swarm on to the other.", "img": null, "links": [], "exp": true}, {"t": "Witsmith gives simulated drones a behaviour of their own: a short list of rules made of blocks. You build it on a page, by snapping blocks together or by talking it through with an AI assistant, give it to a group of drones, and watch each drone's block light up as it runs. Drones can ask a person before a step, tell them with a countdown, or ask to be flown by hand. It is for simulated drones only.", "img": "img/tl/witsmith.webp", "links": [], "exp": true}, {"t": "HARIS keeps a library of the types of drone and vehicle it knows. Everything about a vehicle follows from its type: speed, height, battery life and looks. A scenario can also ask for movement with momentum, wind and gusts, collisions and avoidance. Older scenarios move exactly as they always have.", "img": "img/tl/vehicle-types.webp", "links": [], "exp": false}, {"t": "The mission page can be arranged like a photo or video editor: panels on the left and right of the map, each split into areas, each area choosing what it shows, and any area moved to a window of its own on another monitor.", "img": "img/tl/layouts.webp", "links": [], "exp": true}, {"t": "A free camera in Eardstapa for watching the whole mission from anywhere, instead of from one vehicle.", "img": null, "links": [], "exp": false}, {"t": "HARIS can draw its own map, which works offline and needs no Google key.", "img": null, "links": [], "exp": false}, {"t": "The map page and the max-sum allocation were made faster, so that larger swarms stay smooth.", "img": null, "links": [], "exp": true}];var t=document.querySelector(".tl"),d=document.getElementById("tl-note"),q=function(s){return d.querySelector(s)};t.scrollLeft=t.scrollWidth;t.addEventListener("click",function(e){var b=e.target.closest("button[data-n]");if(!b)return;var n=N[+b.dataset.n],i=q("img");q("h3").textContent=b.textContent;q(".tl-text").textContent=n.t;q(".tl-exp").hidden=!n.exp;i.hidden=!n.img;if(n.img)i.src=n.img;else i.removeAttribute("src");var l=q(".tl-links");l.textContent="";n.links.forEach(function(k){var a=document.createElement("a");a.textContent=k[0];a.href=k[1];if(k[1].charAt(0)=="#")a.addEventListener("click",function(){d.close()});l.appendChild(a)});l.hidden=!n.links.length;d.showModal()});d.addEventListener("click",function(e){if(e.target===d)d.close()})})()</script>
 </section>
 
 <section class="block" id="start" style="padding-top:0">
@@ -490,7 +647,7 @@ document.querySelectorAll('[data-switch]').forEach(group=>{
 // the Eardstapa logo joins the header once its section is reached, and stays below it
 (()=>{
   const sec=document.getElementById('eardstapa'),brand=document.querySelector('.brand'),head=document.querySelector('header.top');
-  const set=()=>brand.classList.toggle('has-eard',sec.getBoundingClientRect().top<head.offsetHeight+40);
+  const port=document.getElementById('portreeve');const set=()=>{const h=head.offsetHeight+40,p=port.getBoundingClientRect(),inP=p.top<h&&p.bottom>h;brand.classList.toggle('has-port',inP);brand.classList.toggle('has-eard',!inP&&sec.getBoundingClientRect().top<h&&p.top>=h)};
   addEventListener('scroll',set,{passive:true});addEventListener('resize',set);set();
 })();
 
