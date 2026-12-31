@@ -79,6 +79,13 @@ var MapController = {
         $("#allocation_reset").on('click', function () {
             MapController.onAllocationResetClick()
         });
+        // Keep drones placed by hand (pins) when auto allocation runs, or let it move any drone as before
+        $("#keep_pins").on('change', function () {
+            $.post("/allocation/pins", {on: this.checked});
+        });
+        this.state.on("change:pinsOff", function () {
+            $("#keep_pins").prop("checked", !self.state.get("pinsOff"));
+        });
         $("#run_auto_allocation").on('click', function () {
             MapController.onRunAutoAllocationClick()
         });

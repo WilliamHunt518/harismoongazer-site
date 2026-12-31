@@ -53,6 +53,11 @@ var MapAgentController = {
         this.state.agents.on("remove", function (agent) {
             MapAgentController.onAgentRemove(agent);
         });
+        // A drone pinned or unpinned: redraw the pins after the drones' names
+        var pinState = this.state;
+        pinState.on("change:pins", function () {
+            pinState.agents.each(function (agent) { MapAgentController.updateAgentMarkerIcon(agent); });
+        });
         this.state.agents.on("change:timedOut", function (agent) {
             if (agent.isTimedOut())
                 MapAgentController.onAgentTimeOut(agent);
@@ -319,6 +324,18 @@ var MapAgentController = {
                 });
                 property.appendChild(v);
             }
+            // Pinned by the operator (dragged onto a task by hand): auto allocation plans the others around it
+            var pinnedTo = (self.state.get("pins") || {})[agent.getId()];
+            if (pinnedTo) {
+                var pin = document.createElement("div");
+                pin.className = "mg-pin-box";
+                pin.innerHTML = "<div>\uD83D\uDCCC Pinned to " + _.escape(pinnedTo) +
+                    " by you. Run Auto Allocation leaves it there.</div><button type='button'>Unpin</button>";
+                $(pin).find("button").on("click", function () {
+                    $.post("/allocation/unpin", {agentId: agent.getId()}).done(function () { iw.close(); });
+                });
+                property.appendChild(pin);
+            }
             iw.setContent(property);
 
             google.maps.event.addListener(iw, 'domready', function(){
@@ -454,6 +471,12 @@ var MapAgentController = {
     },
     updateAgentMarkerIcon: function (agent) {
         var marker = this.$el.gmap("get", "markers")[agent.getId()];
+        // Placed by the operator by hand: Run Auto Allocation leaves it there, shown by a pin after its name
+        if (marker && marker.set && agent.getType() !== "ghost") {
+            var pins = this.state.get("pins") || {};
+            var label = agent.getId() + (pins[agent.getId()] ? " \uD83D\uDCCC" : "");
+            if (marker.get("labelContent") !== label) marker.set("labelContent", label);
+        }
         var icon;
         if (agent.getId() === this.views.clickedAgent && agent.getType() !== "groundAgent")
             // A marker type can have its own selected icon ("<marker>Selected"); otherwise use the UAV one

@@ -8,6 +8,7 @@ App.Models.State  = Backbone.Model.extend({
         allocation: {},
         tempAllocation: {},
         droppedAllocation: {},
+        pins: {},
         editMode: true,
         inProgress: false,
         gameId: null,
@@ -113,6 +114,9 @@ App.Models.State  = Backbone.Model.extend({
         this.targets.update(resp.targets, {parse: true});
 
         if (resp.hazardHits) resp.hazardHits = this.mergeHazardHits(resp.hazardHits);
+        // Drones the operator pinned (left out of state.json while there are none)
+        resp.pins = resp.pins || {};
+        resp.pinsOff = !!resp.pinsOff;
 
         delete resp.agents;
         delete resp.ghosts;
