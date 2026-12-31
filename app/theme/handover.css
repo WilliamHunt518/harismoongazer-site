@@ -1,4 +1,5 @@
-/* The handover page (handover.html, docs/handover.md): orange is the operator, blue is an agent */
+/* The handover page (handover.html, docs/handover.md): orange is the operator, blue is an agent.
+   body.screen-all shows everything; screen-map, screen-seats and screen-details one part each, for several monitors. */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -9,37 +10,77 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 
 .ho-top { display: flex; align-items: center; gap: 18px; padding: 8px 16px; background: var(--mg-navy); color: #fff; }
 .ho-top img { width: 30px; height: 30px; }
-.ho-top h1 { flex: 1; margin: 0; font-size: 17px; font-weight: 600; }
+.ho-top h1 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ho-top > * { flex-shrink: 0; white-space: nowrap; }
+.ho-top > h1 { flex-shrink: 1; }
+.screen-seats .ho-top, .screen-details .ho-top { gap: 10px; flex-wrap: wrap; }
 .ho-top button { padding: 5px 12px; border: 1px solid rgba(255, 255, 255, .4); border-radius: var(--mg-radius-sm); background: none; color: #fff; }
 .ho-stat b { font-variant-numeric: tabular-nums; }
 .ho-chip { padding: 3px 12px; border-radius: 99px; background: rgba(255, 255, 255, .14); font-size: 13px; }
 .ho-chip.on { background: var(--mg-green); }
+.ho-chip.ho-asks { background: var(--mg-orange); color: #1d1100; font-weight: 600; }
+.ho-top button[aria-pressed="false"] { opacity: .6; }
+.ho-run { padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+.ho-run.on { background: var(--mg-green); }
+.ho-run.on::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #c9f7a8; animation: ho-pulse 1.4s infinite; }
+.ho-run.off { background: var(--mg-orange); color: #1d1100; }
+.ho-run.over { background: rgba(255, 255, 255, .2); }
+@keyframes ho-pulse { 50% { opacity: .25; } }
 .ho-settings { display: flex; flex-wrap: wrap; gap: 22px; padding: 10px 16px; background: var(--mg-surface); border-bottom: 1px solid var(--mg-line); }
 .ho-settings select { margin-left: 6px; padding: 3px 6px; border: 1px solid var(--mg-line-strong); border-radius: var(--mg-radius-sm); background: #fff; }
 
-.ho { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr) 372px; }
+.ho { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(0, 1fr) 400px; }
+/* One part per window, when the page is spread over several screens (handover.html?screen=...) */
+.screen-map .ho { grid-template-columns: minmax(0, 1fr); }
+.screen-map .ho-seats, .screen-map .ho-side { display: none; }
+.screen-seats .ho { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.3fr); }
+.screen-seats .ho-middle, .screen-seats #ho-calls, .screen-seats .ho-feed { display: none; }
+.screen-seats .ho-cam { display: none; }
+.screen-seats.is-pilot .ho-cam { display: block; }
+.screen-details .ho { grid-template-columns: minmax(0, 1fr); }
+.screen-details .ho-seats, .screen-details .ho-middle, .screen-details #ho-panel, .screen-details .ho-steps { display: none !important; }
+.screen-details .ho-side { padding: 16px 24px; }
+.screen-details .ho-cam { max-width: 960px; }
+.screen-seats .ho-seats, .screen-seats .ho-side { padding: 16px 20px; font-size: 15px; }
 
 /* Seats */
 .ho-seats { overflow: auto; padding: 12px; background: var(--mg-surface); border-right: 1px solid var(--mg-line); }
-.ho-command { padding: 8px 12px; border-radius: var(--mg-radius); background: var(--mg-navy-900); color: #fff; }
+.ho-command { padding: 9px 12px; border-radius: var(--mg-radius); background: var(--mg-navy-900); color: #fff; }
+.ho-group { position: relative; margin: 14px 0 0 14px; }
+.ho-group::before { content: ""; position: absolute; left: -10px; top: -14px; bottom: 18px; border-left: 2px solid var(--mg-line-strong); }
+.ho-group h2 { margin: 0 0 -4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mg-muted); }
 .ho-command small { display: block; opacity: .8; }
-.ho-seat { position: relative; margin: 12px 0 0 14px; padding: 9px 12px 10px; border: 1px solid var(--mg-line); border-left: 5px solid var(--mg-blue); border-radius: var(--mg-radius-sm); background: #fff; }
-.ho-seat.sub { margin-left: 32px; }
-.ho-seat::before { content: ""; position: absolute; left: -14px; top: -13px; width: 9px; height: 32px; border: solid var(--mg-line-strong); border-width: 0 0 2px 2px; }
+.ho-seat { position: relative; margin: 12px 0 0 4px; padding: 9px 12px 10px; border: 1px solid var(--mg-line); border-left: 5px solid var(--mg-blue); border-radius: var(--mg-radius-sm); background: #fff; }
+.ho-seat::before { content: ""; position: absolute; left: -14px; top: 18px; width: 9px; border-top: 2px solid var(--mg-line-strong); }
 .ho-seat header { display: flex; align-items: baseline; gap: 6px; }
-.ho-seat h3 { flex: 1; margin: 0; font-size: 14px; }
+.ho-seat h3 { flex: 1; margin: 0; font-size: 14.5px; }
 .ho-who { font-size: 12px; font-weight: 600; color: var(--mg-blue); }
-.ho-seat p { margin: 2px 0 7px; font-size: 12.5px; color: var(--mg-muted); }
+.ho-seat p { margin: 2px 0 4px; font-size: 12.5px; color: var(--mg-muted); }
+.ho-seat .ho-role { font-style: italic; }
+.ho-seat .ho-summary { color: var(--mg-text); font-weight: 600; }
+.ho-now { display: flex; gap: 7px; align-items: baseline; padding: 4px 7px; border-radius: var(--mg-radius-sm); background: var(--mg-surface-2); }
+.ho-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--mg-line-strong); }
+.ho-seat.busy .ho-dot { background: var(--mg-green-300); animation: ho-pulse 1.4s infinite; }
+.ho-drones { margin: 4px 0; padding: 0; list-style: none; font-size: 12.5px; }
+.ho-drones li { display: grid; grid-template-columns: 58px 1fr auto; gap: 6px; padding: 1px 0; }
+.ho-drones span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--mg-muted); }
+.ho-drones small { font-variant-numeric: tabular-nums; color: var(--mg-muted); }
+.ho-drones small.bad { color: var(--mg-red); font-weight: 600; }
+.ho-seat button { margin-top: 6px; }
 .ho-seat.is-operator { border-left-color: var(--mg-orange); background: var(--mg-orange-50); }
 .ho-seat.is-operator .ho-who { color: #9a5600; }
 .ho-seat.is-briefing { border-left-color: var(--mg-orange-300); }
 .ho-seat.carries p.plan { color: #9a5600; font-weight: 600; }
 .ho-seat button { width: 100%; }
+.ho-seat.is-briefing { box-shadow: 0 0 0 2px var(--mg-orange-300); }
 
 .ho-btn { padding: 6px 12px; border: 1px solid var(--mg-line-strong); border-radius: var(--mg-radius-sm); background: #fff; color: var(--mg-text); }
 .ho-btn:hover:not(:disabled) { border-color: var(--mg-blue); }
 .ho-btn:disabled { opacity: .45; cursor: default; }
-.ho-btn.main { border-color: #b96700; background: var(--mg-orange); color: #1d1100; font-weight: 600; }
+.ho-btn.main { border-color: #b96700; background: var(--mg-orange); color: #1d1100; font-weight: 600; box-shadow: 0 2px 0 #b96700; }
+.ho-btn.main:hover:not(:disabled) { background: var(--mg-orange-400); border-color: #b96700; }
+.ho-btn.big { padding: 10px 16px; font-size: 15.5px; }
+.ho-btn { box-shadow: 0 1px 0 var(--mg-line-strong); }
 .ho-btn.on { border-color: var(--mg-orange); background: var(--mg-orange-50); box-shadow: inset 0 0 0 1px var(--mg-orange); }
 
 /* Map and camera */
@@ -48,15 +89,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .is-aiming #ho-map { cursor: crosshair; }
 .ho-key { position: absolute; left: 10px; top: 10px; display: flex; gap: 14px; padding: 4px 10px; border-radius: var(--mg-radius-sm); background: rgba(255, 255, 255, .88); font-size: 12px; }
 .ho-key i { display: inline-block; width: 16px; height: 4px; margin-right: 5px; border-radius: 2px; vertical-align: middle; }
+.ho-key .likely { width: 6px; height: 6px; border-radius: 50%; background: #ffe08a; box-shadow: 8px 0 #ffe08a, 16px 0 #ffe08a; margin-right: 21px; }
+.ho-zoom { position: absolute; right: 10px; bottom: 30px; display: flex; flex-direction: column; gap: 4px; }
+.ho-zoom button { min-width: 34px; padding: 4px 8px; border: 1px solid var(--mg-line-strong); border-radius: var(--mg-radius-sm); background: rgba(255, 255, 255, .92); font-weight: 600; }
+.ho-start { position: absolute; left: 50%; top: 50%; z-index: 3; transform: translate(-50%, -50%); width: min(420px, 90%); padding: 20px 24px; border-radius: var(--mg-radius); background: #fff; box-shadow: var(--mg-shadow-lg); text-align: center; }
+.ho-start h2 { margin: 0 0 4px; font-size: 19px; }
+.ho-start p { margin: 0 0 14px; color: var(--mg-muted); }
+.ho-start .ho-btn { padding: 10px 26px; font-size: 16px; }
+#ho-map { cursor: grab; }
 .ho-key .you { background: var(--mg-orange); } .ho-key .agent { background: var(--mg-blue); } .ho-key .seen { height: 10px; background: rgba(255, 255, 255, .8); border: 1px solid var(--mg-line-strong); }
 .ho-replay { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); margin: 0; padding: 5px 14px; border-radius: 99px; background: var(--mg-navy-900); color: #fff; font-weight: 600; }
-.ho-cam { position: absolute; right: 12px; top: 12px; width: 33%; max-width: 330px; aspect-ratio: 16 / 9; margin: 0; overflow: hidden; border: 2px solid #fff; border-radius: var(--mg-radius); background: #b8d1e6; box-shadow: var(--mg-shadow-lg); }
+/* The camera sits in the side panel, not over the map */
+.ho-cam { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 0 0 12px; overflow: hidden; border-radius: var(--mg-radius); background: #b8d1e6; box-shadow: var(--mg-shadow); }
 .ho-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ho-cam figcaption { position: absolute; left: 0; top: 0; padding: 3px 10px; background: rgba(13, 42, 64, .82); color: #fff; border-bottom-right-radius: var(--mg-radius-sm); font-weight: 600; }
 .ho-cam figcaption small { margin-left: 8px; font-weight: 400; opacity: .85; }
 /* In the pilot's seat the picture and the map change places */
-.is-pilot .ho-cam { right: 0; top: 0; width: 100%; max-width: none; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
-.is-pilot #ho-map { z-index: 2; inset: auto 12px 26px auto; width: 34%; height: 40%; border: 2px solid #fff; border-radius: var(--mg-radius); box-shadow: var(--mg-shadow-lg); }
+/* In the pilot's seat the picture moves onto the middle and the map shrinks into its corner */
+.ho-middle > .ho-cam { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; box-shadow: none; }
+.is-pilot #ho-map { z-index: 2; cursor: default; inset: auto 12px 26px auto; width: 34%; height: 40%; border: 2px solid #fff; border-radius: var(--mg-radius); box-shadow: var(--mg-shadow-lg); }
 .is-pilot .ho-key { display: none; }
 .ho-hud { position: absolute; left: 0; bottom: 18px; display: flex; gap: 18px; padding: 8px 14px; background: rgba(13, 42, 64, .82); color: #fff; border-top-right-radius: var(--mg-radius); font-variant-numeric: tabular-nums; }
 .ho-hud b { font-size: 17px; }
@@ -74,6 +125,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .ho-call button { display: block; width: 100%; margin-top: 6px; text-align: left; }
 .ho-call button small { display: block; font-weight: 400; opacity: .85; }
 #ho-panel { margin-bottom: 14px; }
+.ho-steps { margin-bottom: 12px; padding: 10px 12px; border-radius: var(--mg-radius); background: var(--mg-navy-900); color: #fff; }
+.ho-steps h2 { font-size: 13px !important; letter-spacing: .05em; text-transform: uppercase; opacity: .8; }
+.ho-steps ol { margin: 0; padding-left: 22px; }
+.ho-steps li { margin: 3px 0; opacity: .6; }
+.ho-steps li.done { text-decoration: line-through; opacity: .45; }
+.ho-steps li.now { opacity: 1; }
+.ho-steps li.now b { color: var(--mg-orange-300); }
+.ho-steps li p { margin: 2px 0 4px; font-size: 13px; }
 #ho-panel ul { margin: 0; padding-left: 18px; }
 #ho-panel li { margin: 1px 0; }
 .ho-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -87,13 +146,32 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .ho-record li.dropped { display: none; }
 .ho-back { padding: 10px 12px; margin-top: 12px; border: 1px solid var(--mg-line); border-radius: var(--mg-radius); background: var(--mg-surface-2); }
 .ho-back select, .ho-back input { width: 100%; margin: 3px 0 8px; padding: 5px 7px; border: 1px solid var(--mg-line-strong); border-radius: var(--mg-radius-sm); background: #fff; }
-.ho-pic { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--mg-line); }
-.ho-pic canvas { width: 112px; height: 84px; border-radius: var(--mg-radius-sm); background: #222; }
+.ho-pic { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--mg-line); }
+.ho-pic canvas { width: 100%; max-width: 448px; aspect-ratio: 4 / 3; border-radius: var(--mg-radius-sm); background: #222; }
 .ho-pic p { margin: 0; }
-.ho-pic button { padding: 3px 8px; font-size: 13px; }
+.ho-pic .ho-row { display: grid; grid-template-columns: 1fr 1fr; }
+.ho-btn.verdict { text-align: left; font-weight: 600; }
+.ho-btn.verdict small { display: block; font-weight: 400; font-size: 12px; color: var(--mg-muted); }
+.ho-mine { padding: 6px 10px; border-radius: var(--mg-radius-sm); background: var(--mg-orange-50); border-left: 4px solid var(--mg-orange); }
 .ho-feed ol { margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .ho-feed li { padding: 3px 0 3px 9px; border-left: 3px solid var(--mg-blue); margin-bottom: 3px; }
 .ho-feed li.operator { border-left-color: var(--mg-orange); }
 .ho-feed time { margin-right: 6px; color: var(--mg-muted); font-variant-numeric: tabular-nums; }
 
-@media (max-width: 1000px) { .ho { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: 60vh auto; overflow: auto; } .ho-side { grid-column: 1 / -1; } }
+@media (max-width: 1000px) { .screen-all .ho { grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: 60vh auto; overflow: auto; } .screen-all .ho-side { grid-column: 1 / -1; } }
+
+/* The tutorial (app/handover/tutorial.js): a light around what a step is about, and a card beside it */
+.ho-tut { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.ho-tut.dim { background: rgba(8, 22, 34, .55); }
+.tut-on .ho-steps { display: none; }
+.ho-tut-light { position: fixed; border-radius: var(--mg-radius); box-shadow: 0 0 0 4px var(--mg-orange-300), 0 0 0 9999px rgba(8, 22, 34, .5); transition: all .25s ease; }
+.ho-tut-card { position: fixed; width: min(380px, calc(100vw - 16px)); padding: 12px 16px 14px; border-radius: var(--mg-radius); background: var(--mg-navy-900); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); pointer-events: auto; transition: left .25s ease, top .25s ease; }
+.ho-tut-card header { display: flex; align-items: center; justify-content: space-between; }
+.ho-tut-card header small { opacity: .75; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+.ho-tut-x { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; opacity: .8; }
+.ho-tut-card h2 { margin: 4px 0 6px; font-size: 18px !important; color: var(--mg-orange-300); }
+.ho-tut-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+.ho-tut-wait { font-style: italic; opacity: .85; }
+.ho-tut-wait.ok { font-style: normal; color: #9be29b; opacity: 1; }
+.ho-tut-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+#ho-tutorial-open[aria-pressed="true"] { background: var(--mg-orange-300); color: var(--mg-navy-900); }

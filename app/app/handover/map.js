@@ -4,20 +4,46 @@
  *
  *   var map = HandoverMap(canvas, terrainFeatures, heights);
  *   map.draw(state, {seat, drone, hover, ghosts});       map.at(clientX, clientY) -> {x, y}
+ *   The wheel zooms, a drag pans and a double click fits the place again (map.fit(), map.zoom(by)).
  */
 (function () {
     "use strict";
     var YOU = "#e78404", AGENT = "#1f6a97", K = 111320;
 
     window.HandoverMap = function (canvas, features, heights) {
-        var g = canvas.getContext("2d"), half = (heights.size - 1) * heights.step / 2, land = relief(heights, features), view = {k: 1, x: 0, y: 0, scale: 1};
+        var g = canvas.getContext("2d"), half = (heights.size - 1) * heights.step / 2, land = relief(heights, features), view = {k: 1, x: 0, y: 0, scale: 1}, user = {zoom: 1, x: 0, y: 0}, drag = null;
+
+        // The operator's own zoom (the wheel) and pan (drag with the mouse held down); a double click fits the place again
+        canvas.addEventListener("wheel", function (e) {
+            e.preventDefault();
+            var before = api.at(e.clientX, e.clientY), z = Math.max(0.6, Math.min(8, user.zoom * Math.pow(1.0015, -e.deltaY)));
+            user.zoom = z;
+            look();
+            var after = api.at(e.clientX, e.clientY);
+            user.x += before.x - after.x;
+            user.y += before.y - after.y;
+        }, {passive: false});
+        canvas.addEventListener("mousedown", function (e) { if (e.button === 0) drag = {x: e.clientX, y: e.clientY, moved: false}; });
+        window.addEventListener("mousemove", function (e) {
+            if (!drag) return;
+            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+            drag.moved = true;
+            user.x -= dx / view.k;
+            user.y += dy / view.k;
+            drag.x = e.clientX;
+            drag.y = e.clientY;
+            canvas.style.cursor = "grabbing";
+        });
+        window.addEventListener("mouseup", function () { if (drag) { canvas.dataset.dragged = drag.moved ? "1" : ""; drag = null; canvas.style.cursor = ""; } });
+        canvas.addEventListener("dblclick", function () { user = {zoom: 1, x: 0, y: 0}; });
 
         /** Fits the place's square into the canvas; with a point to follow, closer in and around it. */
         function look(follow) {
             var dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
             if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-            var k = follow ? w / 700 : Math.max(Math.min(w, h) / (2 * half), Math.min(w / 1560, h / 1520));
-            view = {dpr: dpr, w: w, h: h, k: k, x: follow ? follow.x : 90, y: follow ? follow.y : -165};
+            var k = follow ? w / 700 : Math.max(Math.min(w, h) / (2 * half), Math.min(w / 1560, h / 1520)) * user.zoom;
+            view = {dpr: dpr, w: w, h: h, k: k, x: follow ? follow.x : 90 + user.x, y: follow ? follow.y : -165 + user.y};
         }
         function px(x) { return view.w / 2 + (x - view.x) * view.k; }
         function py(y) { return view.h / 2 - (y - view.y) * view.k; }
@@ -169,11 +195,16 @@
             g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke();
             text("200 m", x, y - 7, "12px", "#fff");
         }
-        return {
+        var api = {
             draw: draw,
+            fit: function () { user = {zoom: 1, x: 0, y: 0}; },
+            zoom: function (by) { user.zoom = Math.max(0.6, Math.min(8, user.zoom * by)); },
             at: function (cx, cy) { var r = canvas.getBoundingClientRect(); return {x: view.x + (cx - r.left - view.w / 2) / view.k, y: view.y - (cy - r.top - view.h / 2) / view.k}; },
-            near: function (p, d) { return Math.hypot(p.x - d.x, p.y - d.y) * view.k; }
+            near: function (p, d) { return Math.hypot(p.x - d.x, p.y - d.y) * view.k; },
+            /** True once, just after a drag, so that letting go of the map doesn't count as a click on it. */
+            dragged: function () { var was = canvas.dataset.dragged === "1"; canvas.dataset.dragged = ""; return was; }
         };
+        return api;
     };
 
     /** The hills once, lit from the north-west, with a contour every 50 m and the water. */

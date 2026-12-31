@@ -9,13 +9,18 @@
     <link rel="stylesheet" href="theme/handover.css">
     <script src="theme/home.js"></script>
 </head>
-<body>
+<body class="screen-all">
 <header class="ho-top">
     <img src="theme/hare.svg" alt="">
     <h1 id="ho-title">Handover</h1>
+    <span class="ho-run" id="ho-run">Not started</span>
     <span class="ho-stat"><b id="ho-clock">0:00</b></span>
     <span class="ho-stat"><b id="ho-walkers">0 of 2</b> walkers reached</span>
+    <span class="ho-chip ho-asks" id="ho-asks" hidden></span>
     <span class="ho-chip" id="ho-3d">Simple 3D sketch</span>
+    <button type="button" id="ho-tutorial-open" aria-pressed="false">Tutorial</button>
+    <button type="button" id="ho-steps-open" aria-pressed="true">Steps</button>
+    <button type="button" id="ho-screens">Spread over 3 screens</button>
     <button type="button" id="ho-settings-open" aria-expanded="false" aria-controls="ho-settings">Agents and speed</button>
 </header>
 <section id="ho-settings" class="ho-settings" hidden>
@@ -38,22 +43,29 @@
     </label>
 </section>
 <main class="ho">
-    <nav class="ho-seats" id="ho-seats" aria-label="Seats"></nav>
+    <nav class="ho-seats" id="ho-seats" aria-label="Who runs what"></nav>
     <section class="ho-middle">
         <canvas id="ho-map" aria-label="Map of the search"></canvas>
-        <div class="ho-key" aria-hidden="true"><span><i class="you"></i>your orders</span><span><i class="agent"></i>the agent's</span><span><i class="seen"></i>seen</span></div>
+        <div class="ho-key" aria-hidden="true"><span><i class="you"></i>your orders</span><span><i class="agent"></i>an agent's</span><span><i class="seen"></i>seen</span><span><i class="likely"></i>how likely</span></div>
+        <div class="ho-zoom"><button type="button" id="ho-zoom-in" aria-label="Zoom in">+</button><button type="button" id="ho-zoom-out" aria-label="Zoom out">−</button><button type="button" id="ho-zoom-fit">Fit</button></div>
         <p class="ho-replay" id="ho-replay" hidden></p>
+        <div class="ho-start" id="ho-start" hidden>
+            <h2>The search hasn't started</h2>
+            <p>The agents are waiting. Nothing moves until you start it.</p>
+            <button type="button" class="ho-btn main" id="ho-start-go">Start the search</button>
+        </div>
+        <p class="ho-toast" id="ho-toast" role="alert" hidden></p>
+        <small class="ho-credits" id="ho-credits"></small>
+    </section>
+    <aside class="ho-side">
+        <section class="ho-steps" id="ho-steps" aria-label="Step by step"></section>
+        <section id="ho-calls" aria-live="polite" aria-label="Needs you"></section>
         <figure class="ho-cam" id="ho-cam">
             <canvas id="ho-sketch"></canvas>
             <canvas id="ho-live" width="16" height="9" hidden></canvas>
             <figcaption><span id="ho-cam-name"></span><small id="ho-cam-source"></small></figcaption>
             <div class="ho-hud" id="ho-hud" hidden></div>
         </figure>
-        <p class="ho-toast" id="ho-toast" role="alert" hidden></p>
-        <small class="ho-credits" id="ho-credits"></small>
-    </section>
-    <aside class="ho-side">
-        <section id="ho-calls" aria-live="polite" aria-label="Needs you"></section>
         <section id="ho-panel"></section>
         <section class="ho-feed"><h2>What is happening</h2><ol id="ho-feed"></ol></section>
     </aside>
@@ -66,5 +78,6 @@
 <script src="app/feeds.js"></script>
 <script src="app/handover/map.js"></script>
 <script src="app/handover/handover.js"></script>
+<script src="app/handover/tutorial.js"></script>
 </body>
 </html>

@@ -103,7 +103,8 @@
             t.live = !!r.camera;
             t.el.classList.toggle("is-waiting", !t.live);
             t.wait.hidden = t.live;
-            t.wait.textContent = "Waiting for the picture from " + t.agent.value + "…";
+            t.wait.textContent = r.cut ? "The link to " + t.agent.value + " is lost: no picture until it is back in radio contact." : "Waiting for the picture from " + t.agent.value + "…";
+            if (r.cut) t.canvas.getContext("2d").clearRect(0, 0, t.canvas.width, t.canvas.height);
         }, function () { t.live = false; t.el.classList.add("is-waiting"); t.wait.hidden = false; t.wait.textContent = "No picture from " + t.agent.value + "."; });
     }
 

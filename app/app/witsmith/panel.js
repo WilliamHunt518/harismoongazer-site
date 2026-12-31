@@ -49,20 +49,37 @@
         box.dataset.mode = chosen ? "one" : "all";
         if (chosen) return drawOne(view.drones.find(d => d.id === chosen));
         drawnFor = null;
-        box.textContent = "";
-        if (!view.drones.length) {
-            add(box, "p", "No drone runs a Witsmith behaviour in this mission.", "wb-empty");
-            const a = add(box, "a", "Give them one in Witsmith");
-            a.href = "witsmith.html";
-            a.target = "_blank";
-            return;
+        // The list is built again only when its drones change, and a row's words only when they change: a button
+        // replaced between the press and the release of the mouse loses the click (it took two clicks to open a drone)
+        const ids = view.drones.map(d => d.id).join(",");
+        if (box.dataset.list !== ids || !box.querySelector(".wb-list") && view.drones.length) {
+            box.dataset.list = ids;
+            box.textContent = "";
+            if (!view.drones.length) {
+                add(box, "p", "No drone runs a Witsmith behaviour in this mission.", "wb-empty");
+                const a = add(box, "a", "Give them one in Witsmith");
+                a.href = "witsmith.html";
+                a.target = "_blank";
+                return;
+            }
+            const list = add(box, "ul", undefined, "wb-list");
+            view.drones.forEach(d => {
+                const li = add(list, "li"), b = add(li, "button", undefined, "wb-row");
+                b.type = "button";
+                b.dataset.id = d.id;
+                b.title = "Show " + d.id + "'s flowchart";
+                b.addEventListener("click", () => { chosen = d.id; draw(); });
+            });
+            add(box, "p", "Click a drone, here or on the map, to see its flowchart.", "wb-hint");
         }
-        const list = add(box, "ul", undefined, "wb-list");
-        view.drones.forEach(d => {
-            const li = add(list, "li"), b = add(li, "button", undefined, "wb-row"), r = ruleOf(d);
-            b.type = "button";
-            b.title = "Show " + d.id + "'s flowchart";
-            b.addEventListener("click", () => { chosen = d.id; draw(); });
+        if (!view.drones.length) return;
+        box.querySelectorAll(".wb-row").forEach(b => {
+            const d = view.drones.find(x => x.id === b.dataset.id), r = d && ruleOf(d);
+            if (!d) return;
+            const key = JSON.stringify([d.battery, d.behaviour, r, view.running, state(d)]);
+            if (b.dataset.key === key) return;
+            b.dataset.key = key;
+            b.textContent = "";
             const top = add(b, "span", undefined, "wb-top");
             add(top, "b", d.id);
             const bat = add(top, "span", undefined, "wb-battery");
@@ -79,7 +96,6 @@
             }
             add(b, "span", state(d), "wb-doing");
         });
-        add(box, "p", "Click a drone, here or on the map, to see its flowchart.", "wb-hint");
     }
 
     function drawOne(d) {

@@ -102,7 +102,7 @@
                 v.recorded ? "Recorded" : !v.contact ? "No contact" : v.piloted ? "Flown by hand" : v.wingman ? "Wingman" : v.task ? v.task : v.working ? "Working" : "Waiting",
                 v.distance + " m", Math.round(v.height) + " m", (v.moving === undefined ? "" : v.moving.toFixed(1) + " m/s"),
                 v.battery === undefined ? "" : "<span class='hb-bar'><i class='" + (v.battery < 0.25 ? "low" : "") + "' style='width:" + Math.round(v.battery * 100) + "%'></i></span>" + Math.round(v.battery * 100) + "%",
-                v.link === undefined ? "" : "<span class='hb-bar'><i class='" + (v.link < 0.4 ? "low" : "") + "' style='width:" + Math.round(v.link * 100) + "%'></i></span>" + Math.round(v.link * 100) + "%",
+                v.link === undefined ? "" : v.link <= 0 ? "Link lost" : "<span class='hb-bar'><i class='" + (v.link < 0.4 ? "low" : "") + "' style='width:" + Math.round(v.link * 100) + "%'></i></span>" + Math.round(v.link * 100) + "%",
                 a && feeds.wants(v.id) ? a.shown.toFixed(0) + "/s, " + Math.round(a.old) + " ms" : ""];
             cells.forEach(function (html, k) { var td = tr.cells[k] || tr.insertCell(); if (td.innerHTML !== html) td.innerHTML = html; });
         });

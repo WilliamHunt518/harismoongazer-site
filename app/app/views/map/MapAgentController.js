@@ -12,6 +12,7 @@ var MapAgentController = {
     bind: function (context) {
         this.bindEvents = _.bind(this.bindEvents, context);
         this.onAgentAdd = _.bind(this.onAgentAdd, context);
+        this.updateLostGhost = _.bind(this.updateLostGhost, context);
         this.onGhostAdd = _.bind(this.onGhostAdd, context);
         this.heatmapAgentUpdateGeneric  = _.bind(this.heatmapAgentUpdateGeneric, context);
         this.onAgentChange = _.bind(this.onAgentChange, context);
@@ -483,17 +484,96 @@ var MapAgentController = {
                 'transform': 'rotate(' + agent.getHeading() + 'deg)'
             });
             MapAgentController.drawAgentBattery(markerImgEl.parent(), agent);
+            MapAgentController.drawAgentTrack(markerImgEl, agent);
         }
         MapAgentController.updateAgentContact(agent, marker);
+        MapAgentController.updateLostGhost(agent);
+    },
+    /**
+     * A clicked drone that is out of contact gets a ghost where it probably is now: from where it was last heard, along
+     * its route, at its speed, for as long as it has been silent. Only for the clicked drone, so the map stays clear.
+     */
+    updateLostGhost: function (agent) {
+        var C = MapAgentController, ghosts = C.lostGhosts = C.lostGhosts || {}, id = agent.getId(), g = ghosts[id];
+        var contact = agent.getContact(), want = contact && contact.age >= 3 && this.views && this.views.clickedAgent === id && window.google;
+        if (!want) {
+            if (g) { g.line.setMap(null); g.dot.setMap(null); delete ghosts[id]; }
+            return;
+        }
+        var from = agent.getPosition(), left = (agent.getSpeed() || 0) * contact.age, path = [from], at = from;
+        (agent.getRoute() || []).some(function (c) {
+            var next = new google.maps.LatLng(c.latitude, c.longitude), d = google.maps.geometry ? google.maps.geometry.spherical.computeDistanceBetween(at, next) : C.metres(at, next);
+            if (d >= left) {
+                var f = d > 0 ? left / d : 0;
+                at = new google.maps.LatLng(at.lat() + (next.lat() - at.lat()) * f, at.lng() + (next.lng() - at.lng()) * f);
+                path.push(at);
+                left = 0;
+                return true;
+            }
+            left -= d;
+            at = next;
+            path.push(at);
+            return false;
+        });
+        if (!g) {
+            g = ghosts[id] = {
+                line: new google.maps.Polyline({clickable: false, strokeOpacity: 0, zIndex: 3,
+                    icons: [{icon: {path: "M 0,-1 0,1", strokeOpacity: 0.8, strokeColor: "#7a3e00", scale: 3}, offset: "0", repeat: "12px"}]}),
+                dot: new google.maps.Marker({clickable: false, zIndex: 4, title: "Where it probably is now",
+                    icon: {path: google.maps.SymbolPath.CIRCLE, scale: 11, fillColor: "#ffffff", fillOpacity: 0.55, strokeColor: "#7a3e00", strokeWeight: 2},
+                    label: {text: "?", color: "#7a3e00", fontWeight: "700"}})
+            };
+        }
+        var map = this.map;
+        g.line.setPath(path);
+        g.dot.setPosition(at);
+        g.dot.setTitle(id + " probably here now: " + Math.round(contact.age) + " s along its route since it was last heard");
+        if (g.line.getMap() !== map) { g.line.setMap(map); g.dot.setMap(map); }
+    },
+    metres: function (a, b) {
+        var k = 111320, dy = (b.lat() - a.lat()) * k, dx = (b.lng() - a.lng()) * k * Math.cos(a.lat() * Math.PI / 180);
+        return Math.hypot(dx, dy);
+    },
+    /**
+     * The icon points where the nose points. A drone crabbing into a crosswind goes somewhere else, so a dashed arrow
+     * shows its track (where it is going over the ground) whenever the two differ by 8 degrees or more.
+     */
+    drawAgentTrack: function (img, agent) {
+        var f = agent.get("flight"), id = "MarkerTrack_" + agent.getId(), el = document.getElementById(id), parent = img.parent()[0];
+        var crab = f && f.course !== null && f.course !== undefined ? ((f.course - f.heading) % 360 + 540) % 360 - 180 : 0;
+        var show = !!f && f.speed >= 1 && Math.abs(crab) >= 8 && img.length && parent;
+        if (!show) { if (el) el.style.display = "none"; return; }
+        var i = img[0], r = Math.round(Math.max(i.offsetWidth, i.offsetHeight) / 2), size = 2 * (r + 30);
+        if (!el || el.parentNode !== parent || el.dataset.r !== String(r)) {
+            if (el) el.remove();
+            el = document.createElement("div");
+            el.id = id;
+            el.dataset.r = r;
+            el.title = "Where it is going (dashed) and where its nose points (the icon)";
+            el.style.cssText = "position:absolute;width:" + size + "px;height:" + size + "px;pointer-events:none;z-index:1";
+            var a = -(r + 2), b = -(r + 24);
+            el.innerHTML = "<svg width='" + size + "' height='" + size + "' viewBox='" + (-size / 2) + " " + (-size / 2) + " " + size + " " + size + "'><g>" +
+                "<path d='M0," + a + " L0," + b + "' stroke='#fff' stroke-width='5' stroke-linecap='round'/>" +
+                "<path d='M0," + a + " L0," + b + "' stroke='#0d47a1' stroke-width='2.4' stroke-dasharray='4 3'/>" +
+                "<path d='M-6," + (b + 4) + " L0," + (b - 7) + " L6," + (b + 4) + "Z' fill='#0d47a1' stroke='#fff' stroke-width='1.2'/></g></svg>";
+            parent.appendChild(el);
+        }
+        el.style.left = (i.offsetLeft + i.offsetWidth / 2 - size / 2) + "px";
+        el.style.top = (i.offsetTop + i.offsetHeight / 2 - size / 2) + "px";
+        el.style.display = "block";
+        el.firstChild.firstChild.setAttribute("transform", "rotate(" + f.course + ")");
     },
     /**
      * A drone that nobody has heard from lately is drawn where it was then, and fades; its label says how long ago that
      * was, and whether it still has an order coming. Only with a link model: otherwise a drone has no contact.
      */
     updateAgentContact: function (agent, marker) {
-        var contact = agent.getContact();
-        if (!contact) return;
-        var old = contact.age >= 1, label = agent.getId();
+        var contact = agent.getContact(), f = agent.get("flight");
+        if (!contact && !f) return;
+        var old = !!contact && contact.age >= 1, label = agent.getId();
+        // Its height, as an air traffic controller's label carries it, with an arrow while it climbs or descends
+        if (f) label += " <b class='labels_alt'>" + Math.round(agent.getAltitude()) + " m" + (f.climb >= 0.5 ? " ▲" : f.climb <= -0.5 ? " ▼" : "") + "</b>";
+        if (!contact) contact = {age: 0};
         if (old) label += "<br>heard " + (contact.age < 60 ? Math.floor(contact.age) + " s" : Math.floor(contact.age / 60) + " min") + " ago";
         if (contact.orderWaiting) label += "<br>order waiting";
         if (marker.contactLabel === label) return;
@@ -501,6 +581,7 @@ var MapAgentController = {
         marker.setOptions({
             labelContent: label,
             labelClass: old || contact.orderWaiting ? "labels labels_contact" : "labels",
+            labelAnchor: new google.maps.Point(f ? 34 : 22, -18),
             opacity: old ? Math.max(0.35, 0.8 - contact.age / 100) : 1
         });
     },

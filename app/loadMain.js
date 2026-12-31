@@ -87,6 +87,7 @@ $LAB.setOptions({
     .script("app/views/map/MapController.js")
     .script("app/views/map/dronePopup.js")
     .script("app/views/map/windBadge.js")
+    .script("app/views/map/spectator.js")
     .script("app/views/map/MapAgentController.js")
     .script("app/views/map/MapTaskHeatmapController.js")
     .script("app/views/map/MapAgentHeatmapController.js")

@@ -1206,3 +1206,6 @@ body.mg-side-module #monitor_accordions, body.mg-side-module #edit_contexts, bod
 .mg-module-route { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 4px 0; }
 .mg-module-route span { color: #5b6770; }
 .mg-module-pick { margin: 2px 0 6px; }
+
+/* A drone's height in its label, with physics (MapAgentController.updateAgentContact) */
+div.labels b.labels_alt { font-weight: 600; font-size: 12px; color: #0d47a1; font-variant-numeric: tabular-nums; }

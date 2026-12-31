@@ -3,6 +3,7 @@
 .wb-list { margin: 0; padding: 0; list-style: none; }
 .wb-row { display: flex; flex-direction: column; gap: 3px; width: 100%; margin: 0 0 6px; padding: 7px 9px; border: 1px solid #d0d7de; border-radius: 8px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .wb-row:hover { border-color: #17406d; }
+.wb-row * { pointer-events: none; } /* the button itself takes the click, even while its words are brought up to date */
 .wb-top { display: flex; align-items: center; gap: 8px; }
 .wb-beh { color: #56657f; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wb-battery { flex: 0 0 34px; height: 8px; border: 1px solid #9aa6b2; border-radius: 3px; overflow: hidden; }

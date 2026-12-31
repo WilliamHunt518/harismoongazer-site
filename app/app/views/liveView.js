@@ -55,6 +55,8 @@ App.LiveView = {
                 again(r.connected ? 0 : 3000);
                 return;
             }
+            // Out of radio contact: the picture is gone too, and the corner says so until the link is back
+            if (r.cut) { self.lost(id); self.last = Date.now(); again(500); return; }
             self.feeds.want(id, function (image) { self.draw(id, image); });
             // No picture for two seconds: the companion has gone, or can't draw this one
             if (r.camera) self.last = Date.now();
@@ -66,6 +68,20 @@ App.LiveView = {
             self.hide();
             again(3000);
         });
+    },
+    lost: function (id) {
+        var c = this.canvas, g = c.getContext("2d");
+        if (c.width < 320) { c.width = 480; c.height = 270; }
+        g.fillStyle = "#11181d"; g.fillRect(0, 0, c.width, c.height);
+        // The corner crops the picture to a square, so the words stay in its middle half
+        g.fillStyle = "#e8eef2"; g.textAlign = "center"; g.font = "600 " + Math.round(c.height / 10) + "px sans-serif";
+        g.fillText("No link", c.width / 2, c.height / 2 - c.height / 12);
+        g.fillText("to " + id, c.width / 2, c.height / 2 + c.height / 24);
+        g.font = Math.round(c.height / 17) + "px sans-serif"; g.fillStyle = "#9fb0bb";
+        g.fillText("Back with radio contact", c.width / 2, c.height / 2 + c.height / 5);
+        this.named = id;
+        this.$el.find("b").text(id);
+        this.$el.show();
     },
     draw: function (id, image) {
         if (this.id !== id) return;

@@ -7,16 +7,29 @@
 window.PortreeveDiagram = (function () {
     "use strict";
 
-    /** The parts of HARIS that something can plug into, from the top. "own" is what HARIS does there by itself. */
+    /**
+     * The parts of HARIS, from the top. "own" is what HARIS does there by itself, and "rest" the roots of its REST
+     * handlers for that part (server/controller/ConnectionController.java), so a reader can find the code.
+     */
     var PARTS = [
-        {id: "map", name: "Map and clock", own: "What is where, and the time"},
-        {id: "vehicles", name: "Drones and vehicles", own: "How they move, their batteries and programs"},
-        {id: "radio", name: "Radio", own: "Which drones can hear the hub"},
-        {id: "tasks", name: "Tasks and planning", own: "Who does which task"},
-        {id: "scans", name: "Cameras and scans", own: "Pictures of the ground, and what is in them"},
-        {id: "operator", name: "Operator's screen", own: "The map, the panels and the orders"},
-        {id: "record", name: "Mission record", own: "What happened, and when"}
+        {id: "map", name: "Map and clock", own: "What is where, the time, the weather and the 3D places", rest: ["/state.json", "/mode", "/weather", "/places"]},
+        {id: "vehicles", name: "Drones and vehicles", own: "Where they go, their batteries, and the real drones", rest: ["/agents", "/vehicles", "/vehicletypes", "/fleet"]},
+        {id: "motion", name: "Physics", own: "How each type flies: wind, gusts, avoiding each other", rest: []},
+        {id: "programs", name: "Behaviours (Witsmith)", own: "The rules each drone follows by itself", rest: ["/witsmith"]},
+        {id: "hand", name: "Flying by hand", own: "A pilot at the keys, with wingmen", rest: ["/flight"]},
+        {id: "radio", name: "Radio", own: "Which drones can hear the hub, and what gets through", rest: []},
+        {id: "tasks", name: "Tasks and planning", own: "Who does which task", rest: ["/tasks", "/targets", "/allocation", "/strattac"]},
+        {id: "scans", name: "Cameras and scans", own: "Pictures of the ground, and what is in them", rest: ["/companion", "/feeds", "/visualizer"]},
+        {id: "operator", name: "Operator's screen", own: "The map, the panels, the orders and the seats", rest: ["/ui", "/preset", "/handover"]},
+        {id: "record", name: "Mission record", own: "What happened, and when, to replay", rest: ["/recordings", "/mission", "/review"]}
     ];
+
+    /** Where a module's part of the work comes in: the 3D companion has its own door; movement and radio have the step call. */
+    function door(m, part) {
+        if (part === "scans" && (m.wants || {}).pictures && !(m.wants || {}).detector) return "/companion";
+        if (part === "motion" || part === "radio") return "…/" + m.name + "/step";
+        return "…/" + m.name + "/exchange";
+    }
 
     function list(words) {
         return words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
@@ -46,7 +59,7 @@ window.PortreeveDiagram = (function () {
                 add("vehicles", has, moves.length ? "moves " + some(moves, "drones") : "may move " + (Array.isArray(g.claims) ? some(g.claims, "drones") : "them"), Array.isArray(world.assets) ? some(world.assets, "drones") : "the drones");
             }
         }
-        if (w.motion) add("vehicles", g.motion, "works out how they fly", "how they fly");
+        if (w.motion) add("motion", g.motion, "works out how they fly", "how they fly");
         if (w.radio) add("radio", g.radio, "works out the links", "the links");
         if (w.planner) add("tasks", g.planner, "suggests who does what", "planning");
         if (w.pictures) add("scans", g.pictures, "draws the 3D view and takes the pictures", "the 3D view");
@@ -67,7 +80,7 @@ window.PortreeveDiagram = (function () {
                 var w = wanted(m).filter(function (x) { return x.part === p.id && x.has === has; });
                 if (!w.length) return;
                 var words = list(w.map(function (x) { return x.words; }));
-                out.push({part: p.id, has: has, words: has ? words : held ? words : "didn't get " + words});
+                out.push({part: p.id, has: has, words: has ? words : held ? words : "didn't get " + words, door: door(m, p.id)});
             });
         });
         return out;
@@ -75,13 +88,15 @@ window.PortreeveDiagram = (function () {
 
     /** Everything that is joined to HARIS now: modules in load order, those asking, then the real drones, which join by a way of their own. */
     function joined(view) {
+        var keys = {};
+        ((view.ring || {}).keys || []).forEach(function (k) { if (k.code) keys[k.id] = k.code.slice(0, 3) + "…"; });
         var out = view.modules.map(function (m) {
-            return {id: "m " + m.name, title: m.title || m.name, colour: m.state === "lost" ? "#8a949b" : m.colour, state: m.state,
+            return {id: "m " + m.name, title: m.title || m.name, key: keys[m.name], colour: m.state === "lost" ? "#8a949b" : m.colour, state: m.state,
                 chip: m.state === "stale" ? "quiet" : m.state === "lost" ? "lost" : "", plugs: m.state === "lost" ? [] : plugs(m),
                 note: m.state === "lost" ? "Unplugged: it stopped calling" : "Only follows the clock"};
         });
         (view.waiting || []).forEach(function (w) {
-            out.push({id: "w " + w.name, title: w.title || w.name, colour: "#8a949b", state: "asking", chip: "asking to join", plugs: plugs(w, true), note: "Wants only to follow the clock"});
+            out.push({id: "w " + w.name, title: w.title || w.name, key: keys[w.name], colour: "#8a949b", state: "asking", chip: "asking to join", plugs: plugs(w, true), note: "Wants only to follow the clock"});
         });
         var real = (view.links || []).filter(function (l) { return l.kind === "vehicle"; });
         if (real.length) out.push({id: "l real", title: real.length === 1 ? "Real drone" : "Real drones", colour: "#46606f", state: real.some(function (l) { return l.state === "ok"; }) ? "live" : "stale",
@@ -95,9 +110,11 @@ window.PortreeveDiagram = (function () {
         b.dataset.id = x.id;
         b.tabIndex = 0;
         var head = b.appendChild(el("div", "pd-title", x.title));
+        if (x.key) { var k = head.appendChild(el("span", "pd-key", x.key)); k.title = "The start of its key on the ring"; }
         if (x.chip) head.appendChild(el("span", "pd-chip", x.chip));
         x.plugs.forEach(function (p) {
             var row = b.appendChild(el("div", "pd-plug" + (p.has ? "" : " pd-no"), p.words));
+            if (p.door) { var d = row.appendChild(el("code", "pd-door", p.door)); d.title = "The REST handler it calls for this"; }
             row.dataset.part = p.part;
         });
         if (!x.plugs.length) b.appendChild(el("div", "pd-note", x.note));
@@ -159,6 +176,7 @@ window.PortreeveDiagram = (function () {
             part.dataset.part = p.id;
             part.appendChild(el("b", "", p.name));
             part.appendChild(el("span", "", p.own));
+            if (p.rest.length) part.appendChild(el("code", "pd-rest", p.rest.join("  ")));
         });
         var sides = [[], []];
         all.forEach(function (x) {
