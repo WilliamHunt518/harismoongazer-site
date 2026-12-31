@@ -230,3 +230,10 @@ body.mg-flying #map_canvas { visibility: hidden; }
 .mg-fly-job kbd { margin-left: 3px; padding: 0 4px; border: 1px solid currentColor; border-radius: 2px; font: 11px var(--mg-font); opacity: .8; }
 .mg-fly-job .is-auto { grid-template-columns: auto 1fr auto auto auto; border-color: #ffbf3c; }
 .mg-fly-job .is-auto b, .mg-fly-job .is-auto i { color: #ffbf3c; }
+
+/* The sketch's warning: low-quality view without Eardstapa */
+.mg-fly-lowq { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 6; max-width: min(560px, 80%);
+    background: rgba(120, 72, 0, .88); color: #fff; border: 1px solid #f5a83a; border-radius: 8px; padding: 6px 12px;
+    font-size: 13px; line-height: 1.35; text-align: center; pointer-events: none; }
+.mg-fly-lowq b { color: #ffd38a; margin-right: 6px; }
+.mg-fly-lowq[hidden] { display: none; }

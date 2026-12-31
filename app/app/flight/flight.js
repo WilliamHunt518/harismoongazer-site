@@ -116,6 +116,8 @@ App.Flight.Pilot.prototype = {
             "<canvas class='mg-fly-cam'></canvas><div class='mg-fly-feed'></div><div class='mg-fly-names'></div><svg class='mg-fly-headup' viewBox='0 0 1000 562' preserveAspectRatio='xMidYMid slice'></svg><svg class='mg-fly-marks'></svg><div class='mg-fly-wingviews'></div><div class='mg-fly-data'></div>" +
             "<div class='mg-fly-top'><b></b><span class='mg-fly-source'></span><button type='button' class='mg-fly-back'>Hand back <kbd>Esc</kbd></button></div>" +
             "<div class='mg-fly-cross'></div>" +
+            // Shown while the picture is HARIS's own sketch (Will, 31 Dec: fine for tests, with a warning)
+            "<div class='mg-fly-lowq' role='note' hidden><b>Low-quality view</b> A simple sketch drawn from the map, not a camera. Start Eardstapa, the 3D companion, for a real picture.</div>" +
             "<div class='mg-fly-gauges'><canvas class='mg-fly-instruments' aria-label='Instruments: horizon, speed, compass, height and a model of the aircraft'></canvas>" +
             "<dl class='mg-fly-hud'><dt>Height</dt><dd data-v='height'></dd><dt>Speed</dt><dd data-v='speed'></dd><dt>Heading</dt><dd data-v='heading'></dd><dt>Battery</dt><dd data-v='battery'></dd></dl>" +
             "<div class='mg-fly-aidbar'><span class='mg-fly-status'></span><button type='button' class='mg-fly-ap-button'>Circle here · Tab</button><button type='button' class='mg-fly-keys-button'>All keys · ?</button><button type='button' class='mg-fly-gauges-toggle' title='Instruments off and on (Shift H)'>▾</button></div>" +
@@ -232,6 +234,7 @@ App.Flight.Pilot.prototype = {
             return;
         }
         source.text("Simple sketch, not a real camera");
+        this.$el.find(".mg-fly-lowq").prop("hidden", false);
         var file = this.state.get("terrainFile"), canvas = this.$el.find(".mg-fly-cam")[0];
         var get = function (url, otherwise) { return (url ? $.getJSON(url) : $.when(otherwise)).then(function (d) { return d; }, function () { return $.when(otherwise); }); };
         get(file, {features: []}).then(function (geo) {
@@ -392,6 +395,7 @@ App.Flight.Pilot.prototype = {
             $(live.canvas).toggle(live.on);
             var source = this.$el.find(".mg-fly-source");
             if (live.on) { live.before = source.html(); this.sayLook(); } else { source.html(live.before); this.$el.removeClass("is-cockpit is-chase"); }
+            this.$el.find(".mg-fly-lowq").prop("hidden", live.on);
         }
         if (frame && !live.loading) this.next();
     },

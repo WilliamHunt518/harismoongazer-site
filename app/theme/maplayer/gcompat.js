@@ -500,6 +500,22 @@
         if (ui("zoomControl")) m.addControl(new ml.NavigationControl({showCompass: false}), corner(opts.zoomControlOptions, "bottom-right"));
         if (opts.fullscreenControl === true && ml.FullscreenControl) m.addControl(new ml.FullscreenControl({container: div}), corner(opts.fullscreenControlOptions, "top-right"));
         if (HM && HM.addControls) HM.addControls(this, opts);
+        // The map's credits start folded to the small (i), which opens them (Will, 31 Dec: the open box covered the
+        // corner view). MapLibre unfolds them whenever the map first gets narrow or wide; folded again until the (i) is
+        // pressed. They stay one press away, as OpenStreetMap's and Esri's terms ask.
+        (function foldCredits() {
+            var box = div.querySelector(".maplibregl-ctrl-attrib");
+            if (!box || !window.MutationObserver) return;
+            var opened = false;
+            box.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".maplibregl-ctrl-attrib-button")) opened = !box.classList.contains("maplibregl-compact-show"); }, true);
+            var fold = function () {
+                if (opened || !box.classList.contains("maplibregl-compact-show")) return;
+                box.classList.remove("maplibregl-compact-show");
+                box.removeAttribute("open");
+            };
+            new MutationObserver(fold).observe(box, {attributes: true, attributeFilter: ["class", "open"]});
+            fold();
+        })();
         if (opts.scaleControl && ml.ScaleControl) m.addControl(new ml.ScaleControl(), "bottom-left");
 
         // Ready as soon as the style is read, not when every first tile has come (with no internet that can take a while)
