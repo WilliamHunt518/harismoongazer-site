@@ -485,6 +485,10 @@ var MapTaskController = {
         var icon = this.icons.Marker;
         if(task.getType() === this.state.tasks.TASK_MONITOR)
             icon = this.icons.MarkerMonitor;
+        // Run for every task on every poll: when nothing changed since last time, leave the marker alone
+        var key = icon.Image + "|" + colourOptions['h'] + "|" + colourOptions['s'] + "|" + colourOptions['l'];
+        if (marker.__mgColour === key && marker.getIcon() === marker.__mgColourIcon)
+            return;
         marker.setIcon(icon.Image);
         if (marker.icon) {
             //Add task id to end of marker url, this makes them unique.
@@ -505,6 +509,8 @@ var MapTaskController = {
                 'filter': 'hue-rotate(' + h + 'deg) saturate(' + s + ') brightness(' + l + ')'
             });
         }
+        marker.__mgColour = key;
+        marker.__mgColourIcon = marker.getIcon();
     },
     processPatrolTaskPathChange: function (taskId, polyline, vertex) {
         var path = polyline.getPath();

@@ -803,6 +803,7 @@
             layout: {"icon-image": ["get", "img"], "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true,
                 "icon-ignore-placement": true, "symbol-sort-key": ["get", "z"], "icon-size": ["get", "size"]}}, before);
         this.__vecDirty = true;
+        this.__iconCount = -1;   // a new style starts with empty sources: send the icons too
         this.__flushVectors();
         this.__syncOverlayTypes();
         if (window.HarisMap && window.HarisMap.layersReady) window.HarisMap.layersReady(this);
@@ -813,22 +814,30 @@
         for (var k in this.__overlays) if (this.__overlays[k].__restyle) this.__overlays[k].__restyle();
         event.trigger(this, "haris_restyle");
     };
+    // With hundreds of shapes or markers, sending them all to the graphics card is the costly part: at most every 150 ms
+    // then, so the changes of one poll (drones, then lines, then circles) go in one send instead of several
+    function soon(map, key, count, fn) {
+        var wait = count > 300 ? 150 - (Date.now() - (map[key] || 0)) : 0;
+        var go = function () { raf(function () { map[key] = Date.now(); fn(); }); };
+        if (wait > 0) setTimeout(go, wait); else go();
+    }
     Map.prototype.__markVectors = function () {
         if (this.__vecDirty) return;
         this.__vecDirty = true;
         var self = this;
-        raf(function () { self.__flushVectors(); });
+        soon(this, "__vecAt", this.__vecCount || 0, function () { self.__flushVectors(); });
     };
     Map.prototype.__flushVectors = function () {
         if (!this.__ready) return;
         this.__vecDirty = false;
-        var shapes = [], icons = [], m = this.__ml;
+        var shapes = [], icons = [], m = this.__ml, iconsChanged = false;
         for (var k in this.__vectors) {
             var o = this.__vectors[k];
             if (o.get("visible") === false) continue;
             if (!o.__feat || o.__featZoom !== (o.get("icons") ? Math.round(m.getZoom()) : 0)) {
                 var fs = [], is = [];
                 o.__features(fs, is);
+                if (is.length || (o.__feat && o.__feat.i.length)) iconsChanged = true;
                 o.__feat = {s: fs, i: is};
                 o.__featZoom = o.get("icons") ? Math.round(m.getZoom()) : 0;
             }
@@ -836,8 +845,12 @@
             for (var b = 0; b < o.__feat.i.length; b++) icons.push(o.__feat.i[b]);
         }
         var s = m.getSource("gc-shapes"), i = m.getSource("gc-icons");
+        this.__vecCount = shapes.length;
         if (s) s.setData({type: "FeatureCollection", features: shapes});
-        if (i) i.setData({type: "FeatureCollection", features: icons});
+        // Arrow heads and other icons on lines change far less often than the lines: send them only when they did
+        if (icons.length !== this.__iconCount) iconsChanged = true;
+        this.__iconCount = icons.length;
+        if (i && iconsChanged) i.setData({type: "FeatureCollection", features: icons});
     };
     // Tiles a page makes itself (overlayMapTypes, each with getTile(point, zoom, document)): laid out as page elements in the
     // map pane, as Google does, so tiles drawn later (a canvas filled when its picture arrives) still show
@@ -921,7 +934,7 @@
         if (this.__gpuDirty) return;
         this.__gpuDirty = true;
         var self = this;
-        raf(function () { self.__flushGpu(); });
+        soon(this, "__gpuAt", this.__gpuCount || 0, function () { self.__flushGpu(); });
     };
     Map.prototype.__gpuImage = function (spec) {
         var m = this.__ml, url = String(spec.url || "").replace(/#.*$/, ""), w = spec.w, h = spec.h;
@@ -961,6 +974,7 @@
                 op: mk.get("opacity") != null ? num(mk.get("opacity"), 1) : 1, off: [-ax, -ay]},
                 geometry: {type: "Point", coordinates: [pos.lng(), pos.lat()]}});
         }
+        this.__gpuCount = feats.length;
         src.setData({type: "FeatureCollection", features: feats});
     };
 

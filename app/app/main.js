@@ -275,6 +275,19 @@ var simulator = {
             position: 'bottom-left',
             autoclose: 5000
         };
+        // A big swarm finishes many tasks a second: keep the newest few pop-ups, not a column of them over the map
+        if (!spop.__mgCapped) {
+            var plainSpop = window.spop;
+            window.spop = function () {
+                $(".spop-container").each(function () {
+                    var pops = $(this).children(".spop");
+                    if (pops.length >= 5) pops.slice(0, pops.length - 4).remove();
+                });
+                return plainSpop.apply(this, arguments);
+            };
+            window.spop.defaults = plainSpop.defaults;
+            window.spop.__mgCapped = true;
+        }
         SimTiming.init();
         this.run();
     },

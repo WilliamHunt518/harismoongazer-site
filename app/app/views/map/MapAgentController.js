@@ -199,7 +199,8 @@ var MapAgentController = {
         var marker = this.$el.gmap("get", "markers")[agent.getId()];
         if (marker)
             MapAgentController.updateAgentMarkerIcon(agent);
-        this.updateTable();
+        var self = this;
+        window.mgSoon("table", function () { self.updateTable(); });
         MapTargetController.checkForReveal(agent);
         if (MapController.isHeatmapMode() && HeatmapUI.isDynamic()) {
             MapAgentHeatmapController.updateAllAgentMarkers();
@@ -210,7 +211,8 @@ var MapAgentController = {
         var marker = this.$el.gmap("get", "markers")[agent.getId()];
         if (marker)
             MapAgentController.updateAgentMarkerIcon(agent);
-        this.updateTable();
+        var self = this;
+        window.mgSoon("table", function () { self.updateTable(); });
     },
     onAgentRemove: function (agent) {
         // Degradation study: a vanishing drone must not be announced
@@ -671,6 +673,8 @@ var MapAgentController = {
         }
 
         var batteryLevel = agent.getBattery();
+        if (canvas.__mgLevel === batteryLevel) return;   // drawn already: this runs for every drone on every poll
+        canvas.__mgLevel = batteryLevel;
         var maxBatteryWidth = 50;
         var batteryWidth = maxBatteryWidth*batteryLevel;
 

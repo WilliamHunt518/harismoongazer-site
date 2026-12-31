@@ -54,7 +54,7 @@
     var base = me && me.src ? me.src.replace(/theme\/mapsapi\.js.*$/, "") : "";
 
     // ----- Which engine: Google, or HARIS's own map -----
-    // 1. ?map=maplibre (or ?map=google) on the page's address
+    // 1. ?map=maplibre (or ?map=google) on the page's address, then remembered as 3.
     // 2. the mission's own "map": {"engine": ...} (from the server)
     // 3. this browser's choice, made with the switch on the map (localStorage mg-map-engine)
     // 4. the computer's setting HARIS_MAP_ENGINE (from the server)
@@ -69,7 +69,11 @@
     config = config || {basemaps: [], overlays: []};
     function pick() {
         var q = /[?&]map=(google|maplibre|haris|own)\b/.exec(location.search);
-        if (q) return q[1] === "google" ? "google" : "maplibre";
+        if (q) {
+            var e = q[1] === "google" ? "google" : "maplibre";
+            try { window.localStorage.setItem("mg-map-engine", e); } catch (err) { /* storage blocked */ }   // kept for the next pages
+            return e;
+        }
         if (config.engine && config.from === "scenario") return config.engine;
         var mine = "";
         try { mine = window.localStorage.getItem("mg-map-engine") || ""; } catch (e) { /* storage blocked */ }

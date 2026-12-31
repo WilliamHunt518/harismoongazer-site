@@ -1,3 +1,12 @@
+/** Runs fn once after the code now running, however often it is asked for meanwhile (for example once a poll, not once a drone). */
+var mgSoon = window.mgSoon || (window.mgSoon = (function () {
+    var due = {};
+    return function (name, fn) {
+        if (due[name]) return;
+        due[name] = true;
+        setTimeout(function () { due[name] = false; fn(); }, 0);
+    };
+})());
 _.provide("App.Views.Map");
 _.provide("App.Views.SubMap");
 
@@ -761,9 +770,11 @@ App.Views.Map = Backbone.View.extend({
             var tempAllocation = this.state.getTempAllocation();
             var droppedAllocation = this.state.getDroppedAllocation();
 
-            //Set all task markers to red
+            // Each task marker's colour: red, unless a drone's allocation below makes it green or orange. Worked out first
+            // and set once per task (it used to be set to red and then again, twice a poll for every task)
+            var colours = {};
             this.state.tasks.each(function (task) {
-                MapTaskController.updateTaskRendering(task.getId(), self.MarkerColourEnum.RED);
+                colours[task.getId()] = self.MarkerColourEnum.RED;
             });
 
             this.state.agents.each(function (agent) {
@@ -775,7 +786,7 @@ App.Views.Map = Backbone.View.extend({
                 //Draw or hide 'real' allocation.
                 if (agentId in mainAllocation) {
                     if (self.state.getEditMode() === 1)
-                        MapTaskController.updateTaskRendering(mainAllocation[agentId], self.MarkerColourEnum.GREEN);
+                        colours[mainAllocation[agentId]] = self.MarkerColourEnum.GREEN;
                     if (!agent.isWorking() || agent.isOrderWaiting())
                         self.drawAllocation(mainLineId, "green", agentId, mainAllocation[agentId]);
                     else
@@ -785,7 +796,7 @@ App.Views.Map = Backbone.View.extend({
 
                 //Draw or hide 'temp' allocation.
                 if (self.state.getEditMode() === 2 && agentId in tempAllocation) {
-                    MapTaskController.updateTaskRendering(tempAllocation[agentId], self.MarkerColourEnum.ORANGE);
+                    colours[tempAllocation[agentId]] = self.MarkerColourEnum.ORANGE;
                     if ((!agent.isWorking() || agent.getAllocatedTaskId() !== tempAllocation[agentId]))
                         self.drawAllocation(tempLineId, "orange", agentId, tempAllocation[agentId]);
                 } else
@@ -796,6 +807,9 @@ App.Views.Map = Backbone.View.extend({
                     self.drawAllocation(droppedLineId, "grey", agentId, droppedAllocation[agentId]);
                 else
                     self.hidePolyline(droppedLineId);
+            });
+            _.each(colours, function (colour, taskId) {
+                MapTaskController.updateTaskRendering(taskId, colour);
             });
 
             //Colour task marker that is being hovered over when manually allocating
@@ -1351,7 +1365,7 @@ App.Views.SubMap = Backbone.View.extend({
                 });
             }
 
-            self.views.control.trigger("update:tasks");
+            mgSoon("tasks", function () { self.views.control.trigger("update:tasks"); });
         });
         this.state.tasks.on("remove", function (model, collection, options) {
             var id = model.getId();
@@ -1361,7 +1375,7 @@ App.Views.SubMap = Backbone.View.extend({
                 delete markers[id];
             }
             model.destroy();
-            self.views.control.trigger("update:tasks");
+            mgSoon("tasks", function () { self.views.control.trigger("update:tasks"); });
         });
         this.state.tasks.on("change", function (model, options) {
             var id = model.getId();

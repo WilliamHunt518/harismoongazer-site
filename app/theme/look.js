@@ -13,6 +13,12 @@
         else if (window.MG_LAUNCH_PAGE) window.localStorage.setItem("mg-look", "modern");
         if (window.localStorage.getItem("mg-look") === "classic") look = "classic";
     } catch (e) { /* storage blocked: use modern */ }
+    // ?map=maplibre or ?map=google on any page is remembered too, so it lasts when the menu opens the mission's pages
+    try {
+        var m = new URLSearchParams(window.location.search).get("map");
+        if (m === "maplibre" || m === "haris" || m === "own") window.localStorage.setItem("mg-map-engine", "maplibre");
+        else if (m === "google") window.localStorage.setItem("mg-map-engine", "google");
+    } catch (e) { /* storage blocked */ }
     window.MG_LOOK = look;
     document.documentElement.setAttribute("data-look", look);
     if (look === "classic") {

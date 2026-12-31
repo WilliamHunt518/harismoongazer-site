@@ -60,7 +60,11 @@
             HM.pmtiles = p;
         }
         // The plain grid, drawn here: it also shows through wherever a basemap has no tiles (no internet, off the edge of a file)
+        // Every grid tile is the same picture: draw it once and hand out copies (drawing it per tile was a sixth of the
+        // page's time while a big swarm's page opened)
+        var gridTile = null;
         ml.addProtocol("harisgrid", function () {
+            if (gridTile) return gridTile.then(function (d) { return {data: d.slice(0)}; });
             var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
             var x = cv.getContext("2d");
             x.fillStyle = "#e6ecf0"; x.fillRect(0, 0, 256, 256);
@@ -71,9 +75,10 @@
             }
             x.strokeStyle = "rgba(19,61,91,0.13)";
             x.beginPath(); x.moveTo(.5, 0); x.lineTo(.5, 256); x.moveTo(0, .5); x.lineTo(256, .5); x.stroke();
-            return new Promise(function (ok) {
-                cv.toBlob(function (b) { b.arrayBuffer().then(function (d) { ok({data: d}); }); }, "image/png");
+            gridTile = new Promise(function (ok) {
+                cv.toBlob(function (b) { b.arrayBuffer().then(ok); }, "image/png");
             });
+            return gridTile.then(function (d) { return {data: d.slice(0)}; });
         });
     }
 

@@ -380,8 +380,14 @@ var MapController = {
         //var simTimeLimit = $.fromTime( this.state.getTimeLimit() * this.state.getGameSpeed());
         $("#game_time").html("Time: " + time + "/" + limit);
         $("#sim_time").html("Sim Time: " + simTime);
+        // The allocation lines and task colours follow every tick; with a big swarm at most twice a second, as redrawing
+        // hundreds of lines each tick was the page's largest cost (anything the operator changes still redraws at once)
         if (this.state.isInProgress()) {
-            this.updateAllocationRendering();
+            var now = Date.now();
+            if (this.state.agents.length <= 100 || !(now - (MapController.lastAllocationDraw || 0) < 500)) {
+                MapController.lastAllocationDraw = now;
+                this.updateAllocationRendering();
+            }
         }
         MapTerrainController.drawRoutes();
         if (MapController.predictionLength > 0) {
@@ -480,8 +486,14 @@ var MapController = {
         }
     },
     onTempAllocationChange: function () {
+        // The allocation lines and task colours follow every tick; with a big swarm at most twice a second, as redrawing
+        // hundreds of lines each tick was the page's largest cost (anything the operator changes still redraws at once)
         if (this.state.isInProgress()) {
-            this.updateAllocationRendering();
+            var now = Date.now();
+            if (this.state.agents.length <= 100 || !(now - (MapController.lastAllocationDraw || 0) < 500)) {
+                MapController.lastAllocationDraw = now;
+                this.updateAllocationRendering();
+            }
         }
     },
     onUndoRedoAvailableChange: function () {
