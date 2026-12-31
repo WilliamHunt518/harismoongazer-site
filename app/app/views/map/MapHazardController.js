@@ -44,7 +44,7 @@ var MapHazardController = {
     },
     addHeatmap: function (hazardType, colour) {
         if (hazardType in MapHazardController.heatmap)
-            console.log("Cannot add heatmap - heatmap already existing for hazard type " + hazardType);
+            mgLog("Cannot add heatmap - heatmap already existing for hazard type " + hazardType);
         else {
             // HARIS's own map: drawn by the graphics card, so a big explored area costs no more than a small one
             var gpu = window.HarisMap && HarisMap.heat && HarisMap.heat(this.map, {radiusMetres: 55, colour: colour, opacity: 0.6,
@@ -108,7 +108,7 @@ var MapHazardController = {
             });
             MapHazardController.heatmap[hazardType].setData({data: data, max: 1, min: 0});
         } catch (e) {
-            console.log("Caught hazard heatmap exception");
+            mgLog("Caught hazard heatmap exception");
         }
     },
     setHeatmapVisibility: function (hazardType, visible) {

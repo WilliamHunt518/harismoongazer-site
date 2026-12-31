@@ -1,3 +1,11 @@
+// The map's own notes ("Agent added", "redrawing agent markers", ...) go to the console only with ?debug or
+// localStorage mg-debug = 1: there were hundreds a minute
+window.mgLog = function () {
+    if (window.MG_DEBUG === undefined) {
+        try { window.MG_DEBUG = /[?&]debug\b/.test(location.search) || localStorage.getItem("mg-debug") === "1"; } catch (e) { window.MG_DEBUG = false; }
+    }
+    if (window.MG_DEBUG && window.console) console.log.apply(console, arguments);
+};
 $LAB.setOptions({
     CacheBust: true
 })
@@ -96,6 +104,7 @@ $LAB.setOptions({
     .script("app/views/map/MapLensController.js")
     .script("app/views/map/HeatmapUI.js")
     .script("app/views/map/MapTaskController.js")
+    .script("app/views/map/MapTaskUndo.js")
     .script("app/views/map/MapHazardController.js")
     .script("app/views/map/MapTerrainController.js")
     .script("app/views/map/MapModuleController.js")

@@ -129,12 +129,12 @@ var MapAgentController = {
         }).fail(fallback);
     },
     onAgentAdd: function (agent) {
-        console.log("Agent add")
+        mgLog("Agent add")
         if (MapController.heatmapModeAtLoad === undefined) MapController.heatmapModeAtLoad = MapController.isHeatmapMode();
         if (MapController.isHeatmapMode()) {
             MapAgentController.heatmapAgentUpdateGeneric(true);
         } else {
-            console.log('Agent added ' + agent.getId());
+            mgLog('Agent added ' + agent.getId());
             var id = agent.getId();
 
             this.$el.gmap("addMarker", {
@@ -177,7 +177,7 @@ var MapAgentController = {
      * @param agent
      */
     onGhostAdd: function (agent) {
-        console.log('Ghost added ' + agent.getId());
+        mgLog('Ghost added ' + agent.getId());
         var id = agent.getId();
 
         this.$el.gmap("addMarker", {
@@ -357,7 +357,7 @@ var MapAgentController = {
                     dropoutButton.html('Trigger Blackout');
 
                 dropoutButton.on('click', function () {
-                    console.log("Drop out clicked");
+                    mgLog("Drop out clicked");
                     $.post("/agents/time-out/" + agent.getId(), {timedOut: !agent.isTimedOut()});
                     iw.close();
                 });
@@ -647,10 +647,10 @@ var MapAgentController = {
             self.clearAllocationRendering()
         }
         if (MapController.isHeatmapMode()) {
-            console.log("redrawing agent maps")
+            mgLog("redrawing agent maps")
             MapAgentController.forceRedrawMaps();
         } else {
-            console.log("redrawing agent markers")
+            mgLog("redrawing agent markers")
             self.state.agents.each(function (agent) {
                 MapAgentController.updateAgentMarkerIcon(agent);
                 MapAgentController.updateAgentMarkerVisibility(agent);

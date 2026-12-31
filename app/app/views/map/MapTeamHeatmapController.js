@@ -85,7 +85,7 @@ var MapTeamHeatmapController = {
             MapTeamHeatmapController.addTeamMarker(teamAgents, groupCounter);
             groupCounter++; // Increment the group counter
 
-            console.log("HM done for team: ", team);
+            mgLog("HM done for team: ", team);
         });
     },
 
@@ -278,14 +278,14 @@ var MapTeamHeatmapController = {
             const agentsIdsToPass = group.map(agent => agent.getId());
             const taskGroupId = MapTeamHeatmapController.groupIdToAllocateManually;
 
-            console.log(`Agent IDs: ${agentsIdsToPass}`);
-            console.log(`Hovered Task Group ID: ${taskGroupId}`);
+            mgLog(`Agent IDs: ${agentsIdsToPass}`);
+            mgLog(`Hovered Task Group ID: ${taskGroupId}`);
 
             const taskGroupIndex = taskGroupId.startsWith("TaskGroup-")
                 ? parseInt(taskGroupId.split("-")[1], 10)
                 : null;
 
-            console.log(`Resolved Task Group Index: ${taskGroupIndex}`);
+            mgLog(`Resolved Task Group Index: ${taskGroupIndex}`);
 
             if (taskGroupIndex !== null) {
                 // Send the allocation POST request with the entire task group
@@ -293,7 +293,7 @@ var MapTeamHeatmapController = {
                     agentIds: agentsIdsToPass.toString(),
                     taskGroupIndex: taskGroupIndex
                 }).done(() => {
-                    console.log("Allocation successful!");
+                    mgLog("Allocation successful!");
                 }).fail((error) => {
                     console.error("Failed to allocate tasks:", error);
                 });
@@ -301,7 +301,7 @@ var MapTeamHeatmapController = {
                 console.error("Failed to resolve task group ID.");
             }
         } else {
-            console.log("No task group was hovered over during allocation.");
+            mgLog("No task group was hovered over during allocation.");
         }
 
         // Hide the allocation arrow
@@ -347,7 +347,7 @@ var MapTeamHeatmapController = {
 
                 // Ensure agent exists and validate task association
                 if (agent && agent.getAllocatedTaskId && agent.getAllocatedTaskId() === task.getId()) {
-                    console.log(`Removing marker for group ${i} due to task completion:`, task.getId());
+                    mgLog(`Removing marker for group ${i} due to task completion:`, task.getId());
 
                     // Remove the agent's marker for this task
                     MapTeamHeatmapController.removeAgentMarkerFor(i);
@@ -408,10 +408,10 @@ var MapTeamHeatmapController = {
     },
 
     drawAllocation: function (lineId, color, agentGroupId, taskGroupId) {
-        console.log(`looking for: ${agentGroupId}`)
+        mgLog(`looking for: ${agentGroupId}`)
         // Retrieve the agent group marker
         const agentGroupMarker = this.$el.gmap("get", "markers")[`${agentGroupId}`];
-        console.log(`looking for: TaskGroup-${taskGroupId}`)
+        mgLog(`looking for: TaskGroup-${taskGroupId}`)
         // Retrieve the task group marker
         const taskGroupMarker = this.$el.gmap("get", "markers")[`TaskGroup-${taskGroupId}`];
 
@@ -464,7 +464,7 @@ var MapTeamHeatmapController = {
             if (key.startsWith(lineId)) {
                 const polyline = polylines[key];
                 if (polyline) {
-                    console.log(`Removing polyline: ${key}`);
+                    mgLog(`Removing polyline: ${key}`);
                     polyline.setMap(null);
                     delete polylines[key];
                 }
@@ -473,21 +473,21 @@ var MapTeamHeatmapController = {
     },
 
     updateHeatmapAllocationRendering: function () {
-        console.log("====================================================================");
-        console.log("Rendering heatmap allocation updates...");
+        mgLog("====================================================================");
+        mgLog("Rendering heatmap allocation updates...");
 
         const mainAllocation = this.state.getAllocation();
         const tempAllocation = this.state.getTempAllocation();
 
-        console.log("Main Allocation:", mainAllocation);
-        console.log("Temporary Allocation:", tempAllocation);
-        console.log("Current Team Agent Data:", MapTeamHeatmapController.teamAgentData);
+        mgLog("Main Allocation:", mainAllocation);
+        mgLog("Temporary Allocation:", tempAllocation);
+        mgLog("Current Team Agent Data:", MapTeamHeatmapController.teamAgentData);
 
         MapTeamHeatmapController.printDebugInfo();
 
         // Iterate over all agent group markers
         Object.keys(MapTeamHeatmapController.teamMarkers).forEach((teamMarkerId) => {
-            console.log(`Processing team marker: ${teamMarkerId}`);
+            mgLog(`Processing team marker: ${teamMarkerId}`);
 
             const marker = MapTeamHeatmapController.teamMarkers[teamMarkerId];
             const agentIdsInMarker = marker.agentIds || [];
@@ -510,7 +510,7 @@ var MapTeamHeatmapController = {
                 return;
             }
 
-            console.log(`Found agents for team: ${matchedTeamKey} -> ${matchedAgents.map(agent => agent.getId()).join(", ")}`);
+            mgLog(`Found agents for team: ${matchedTeamKey} -> ${matchedAgents.map(agent => agent.getId()).join(", ")}`);
 
             // Ensure the selected team has an allocated task
             let selectedAgent = null;
@@ -531,7 +531,7 @@ var MapTeamHeatmapController = {
                 return;
             }
 
-            console.log(`Selected agent: ${selectedAgent.getId()} with task ID: ${allocatedTaskId}`);
+            mgLog(`Selected agent: ${selectedAgent.getId()} with task ID: ${allocatedTaskId}`);
 
             const allocatedTask = this.state.tasks.find(task => task.getId() === allocatedTaskId);
             if (!allocatedTask) {
@@ -541,10 +541,10 @@ var MapTeamHeatmapController = {
                 return;
             }
 
-            console.log(`Found allocated task:`, allocatedTask);
+            mgLog(`Found allocated task:`, allocatedTask);
 
             const taskGroupId = allocatedTask.getTaskGroup();
-            console.log(`Task belongs to TaskGroup ID: ${taskGroupId}`);
+            mgLog(`Task belongs to TaskGroup ID: ${taskGroupId}`);
 
             const taskMarkerId = `TaskGroup-${taskGroupId}`;
             const taskMarker = this.$el.gmap("get", "markers")[taskMarkerId];
@@ -556,7 +556,7 @@ var MapTeamHeatmapController = {
                 return;
             }
 
-            console.log(`Drawing main allocation: Agent Group ${teamMarkerId} -> Task Group ${taskGroupId}`);
+            mgLog(`Drawing main allocation: Agent Group ${teamMarkerId} -> Task Group ${taskGroupId}`);
             MapTeamHeatmapController.drawAllocation(`${teamMarkerId}_main`, "green", teamMarkerId, taskGroupId);
 
             // Handle temporary allocation if in EditMode 2
@@ -570,7 +570,7 @@ var MapTeamHeatmapController = {
                         const tempTaskMarker = this.$el.gmap("get", "markers")[tempTaskMarkerId];
 
                         if (tempTaskMarker) {
-                            console.log(`Drawing temporary allocation: Agent Group ${teamMarkerId} -> Task Group ${tempTaskGroupId}`);
+                            mgLog(`Drawing temporary allocation: Agent Group ${teamMarkerId} -> Task Group ${tempTaskGroupId}`);
                             MapTeamHeatmapController.drawAllocation(`${teamMarkerId}_temp`, "orange", teamMarkerId, tempTaskGroupId);
                         } else {
                             console.warn(`Temporary TaskGroup marker for TaskGroup-${tempTaskGroupId} not found.`);
@@ -581,11 +581,11 @@ var MapTeamHeatmapController = {
                         this.hidePolyline(`${teamMarkerId}_temp`);
                     }
                 } else {
-                    console.log(`No temporary allocation for Agent Group ${teamMarkerId} or not in EditMode 2.`);
+                    mgLog(`No temporary allocation for Agent Group ${teamMarkerId} or not in EditMode 2.`);
                     this.hidePolyline(`${teamMarkerId}_temp`);
                 }
             } else {
-                console.log(`Not in EditMode 2. Hiding temporary allocation polyline.`);
+                mgLog(`Not in EditMode 2. Hiding temporary allocation polyline.`);
                 this.hidePolyline(`${teamMarkerId}_temp`);
             }
         });
@@ -595,38 +595,38 @@ var MapTeamHeatmapController = {
     clearAllArrows: function () {
         const polylines = this.$el.gmap("get", "overlays > Polyline", []);
         Object.keys(polylines).forEach(key => {
-            console.log(`Clearing polyline: ${key}`);
+            mgLog(`Clearing polyline: ${key}`);
             polylines[key].setMap(null);
             delete polylines[key];
         });
     },
 
     printDebugInfo: function() {
-        console.log("=== Debugging Info ===");
+        mgLog("=== Debugging Info ===");
 
-        console.log("teamHeatmaps:");
+        mgLog("teamHeatmaps:");
         Object.entries(MapTeamHeatmapController.teamHeatmaps).forEach(([teamKey, heatmap]) => {
-            console.log(`Team: ${teamKey}`);
-            console.log("Heatmap Data:", heatmap.getData());
+            mgLog(`Team: ${teamKey}`);
+            mgLog("Heatmap Data:", heatmap.getData());
         });
 
-        console.log("\nteamAgentData:");
+        mgLog("\nteamAgentData:");
         Object.entries(MapTeamHeatmapController.teamAgentData).forEach(([teamKey, agents]) => {
-            console.log(`Team: ${teamKey}`);
+            mgLog(`Team: ${teamKey}`);
             agents.forEach(agent => {
-                console.log(`  Agent ID: ${agent.getId()}, Position: ${agent.getPosition().toString()}`);
+                mgLog(`  Agent ID: ${agent.getId()}, Position: ${agent.getPosition().toString()}`);
             });
         });
 
-        console.log("\nteamMarkers:");
+        mgLog("\nteamMarkers:");
         Object.entries(MapTeamHeatmapController.teamMarkers).forEach(([markerId, marker]) => {
-            console.log(`Marker ID: ${markerId}`);
-            console.log("  Position:", marker.getPosition().toString());
-            console.log("  Label:", marker.getLabel ? marker.getLabel() : "No label");
-            console.log("  Agent IDs:", marker.agentIds || "No agent IDs stored");
+            mgLog(`Marker ID: ${markerId}`);
+            mgLog("  Position:", marker.getPosition().toString());
+            mgLog("  Label:", marker.getLabel ? marker.getLabel() : "No label");
+            mgLog("  Agent IDs:", marker.agentIds || "No agent IDs stored");
         });
 
-        console.log("======================");
+        mgLog("======================");
     },
 
 

@@ -80,7 +80,7 @@ var HeatmapUI = {
                 MapTeamHeatmapController.hidePolyline("manual_allocation");
             }
             if (part !== "agents") MapTeamTaskHeatmapController.removeAll();
-        } catch (e) { console.log("HeatmapUI.clearAll (teams): " + e); }
+        } catch (e) { mgLog("HeatmapUI.clearAll (teams): " + e); }
         MapLensController.clear();
     }
 };

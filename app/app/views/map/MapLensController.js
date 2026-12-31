@@ -128,7 +128,7 @@ var MapLensController = {
             try {
                 MapLensController.draw();
             } catch (e) {
-                console.log("MapLensController.draw: " + e);
+                mgLog("MapLensController.draw: " + e);
             }
         });
     },

@@ -320,7 +320,7 @@ var MapController = {
             try {
                 MapController.swapMode(2, true);
             } catch (e) {
-                console.log("EMP : " + e);
+                mgLog("EMP : " + e);
             }
         }
     },
@@ -364,7 +364,7 @@ var MapController = {
             try {
                 MapController.swapMode(3, true);
             } catch (e) {
-                console.log("SMP : " + e);
+                mgLog("SMP : " + e);
             }
     },
     onTick: function () {
@@ -426,7 +426,7 @@ var MapController = {
     onMapRightClick: function (event) {
         var lat = event.latLng.lat();
         var lng = event.latLng.lng();
-        console.log('Right click on map event at ' + lat + ", " + lng);
+        mgLog('Right click on map event at ' + lat + ", " + lng);
     },
     onMapMarkerComplete: function (marker) {
         //Uses created marker to post a create message to the server.
@@ -545,7 +545,7 @@ var MapController = {
         MapHazardController.setHeatmapVisibility(-1, MapController.isEnabledUIOption("explored"));
         MapHazardController.setHeatmapVisibility(0, MapController.isEnabledUIOption("hazard"));
         MapHazardController.setHeatmapVisibility(1, MapController.isEnabledUIOption("hazard"));
-        console.log("Made UI changes in exp to " + MapController.isEnabledUIOption("explored"));
+        mgLog("Made UI changes in exp to " + MapController.isEnabledUIOption("explored"));
 
 
         // Boxes to be shown or not as per modes
@@ -714,7 +714,7 @@ var MapController = {
         this.views.review.clearImage();
     },
     popUpRemovals: function () {
-        console.log("rems = " + this.state.getScheduledRemovals())
+        mgLog("rems = " + this.state.getScheduledRemovals())
         if (this.state.getScheduledRemovals() > 0) {
             var uid = "removal_pop"
             var content = _.template($("#popup_left_right").html(), {

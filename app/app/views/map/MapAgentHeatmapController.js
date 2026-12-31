@@ -246,11 +246,11 @@ var MapAgentHeatmapController = {
 
                 MapAgentHeatmapController.addedGroups = groups
 
-                console.log("Groups after heatmap bit: " + groups.length)
+                mgLog("Groups after heatmap bit: " + groups.length)
                 groups.forEach((group) => {
-                   console.log(" g: ")
+                   mgLog(" g: ")
                    group.forEach((g) => {
-                       console.log("    " + g.getId() + "     (" + g.getAgentTeam() + ")")
+                       mgLog("    " + g.getId() + "     (" + g.getAgentTeam() + ")")
                    });
                 });
                 // console.log("AddedGroups after heatmap bit: " + MapAgentHeatmapController.addedGroups.length)
@@ -317,7 +317,7 @@ var MapAgentHeatmapController = {
                 if (g !== null) {
                     //console.log("drawing from " + groupId + " to " + taskGroupId)
                     MapAgentHeatmapController.drawHeatmapAllocation(mainLineId, "green", groupId, taskGroupId);
-                    console.log("HERE:")
+                    mgLog("HERE:")
                     for (let agentIndex = 0; agentIndex < MapAgentHeatmapController.addedGroups[i].length; agentIndex++){
                         MapAgentHeatmapController.drawSubAllocation(MapAgentHeatmapController.addedGroups[i][agentIndex],
                             MapAgentHeatmapController.addedGroups[i][agentIndex].getAllocatedTaskId())
@@ -858,7 +858,7 @@ var MapAgentHeatmapController = {
         MapAgentHeatmapController.running = false;
         MapAgentHeatmapController.groupStatuses = [];
 
-        console.log("Cleared all markers")
-        console.log(MapAgentHeatmapController.agentMarkers)
+        mgLog("Cleared all markers")
+        mgLog(MapAgentHeatmapController.agentMarkers)
     }
 };

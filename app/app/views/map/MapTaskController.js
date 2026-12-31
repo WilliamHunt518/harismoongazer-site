@@ -100,7 +100,7 @@ var MapTaskController = {
             });
             marker.setMap(null)
         } else {
-            console.log("Task added " + task.getId());
+            mgLog("Task added " + task.getId());
             if (task.getType() === this.state.tasks.TASK_WAYPOINT || task.getType() === this.state.tasks.TASK_MONITOR || task.getType() === this.state.tasks.TASK_VISIT || task.getType() === this.state.tasks.TASK_PATH) {
                 this.$el.gmap("addMarker", {
                     bounds: false,
@@ -248,7 +248,7 @@ var MapTaskController = {
             MapAgentController.heatmapAgentUpdateGeneric();
             MapTaskController.heatmapTaskUpdateGeneric();
         } //else {
-        console.log('Task removed ' + task.getId());
+        mgLog('Task removed ' + task.getId());
         if (task.getType() === this.state.tasks.TASK_WAYPOINT || task.getType() === this.state.tasks.TASK_MONITOR || task.getType() === this.state.tasks.TASK_VISIT || task.getType() === this.state.tasks.TASK_PATH) {
             var marker = this.$el.gmap("get", "markers")[task.getId()];
             if (marker) {
@@ -283,7 +283,7 @@ var MapTaskController = {
             MapTaskController.heatmapTaskUpdateGeneric(task);
             MapAgentController.heatmapAgentUpdateGeneric(true);
         } else {
-            console.log("Task completed " + task.getId());
+            mgLog("Task completed " + task.getId());
             var self = this;
 
             // TODO Maybe consider changing the image now. Probably not until the image is dealt with though
@@ -408,10 +408,10 @@ var MapTaskController = {
         }
 
         if (MapController.isHeatmapMode()) {
-            console.log("redrawing task maps")
+            mgLog("redrawing task maps")
             MapTaskController.heatmapTaskUpdateGeneric();
         } else {
-            console.log("redrawing task markers")
+            mgLog("redrawing task markers")
             this.state.tasks.each(function (task) {
                 var marker = self.$el.gmap("get", "markers")[task.getId()];
                 if (marker) marker.setMap(self.map);  // patrol, region and scouting tasks have no marker

@@ -258,7 +258,7 @@ App.Views.Map = Backbone.View.extend({
             for (var key in markers) {
                 var marker = markers[key];
                 if (marker) {
-                    console.log("deleting: " + marker);
+                    mgLog("deleting: " + marker);
                     marker.setMap(null);
                     delete marker;
                 }
@@ -267,7 +267,7 @@ App.Views.Map = Backbone.View.extend({
             for (var key in circles) {
                 var circle = circles[key];
                 if (circle) {
-                    console.log("deleting: " + circle);
+                    mgLog("deleting: " + circle);
                     circle.setMap(null);
                     delete circle;
                 }
@@ -276,15 +276,15 @@ App.Views.Map = Backbone.View.extend({
             for (var key in lines) {
                 var line = lines[key];
                 if (line) {
-                    console.log("deleting: " + line);
+                    mgLog("deleting: " + line);
                     line.setMap(null);
                     delete line;
                 }
             }
 
-            console.log("all done ");
+            mgLog("all done ");
         } catch (e) {
-            console.log("err : " + e);
+            mgLog("err : " + e);
         }
     },
     hideForGametype() {
@@ -299,17 +299,17 @@ App.Views.Map = Backbone.View.extend({
 
         // If there is an error on the backend, an 'error' emit will be emitted.
         ros.on('error', function (error) {
-            console.log(error);
+            mgLog(error);
         });
 
         // Find out exactly when we made a connection.
         ros.on('connection', function () {
-            console.log('Connection made!');
+            mgLog('Connection made!');
             self.connected = true;
         });
 
         ros.on('close', function () {
-            console.log('Connection closed.');
+            mgLog('Connection closed.');
             self.connected = false;
         });
 
@@ -367,7 +367,7 @@ App.Views.Map = Backbone.View.extend({
         if (validMode)
             this.mapMode = newMode;
         else {
-            console.log('Cannot set map view to mode ' + newMode);
+            mgLog('Cannot set map view to mode ' + newMode);
             this.mapMode = this.ModeEnum.PAN;
             $("#pan_mode").addClass("mode_selected");
         }
@@ -1023,7 +1023,7 @@ App.Views.Map = Backbone.View.extend({
         }
 
         if (pointList.length > 0) {
-            console.log("MESSAGES CREATED");
+            mgLog("MESSAGES CREATED");
 
             // Then we create the payload to be published. The object we pass in to ros.Message matches the
             // fields defined in the mavros/InstructionList.msg definition.
@@ -1031,7 +1031,7 @@ App.Views.Map = Backbone.View.extend({
                 inst: pointList
             });
 
-            console.log(message);
+            mgLog(message);
 
             // And finally, publish
             waypoints.publish(message);

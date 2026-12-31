@@ -527,6 +527,8 @@
         m.on("zoomend", function () { event.trigger(self, "zoom_changed"); });
         m.on("rotate", function () { event.trigger(self, "heading_changed"); });
         m.on("pitch", function () { event.trigger(self, "tilt_changed"); });
+        // Once the view settles, fetch the background just around it too, so a drag shows the next area at once
+        m.on("idle", function () { clearTimeout(self.__prefetchT); self.__prefetchT = setTimeout(function () { self.__prefetch(); }, 400); });
         m.on("moveend", function () {
             if (!moved) return;
             moved = false;
@@ -669,6 +671,43 @@
         if (t && t.width > 0 && t.height > 0) return {w: t.width, h: t.height};
         var cv = this.__ml.getCanvas();
         return {w: cv.clientWidth, h: cv.clientHeight};
+    };
+    // The basemap's tiles for one screen's width all round the view, at the zoom shown, fetched quietly (at most 4 at a
+    // time, 160 a settle, nearest first): they land in the browser's cache (HARIS's tiles may be kept a day) and in HARIS's own copy of
+    // OpenStreetMap's, so the map finds them when it pans there. Not for map files, which are on this computer anyway.
+    var prefetched = {}, prefetchQueue = [], prefetching = 0;
+    function prefetchNext() {
+        while (prefetching < 4 && prefetchQueue.length) {
+            var u = prefetchQueue.shift();
+            prefetching++;
+            fetch(u, {credentials: "same-origin"}).catch(function () {}).then(function () { prefetching--; prefetchNext(); });
+        }
+    }
+    Map.prototype.__prefetch = function () {
+        var m = this.__ml;
+        // The big map only: the corner views are small and follow a drone
+        if (document.hidden || !m.isStyleLoaded() || m.getPitch() || m.getBearing() || this.__size().w < 600) return;
+        var src = m.getStyle().sources.base;
+        if (!src || src.type !== "raster" || !src.tiles || !src.tiles.length || /^pmtiles:/.test(src.tiles[0])) return;
+        var tpl = src.tiles[0], ts = src.tileSize || 512, max = src.maxzoom != null ? src.maxzoom : 19;
+        var z = Math.max(0, Math.min(max, Math.round(m.getZoom() + Math.log2(512 / ts))));
+        var n = Math.pow(2, z), sz = this.__size(), tl = this.__topLeftWorld();
+        // world pixels at the map's zoom -> tile numbers at z
+        var px = 512 * Math.pow(2, tl.z) / n;
+        var x0 = Math.floor((tl.x - sz.w) / px), x1 = Math.floor((tl.x + 2 * sz.w) / px);
+        var y0 = Math.max(0, Math.floor((tl.y - sz.h) / px)), y1 = Math.min(n - 1, Math.floor((tl.y + 2 * sz.h) / px));
+        var vx0 = Math.floor(tl.x / px), vx1 = Math.floor((tl.x + sz.w) / px), vy0 = Math.floor(tl.y / px), vy1 = Math.floor((tl.y + sz.h) / px);
+        var cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2, list = [];
+        for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) {
+            if (x >= vx0 && x <= vx1 && y >= vy0 && y <= vy1) continue;      // on the screen: the map has fetched those
+            var wx = ((x % n) + n) % n;
+            var u = tpl.replace("{z}", z).replace("{x}", wx).replace("{y}", y);
+            if (prefetched[u]) continue;
+            list.push({u: u, d: Math.abs(x - cx) + Math.abs(y - cy)});
+        }
+        list.sort(function (a, b) { return a.d - b.d; });
+        list.slice(0, 160).forEach(function (t) { prefetched[t.u] = 1; prefetchQueue.push(t.u); });
+        prefetchNext();
     };
     Map.prototype.__topLeftWorld = function () {
         var m = this.__ml, c = m.getCenter(), z = m.getZoom(), w = this.__world(c.lng, c.lat, z), sz = this.__size();
@@ -1700,7 +1739,9 @@
             self.__build();
             self.__drawNow();
             if (!self.get("disableAutoPan")) self.__autoPan();
-            event.trigger(self, "domready");
+            // Later, as Google does: pages open the window first and add their domready listener after (jquery.ui.map's
+            // openInfoWindow), so a domready sent at once was never heard and the window's buttons did nothing
+            setTimeout(function () { if (self.__map === map) event.trigger(self, "domready"); }, 0);
         });
     };
     InfoWindow.prototype.close = function (quiet) {
@@ -1883,6 +1924,14 @@
     DrawingManager.prototype.getMap = function () { return this.get("map") || null; };
     DrawingManager.prototype.setMap = function (m) { this.set("map", m || null); };
     DrawingManager.prototype.getDrawingMode = function () { return this.get("drawingMode"); };
+    var drawingCssDone = false;
+    function drawingCss() {
+        if (drawingCssDone) return;
+        drawingCssDone = true;
+        var st = document.createElement("style");
+        st.textContent = ".gc-drawing .gc-marker, .gc-drawing .gc-marker * { pointer-events: none !important; }";
+        document.head.appendChild(st);
+    }
     DrawingManager.prototype.setDrawingMode = function (m) { this.set("drawingMode", m || null); };
     DrawingManager.prototype.setOptions = function (o) { this.setValues(o); };
     DrawingManager.prototype.changed = function (k) { if (k === "drawingMode" || k === "map") this.__arm(); };
@@ -1891,6 +1940,10 @@
         (this.__ls || []).forEach(function (l) { l.remove(); });
         this.__ls = [];
         this.__cancelSketch();
+        // While drawing, the drawing gets the mouse even over a marker (as on Google's map): a box started on a drone
+        // went to the drone's marker and drew nothing
+        if (this.__drawMap) { this.__drawMap.__div.classList.remove("gc-drawing"); this.__drawMap = null; }
+        if (map instanceof Map && mode) { drawingCss(); map.__div.classList.add("gc-drawing"); this.__drawMap = map; }
         if (!(map instanceof Map) || !mode) { if (map instanceof Map && this.__dragOff) { map.__ml.dragPan.enable(); this.__dragOff = false; } if (map instanceof Map) map.__ml.getCanvas().style.cursor = ""; return; }
         map.__ml.getCanvas().style.cursor = "crosshair";
         var opts = function (n) { return Object.assign({}, self.get(n + "Options") || {}); };
@@ -1934,8 +1987,11 @@
         if (mode === "rectangle" || mode === "circle") {
             var m = map.__ml, start = null, shape = null;
             m.dragPan.disable(); this.__dragOff = true;
+            var startPx = null;
             var onDown = function (e) {
-                start = e.lngLat;
+                // The left button only: a right click (the page's own menu) started a shape with no size
+                if (e.originalEvent && e.originalEvent.button !== 0) return;
+                start = e.lngLat; startPx = e.point;
                 shape = mode === "rectangle" ? new Rectangle(Object.assign(opts("rectangle"), {map: map, bounds: {south: start.lat, north: start.lat, west: start.lng, east: start.lng}}))
                     : new Circle(Object.assign(opts("circle"), {map: map, center: {lat: start.lat, lng: start.lng}, radius: 0}));
             };
@@ -1944,9 +2000,11 @@
                 if (mode === "rectangle") shape.setBounds({south: Math.min(start.lat, e.lngLat.lat), north: Math.max(start.lat, e.lngLat.lat), west: Math.min(start.lng, e.lngLat.lng), east: Math.max(start.lng, e.lngLat.lng)});
                 else shape.setRadius(spherical.computeDistanceBetween({lat: start.lat, lng: start.lng}, {lat: e.lngLat.lat, lng: e.lngLat.lng}));
             };
-            var onUp = function () {
+            var onUp = function (e) {
                 if (!shape) return;
                 var o = shape; start = null; shape = null;
+                // A click without a drag draws nothing, as on Google's map (the server refuses an area with no size)
+                if (!e || !e.point || !startPx || Math.hypot(e.point.x - startPx.x, e.point.y - startPx.y) < 4) { o.setMap(null); return; }
                 event.trigger(self, mode + "complete", o);
                 event.trigger(self, "overlaycomplete", {type: mode, overlay: o});
             };

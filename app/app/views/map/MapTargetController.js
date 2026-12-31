@@ -90,7 +90,7 @@ var MapTargetController = {
 
     },
     onTargetAdd: function (target) {
-        console.log('Target added ' + target.getId());
+        mgLog('Target added ' + target.getId());
         var id = target.getId();
         this.$el.gmap("addMarker", {
             bounds: false, //Centre in map if real agent
@@ -342,7 +342,7 @@ var MapTargetController = {
                     icon = this.icons.TargetFound;
                     break;
                 default:
-                    console.log("No icon found for target type " + target.getType());
+                    mgLog("No icon found for target type " + target.getType());
             }
         } catch (e) {
            alert("eee + " + e)
@@ -439,7 +439,7 @@ var MapTargetController = {
             }
 
             var thisId = targetId + "_done";
-            console.log('EmptyMarker added ' + thisId);
+            mgLog('EmptyMarker added ' + thisId);
             this.$el.gmap("addMarker", {
                 bounds: false, //Centre in map if real agent
                 marker: MarkerWithLabel,
@@ -476,7 +476,7 @@ var MapTargetController = {
             }
 
             var thisId = targetId + "_done";
-            console.log('EmptyMarker added ' + thisId);
+            mgLog('EmptyMarker added ' + thisId);
             this.$el.gmap("addMarker", {
                 bounds: false, //Centre in map if real agent
                 marker: MarkerWithLabel,

@@ -68,7 +68,7 @@ var MapTeamTaskHeatmapController = {
 
                     heatmap.setMap(this.map);
                     MapTeamTaskHeatmapController.taskHeatmaps[index] = heatmap;
-                    console.log(`Heatmap created for TaskGroup-${index}`);
+                    mgLog(`Heatmap created for TaskGroup-${index}`);
                 } else {
                     console.warn(`Skipped empty group at index: ${index}`);
                 }
@@ -112,7 +112,7 @@ var MapTeamTaskHeatmapController = {
 
                         heatmap.setMap(this.map);
                         MapTeamTaskHeatmapController.taskHeatmaps[index] = heatmap;
-                        console.log(`Heatmap updated for TaskGroup-${index}`);
+                        mgLog(`Heatmap updated for TaskGroup-${index}`);
                     }
                 } else {
                     // Remove empty groups
@@ -121,11 +121,11 @@ var MapTeamTaskHeatmapController = {
                         MapTeamTaskHeatmapController.taskHeatmaps[index].setMap(null);
                         delete MapTeamTaskHeatmapController.taskHeatmaps[index];
                     }
-                    console.log(`Removed empty TaskGroup-${index}`);
+                    mgLog(`Removed empty TaskGroup-${index}`);
                 }
             });
 
-            console.log("Task maps updated incrementally.");
+            mgLog("Task maps updated incrementally.");
         }
     },
 
@@ -135,10 +135,10 @@ var MapTeamTaskHeatmapController = {
 
         // Iterate over tasks and organize them by taskGroup
         this.state.tasks.forEach(task => {
-            console.log("Processing task:", task);
+            mgLog("Processing task:", task);
             if (task && task.getTaskGroup() != null && task.getTaskGroup() >= 0) {
                 const groupId = task.getTaskGroup();
-                console.log(`Task belongs to group ${groupId}`);
+                mgLog(`Task belongs to group ${groupId}`);
                 if (!groups[groupId]) {
                     groups[groupId] = [];
                 }
