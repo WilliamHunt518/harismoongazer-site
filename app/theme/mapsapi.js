@@ -1,12 +1,14 @@
-// Loads the Google Maps JavaScript API with the page's key, and recovers when Google refuses that key.
+// Loads the page's map engine: Google's Maps JavaScript API (the default) or HARIS's own WebGL map (MapLibre, no Google, no
+// key), then theme/basemap.js. See theme/maplayer/README.md for how the engine is chosen.
 // Include it where the Maps <script> tag used to be, straight after setting window.HARIS_MAPS_KEY = "%HARIS_MAPS_KEY%",
 // with the API parameters (everything but the key) in data-params, then theme/basemap.js:
 //   <script src="theme/mapsapi.js" data-params="v=3.64&libraries=drawing,geometry,visualization"></script>
-// A refused key (wrong referrer, API not enabled, billing, quota) makes Google replace the map with "Sorry! Something went
-// wrong". When that happens, on the computer that runs HARIS and only if HARIS_MAPS_KEY_OVERFLOW is set there, this reloads
-// the page once with that overflow key (asked for from the server only now, never written into a page). Otherwise, or
-// if Google refuses the overflow key too, it reloads once without a key and basemap.js then draws the plain grid.
+// Google: a refused key (wrong referrer, API not enabled, billing, quota) makes Google replace the map with "Sorry! Something
+// went wrong". When that happens, on the computer that runs HARIS and only if HARIS_MAPS_KEY_OVERFLOW is set there, this
+// reloads the page once with that overflow key (asked for from the server only now, never written into a page). Otherwise,
+// or if Google refuses the overflow key too, it reloads once without a key and basemap.js then draws the plain grid.
 // The tab remembers it (sessionStorage), so later pages in the same visit go straight to the overflow key or the grid.
+// When Google's script can't be reached at all (no internet), the page switches to HARIS's own map instead of staying blank.
 (function () {
     var FLAG = "mg-maps-key-refused";      // "1": every key refused, use the grid; "overflow": main key refused, use the overflow key
     var state = "";
@@ -49,9 +51,51 @@
     };
     var me = document.currentScript;
     var params = (me && me.getAttribute("data-params")) || "v=3.64";
+    var base = me && me.src ? me.src.replace(/theme\/mapsapi\.js.*$/, "") : "";
+
+    // ----- Which engine: Google, or HARIS's own map -----
+    // 1. ?map=maplibre (or ?map=google) on the page's address
+    // 2. the mission's own "map": {"engine": ...} (from the server)
+    // 3. this browser's choice, made with the switch on the map (localStorage mg-map-engine)
+    // 4. the computer's setting HARIS_MAP_ENGINE (from the server)
+    // 5. Google
+    var config = null;
+    try {
+        var x = new XMLHttpRequest();
+        x.open("GET", base + "maps/config?page=" + encodeURIComponent(location.pathname), false);   // synchronous, as the map script must be written now
+        x.send();
+        if (x.status === 200) config = JSON.parse(x.responseText);
+    } catch (e) { /* an older HARIS, or a page opened from files: Google, as before */ }
+    config = config || {basemaps: [], overlays: []};
+    function pick() {
+        var q = /[?&]map=(google|maplibre|haris|own)\b/.exec(location.search);
+        if (q) return q[1] === "google" ? "google" : "maplibre";
+        if (config.engine && config.from === "scenario") return config.engine;
+        var mine = "";
+        try { mine = window.localStorage.getItem("mg-map-engine") || ""; } catch (e) { /* storage blocked */ }
+        if (mine === "google" || mine === "maplibre") return mine;
+        if (config.engine === "maplibre" || config.engine === "google") return config.engine;
+        return "google";
+    }
+    var engine = pick();
+    window.HarisMap = window.HarisMap || {};
+    window.HarisMap.engine = engine;
+    window.HarisMap.config = config;
+    function attr(u) { return u.replace(/&/g, "&amp;").replace(/"/g, "&quot;"); }
+    var own = '<link rel="stylesheet" href="' + attr(base + "lib/maplibre/maplibre-gl.css") + '">' +
+        ["lib/maplibre/maplibre-gl.js", "lib/maplibre/pmtiles.js", "lib/maplibre/protomaps-basemaps.js", "theme/maplayer/harismap.js", "theme/maplayer/gcompat.js"]
+            .map(function (f) { return '<script src="' + attr(base + f) + '"><\/script>'; }).join("");
+    window.__harisOwnMap = own;
+    if (engine === "maplibre") {
+        document.write(own);
+        return;
+    }
     var src = "https://maps.googleapis.com/maps/api/js?" + (key ? "key=" + encodeURIComponent(key) + "&" : "") + params;
-    // Written synchronously, as the <script> tag it replaces was, so the pages' own scripts still find google.maps
-    document.write('<script src="' + src.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"><\/script>');
+    // Written synchronously, as the <script> tag it replaces was, so the pages' own scripts still find google.maps.
+    // If Google's script never arrives (no internet), HARIS's own map takes its place rather than leaving the page blank.
+    document.write('<script src="' + attr(src) + '"><\/script>' +
+        '<script>if(!(window.google&&window.google.maps)){window.HarisMap.engine="maplibre";window.HarisMap.fallback=true;' +
+        'if(window.console)console.warn("Google Maps could not be reached; using HARIS\'s own map.");document.write(window.__harisOwnMap);}<\/script>');
 })();
 
 // Google Maps lays a see-through picture from maps.gstatic.com over each marker, which is what takes the clicks and

@@ -324,6 +324,14 @@
           ]
         },
         {
+          "file": "GIS_Bridge_Demo.json",
+          "title": "Live map layers from GIS",
+          "line": "Edit a layer in QGIS, save, and HARIS draws the change.",
+          "with": [
+            "portreeve"
+          ]
+        },
+        {
           "file": "Interop_Mixed.json",
           "title": "ArduPilot and PX4 together",
           "line": "Two simulated autopilots take tasks like any HARIS drone."

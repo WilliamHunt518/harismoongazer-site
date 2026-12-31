@@ -2,6 +2,7 @@
 // tiles, the same fallback the HARIS Studio pages use. With a key this script does nothing.
 // Include it straight after the Maps API script tag, after setting window.HARIS_MAPS_KEY = "%HARIS_MAPS_KEY%".
 (function () {
+    if (window.HarisMap && window.HarisMap.engine === "maplibre") return;   // HARIS's own map draws its own grid
     var key = window.HARIS_MAPS_KEY;
     if (key && key.indexOf("%") !== 0) return;
     function install() {

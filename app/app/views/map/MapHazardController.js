@@ -46,6 +46,14 @@ var MapHazardController = {
         if (hazardType in MapHazardController.heatmap)
             console.log("Cannot add heatmap - heatmap already existing for hazard type " + hazardType);
         else {
+            // HARIS's own map: drawn by the graphics card, so a big explored area costs no more than a small one
+            var gpu = window.HarisMap && HarisMap.heat && HarisMap.heat(this.map, {radiusMetres: 55, colour: colour, opacity: 0.6,
+                lat: this.map.getCenter ? this.map.getCenter().lat() : 50, visible: false});
+            if (gpu) {
+                MapHazardController.heatmap[hazardType] = {gpu: gpu};
+                MapHazardController.setHeatmapVisibility(hazardType, false);
+                return;
+            }
             MapHazardController.heatmap[hazardType] = new HeatmapOverlay(this.map,
                 {
                     "radius": 0.0005,
@@ -86,6 +94,13 @@ var MapHazardController = {
         drawn[hazardType] = hits;
         MapHazardController.drawnAt[hazardType] = Date.now();
         try {
+            var gpu = MapHazardController.heatmap[hazardType] && MapHazardController.heatmap[hazardType].gpu;
+            if (gpu) {
+                gpu.set((hits || []).map(function (hit) {
+                    return {lat: hit.location.latitude, lng: hit.location.longitude, w: hit.weight};
+                }));
+                return;
+            }
             var data = (hits || []).map(function (hit) {
                 var hitObj = {};
                 $.extend(hitObj, hit.location, {'weight': hit.weight});
@@ -97,9 +112,13 @@ var MapHazardController = {
         }
     },
     setHeatmapVisibility: function (hazardType, visible) {
-        MapHazardController.heatmap[hazardType].container.style.display = visible ? "block" : "none";
-        // A hidden heatmap isn't painted (gmaps-heatmap.js), so paint it as it is shown
-        if (visible && MapHazardController.heatmap[hazardType].redraw) MapHazardController.heatmap[hazardType].redraw();
+        var h = MapHazardController.heatmap[hazardType];
+        if (h.gpu) h.gpu.show(visible);
+        else {
+            h.container.style.display = visible ? "block" : "none";
+            // A hidden heatmap isn't painted (gmaps-heatmap.js), so paint it as it is shown
+            if (visible && h.redraw) h.redraw();
+        }
 
         MapHazardController.visibleCount += visible ? 1 : -1;
         if(visible) {

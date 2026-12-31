@@ -488,8 +488,11 @@ var MapAgentController = {
         }
         marker.setIcon(icon.Image);
         marker.setPosition(agent.getPosition());
+        // HARIS's own map draws a big swarm with the graphics card, turned by this (the trick below needs a page element)
+        if (window.HarisMap && HarisMap.engine === "maplibre") marker.set("rotation", agent.getHeading());
         //Rotate agent marker - seems clunky but GoogleMapsAPI doesn't allow for marker rotation...
-        if (marker.icon) {
+        // (not for a drone HARIS's own map draws with the graphics card: it has no page element to find, and turns by "rotation")
+        if (marker.icon && !marker.__onGpu) {
             //Add agent id to end of marker url, this makes them unique.
             marker.icon.url = marker.icon.url + "#" + agent.getId();
             //Grab actual marker element by the (now unique) image src and rotate it by the agent's heading
