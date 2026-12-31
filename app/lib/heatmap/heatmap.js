@@ -248,8 +248,15 @@ var Store = (function StoreClosure() {
 
 var Canvas2dRenderer = (function Canvas2dRendererClosure() {
 
+  // HARIS: one palette per gradient, kept (each heat map asked again, and reading a new canvas back can take 200 ms)
+  var _paletteCache = {};
   var _getColorPalette = function(config) {
     var gradientConfig = config.gradient || config.defaultGradient;
+    var cacheKey = JSON.stringify(gradientConfig);
+    if (_paletteCache[cacheKey]) return _paletteCache[cacheKey];
+    return (_paletteCache[cacheKey] = _makeColorPalette(gradientConfig));
+  };
+  var _makeColorPalette = function(gradientConfig) {
     var paletteCanvas = document.createElement('canvas');
     var paletteCtx = paletteCanvas.getContext('2d');
 

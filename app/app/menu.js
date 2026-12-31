@@ -94,11 +94,11 @@ function menuInit() {
 
     // ------ Look switch (modern / classic) ------
     var showLook = function () {
-        $(".mg-look button").each(function () {
+        $(".mg-look button[data-look]").each(function () {
             $(this).attr("aria-pressed", String($(this).data("look") === window.MG_LOOK));
         });
     };
-    $(".mg-look button").on("click", function () {
+    $(".mg-look button[data-look]").on("click", function () {
         window.MG_LOOK = $(this).data("look");
         window.MG_LOOK_TICK_RATE = window.MG_LOOK === "classic" ? 5 : 10;
         try { window.localStorage.setItem("mg-look", window.MG_LOOK); } catch (e) { /* not remembered */ }
