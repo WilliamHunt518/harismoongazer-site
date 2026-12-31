@@ -8,9 +8,17 @@ App.Views.Layout = Backbone.View.extend({
 		this.views = options.views;
 		
 		var self = this;
+		// Once a frame at most: the panes' open, close and resize all come at once, and each redraw costs (it was
+		// seconds with a big swarm while the left panel was dragged)
+		var pending = false;
 		var refresh = function() {
-			self.views.map.trigger("refresh");
-			self.views.camera.trigger("refresh");
+			if (pending) return;
+			pending = true;
+			(window.requestAnimationFrame || setTimeout)(function () {
+				pending = false;
+				self.views.map.trigger("refresh");
+				self.views.camera.trigger("refresh");
+			});
 		};
 		this.layoutOptions = { 
 				east__size: 415,

@@ -445,6 +445,7 @@
         if (m.touchZoomRotate) m.touchZoomRotate.disableRotation();
         m.__gc = this;
         (window.__mgMaps = window.__mgMaps || []).push(this);
+        if (HM) this.__base = HM.current;
 
         // Panes, laid over the map the way Google lays them, inside MapLibre's canvas container so drags start the map
         var root = this.__root = document.createElement("div");
@@ -536,7 +537,7 @@
         m.on("drag", function () { event.trigger(self, "drag"); });
         m.on("dragend", function () { event.trigger(self, "dragend"); });
         this.__bindMouse();
-        if (window.ResizeObserver) new ResizeObserver(function () { m.resize(); }).observe(inner);
+        if (window.ResizeObserver) new ResizeObserver(function () { self.__resizeSoon(); }).observe(inner);
         this.setValues(filterOpts(opts));
         this.__applyOptions(opts);
     }
@@ -551,15 +552,31 @@
     }
     Map.prototype.__when = function (f) { if (this.__ready) f(); else this.__queue.push(f); };
     Map.prototype.__gcTrigger = function (name) {
-        if (name === "resize") { var m = this.__ml; setTimeout(function () { m.resize(); }, 0); }
+        if (name === "resize") this.__resizeSoon();
+    };
+    // One resize a frame however many ask (the page's layout, the panel, the dock and the size watcher all do at once):
+    // each redraws every marker and repaints the heat maps
+    Map.prototype.__resizeSoon = function () {
+        if (this.__resizing) return;
+        var self = this;
+        this.__resizing = true;
+        // (no frames come while the window is hidden or minimised: a timer then, or the map keeps a wrong size till shown)
+        var later = !document.hidden && window.requestAnimationFrame ? window.requestAnimationFrame : function (f) { setTimeout(f, 16); };
+        later(function () { self.__resizing = false; self.__ml.resize(); });
     };
     Map.prototype.getDiv = function () { return this.__div; };
     Map.prototype.getCenter = function () { var c = this.__ml.getCenter(); return new LatLng(c.lat, c.lng); };
-    Map.prototype.setCenter = function (c) { c = toLL(c); if (!c) return; this.__ml.jumpTo({center: [c.lng(), c.lat()]}); this.center = c; };
+    Map.prototype.setCenter = function (c) {
+        c = toLL(c); if (!c) return;
+        // The same place again (the page does that after every resize): a jump there still redrew every marker
+        var now = this.__ml.getCenter();
+        if (Math.abs(now.lng - c.lng()) < 1e-10 && Math.abs(now.lat - c.lat()) < 1e-10) { this.center = c; return; }
+        this.__ml.jumpTo({center: [c.lng(), c.lat()]}); this.center = c;
+    };
     Map.prototype.panTo = function (c) {
         c = toLL(c); if (!c) return;
-        var m = this.__ml, p = m.project([c.lng(), c.lat()]), cv = m.getCanvas();
-        var far = Math.abs(p.x - cv.clientWidth / 2) > cv.clientWidth * 1.5 || Math.abs(p.y - cv.clientHeight / 2) > cv.clientHeight * 1.5;
+        var m = this.__ml, p = m.project([c.lng(), c.lat()]), sz = this.__size();
+        var far = Math.abs(p.x - sz.w / 2) > sz.w * 1.5 || Math.abs(p.y - sz.h / 2) > sz.h * 1.5;
         if (far) m.jumpTo({center: [c.lng(), c.lat()]}); else m.easeTo({center: [c.lng(), c.lat()], duration: 300});
     };
     Map.prototype.panBy = function (x, y) { this.__ml.panBy([x, y], {duration: 200}); };
@@ -645,9 +662,17 @@
         var s = 512 * Math.pow(2, z);
         return {x: (lng + 180) / 360 * s, y: mercY(lat) * s};
     };
+    // The map's size in CSS pixels, from MapLibre's own record of it: reading the canvas's clientWidth makes the browser
+    // lay the page out again whenever anything changed since, which during a resize, after every marker moved, took seconds
+    Map.prototype.__size = function () {
+        var t = this.__ml.transform;
+        if (t && t.width > 0 && t.height > 0) return {w: t.width, h: t.height};
+        var cv = this.__ml.getCanvas();
+        return {w: cv.clientWidth, h: cv.clientHeight};
+    };
     Map.prototype.__topLeftWorld = function () {
-        var m = this.__ml, c = m.getCenter(), z = m.getZoom(), w = this.__world(c.lng, c.lat, z), cv = m.getCanvas();
-        return {x: w.x - cv.clientWidth / 2, y: w.y - cv.clientHeight / 2, z: z};
+        var m = this.__ml, c = m.getCenter(), z = m.getZoom(), w = this.__world(c.lng, c.lat, z), sz = this.__size();
+        return {x: w.x - sz.w / 2, y: w.y - sz.h / 2, z: z};
     };
     Map.prototype.__flat = function () { var m = this.__ml; return !m.getPitch() && !m.getBearing(); };
     Map.prototype.__reanchor = function () {
@@ -916,9 +941,9 @@
         if (!map.__anchor) return;
         var zg = m.getZoom() + 1, z = Math.max(0, Math.min(num(type.maxZoom, 22), Math.round(zg)));
         var size = (type.tileSize && type.tileSize.width) || 256, px = size * Math.pow(2, zg - z), n = Math.pow(2, z);
-        var cv = m.getCanvas(), tl = map.__topLeftWorld();
+        var sz = map.__size(), tl = map.__topLeftWorld();
         var x0 = Math.floor(tl.x / px), y0 = Math.max(0, Math.floor(tl.y / px));
-        var x1 = Math.floor((tl.x + cv.clientWidth) / px), y1 = Math.min(n - 1, Math.floor((tl.y + cv.clientHeight) / px));
+        var x1 = Math.floor((tl.x + sz.w) / px), y1 = Math.min(n - 1, Math.floor((tl.y + sz.h) / px));
         var keep = {}, self = this, a = map.__anchor;
         for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) {
             var k = z + "/" + x + "/" + y; keep[k] = true;

@@ -114,6 +114,7 @@
     HM.style = function (type) {
         protocols();
         var b = chosenBasemap(type);
+        // The last basemap made, for whichever map asked: each map keeps its own in map.__base
         HM.current = b.id;
         var style = {version: 8, glyphs: BASE + "lib/maplibre/fonts/{fontstack}/{range}.pbf", sprite: abs(BASE + "lib/maplibre/sprites/light"),
             sources: {"haris-grid": {type: "raster", tiles: ["harisgrid://{z}/{x}/{y}"], tileSize: 256, maxzoom: 22}},
@@ -145,11 +146,12 @@
         var ml = map && map.__ml; if (!ml) return;
         if (find(id) && id !== "roadmap" && id !== "satellite") { try { localStorage.setItem("mg-map-basemap", id); } catch (e) { /* blocked */ } }
         ml.setStyle(HM.style(id), {diff: false});
+        map.__base = HM.current;
         updateSwitcher(map);
     };
     HM.setOverlay = function (map, id, on) {
         try { localStorage.setItem("mg-map-overlay-" + id, on ? "1" : "0"); } catch (e) { /* blocked */ }
-        HM.useBasemap(map, HM.current);
+        HM.useBasemap(map, map.__base || HM.current);
     };
 
     /** Requests for HARIS's own tiles carry nothing special; others are left as they are. */
@@ -174,7 +176,7 @@
         var box = map && map.__switch; if (!box) return;
         var menu = box.lastChild, html = "<div class='hm-switch-head'>Background</div>";
         all().forEach(function (b) {
-            html += "<label><input type='radio' name='hm-base-" + (map.__id || 0) + "' value='" + esc(b.id) + "'" + (b.id === HM.current ? " checked" : "") + "> " + esc(b.label || b.id) + "</label>";
+            html += "<label><input type='radio' name='hm-base-" + (map.__id || 0) + "' value='" + esc(b.id) + "'" + (b.id === (map.__base || HM.current) ? " checked" : "") + "> " + esc(b.label || b.id) + "</label>";
         });
         var ovs = HM.config.overlays || [];
         if (ovs.length) {

@@ -362,6 +362,14 @@
         soon = setTimeout(function () { soon = 0; refresh(); }, 120);
     }
 
+    function refreshViews() {
+        if (!sim || !sim.views) return;
+        try {
+            if (sim.views.map) sim.views.map.trigger("refresh");
+            if (sim.views.camera) sim.views.camera.trigger("refresh");
+        } catch (e) { /* a map not made yet */ }
+    }
+
     /** The maps and the camera redraw for their new size. */
     function refresh() {
         if (!sim || !sim.views) return;
@@ -630,7 +638,9 @@
             var layout = $("body").layout && $("body").layout();
             if (layout && layout.options && layout.options.west) layout.options.west.onresize_end = function () {
                 if (saved.main && layout.state.west && !layout.state.west.isHidden) { saved.main.leftSize = layout.state.west.size; store(); }
-                refresh();
+                // The layout has just sized every pane: only the maps and the camera need to follow (sizing them all
+                // again from here redrew the maps several times over)
+                refreshViews();
             };
         }
         if (window.BroadcastChannel) {

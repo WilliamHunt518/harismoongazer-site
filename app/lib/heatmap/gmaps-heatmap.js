@@ -128,7 +128,9 @@
     // heatmap again only when the view or the data changed, and not at all while it is hidden (redraw() on showing it).
     var div = this.map.getDiv();
     var ne = bounds.getNorthEast(), sw = bounds.getSouthWest();
-    var view = [ne.lat(), ne.lng(), sw.lat(), sw.lng()].join(',') + '|' + this.map.getZoom() + '|' + div.clientWidth + 'x' + div.clientHeight + '|' + (this.dataVersion || 0);
+    // (HARIS's own map knows its size; asking the page for clientWidth lays the whole page out again)
+    var size = this.map.__size ? this.map.__size() : {w: div.clientWidth, h: div.clientHeight};
+    var view = [ne.lat(), ne.lng(), sw.lat(), sw.lng()].join(',') + '|' + this.map.getZoom() + '|' + size.w + 'x' + size.h + '|' + (this.dataVersion || 0);
     if (view === this.paintedView || this.container.style.display === 'none') return;
     this.paintedView = view;
 
@@ -145,9 +147,9 @@
 
     if (!this.map){ return; }
 
-    var div = this.map.getDiv(),
-      width = div.clientWidth,
-      height = div.clientHeight;
+    var div = this.map.getDiv(), size = this.map.__size ? this.map.__size() : null,
+      width = size ? size.w : div.clientWidth,
+      height = size ? size.h : div.clientHeight;
 
     if (width == this.width && height == this.height){ return; }
 
