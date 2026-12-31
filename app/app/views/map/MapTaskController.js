@@ -500,7 +500,7 @@ var MapTaskController = {
             //   h = Math.random()*360;
 
             //Grab actual marker element by the (now unique) image src and set its colour
-            $('img[src=\"' + marker.icon.url + '\"]').css({
+            MapAgentController.markerImage(marker).css({
                 '-webkit-filter': 'hue-rotate(' + h + 'deg) saturate(' + s + ') brightness(' + l + ')',
                 'filter': 'hue-rotate(' + h + 'deg) saturate(' + s + ') brightness(' + l + ')'
             });

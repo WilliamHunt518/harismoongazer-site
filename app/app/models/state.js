@@ -54,7 +54,38 @@ App.Models.State  = Backbone.Model.extend({
         tempCanAddRemAgents: 0
     },
     url: function () {
-        return "state.json?" + _.time();
+        // Only the hazard hits (explored area) added since the last fetch: see mergeHazardHits
+        return "state.json?" + _.time() + "&hitsSince=" + (this.hitsMark || "0:0");
+    },
+    /**
+     * The server sends only the hazard hits added since the hitsSince mark, with its epoch and version. Keep them all here,
+     * by the same rounded place the server keys them by, and hand the views the full lists as before. When nothing new came,
+     * the lists are the same objects as last time, so Backbone sees no change and the heatmaps aren't drawn again.
+     * A state without an epoch (an older server, a recorded replay) carries all the hits and simply replaces them.
+     */
+    mergeHazardHits: function (hits) {
+        if (!hits) return hits;
+        if (hits.epoch === undefined) {
+            this.hitsStore = null;
+            this.hitsMark = null;
+            return hits;
+        }
+        var store = this.hitsStore;
+        if (!store || hits.since === 0 || store.epoch !== hits.epoch) store = this.hitsStore = {epoch: hits.epoch, byType: {}, lists: {}};
+        var changed = false;
+        ["-1", "0", "1"].forEach(function (t) {
+            var fresh = hits[t] || [], cells = store.byType[t] || (store.byType[t] = {});
+            if (!fresh.length && store.lists[t]) return;
+            fresh.forEach(function (hit) {
+                var l = hit.location || {};
+                cells[(Math.round(l.latitude * 10000) / 10000) + "," + (Math.round(l.longitude * 10000) / 10000)] = hit;
+            });
+            store.lists[t] = _.values(cells);
+            changed = true;
+        });
+        this.hitsMark = hits.epoch + ":" + hits.version;
+        if (!changed && this.get("hazardHits") && this.get("hazardHits").epoch === hits.epoch) return this.get("hazardHits");
+        return {"-1": store.lists["-1"], "0": store.lists["0"], "1": store.lists["1"], epoch: hits.epoch};
     },
     initialize: function () {
         this.agents = new App.Collections.Agents();
@@ -80,6 +111,8 @@ App.Models.State  = Backbone.Model.extend({
         this.completedTasks.update(resp.completedTasks, {parse: true});
         this.hazards.update(resp.hazards, {parse: true});
         this.targets.update(resp.targets, {parse: true});
+
+        if (resp.hazardHits) resp.hazardHits = this.mergeHazardHits(resp.hazardHits);
 
         delete resp.agents;
         delete resp.ghosts;

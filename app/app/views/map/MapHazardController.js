@@ -65,9 +65,28 @@ var MapHazardController = {
             MapHazardController.setHeatmapVisibility(hazardType, false);
         }
     },
+    /**
+     * Redraws a hazard heatmap when its hits changed, at most once a second: the explored area grows slowly, and a redraw of
+     * the whole canvas was a third of the map page's work in a big swarm. The last change is always drawn.
+     */
     updateHeatmap: function (hazardType) {
+        var hits = this.state.getHazardHits(hazardType);
+        var drawn = MapHazardController.drawnHits || (MapHazardController.drawnHits = {});
+        var timers = MapHazardController.redrawTimers || (MapHazardController.redrawTimers = {});
+        if (hits === drawn[hazardType] || timers[hazardType]) return;
+        var last = (MapHazardController.drawnAt || (MapHazardController.drawnAt = {}))[hazardType] || 0;
+        var wait = 1000 - (Date.now() - last);
+        if (wait > 0) {
+            timers[hazardType] = setTimeout(function () {
+                timers[hazardType] = null;
+                MapHazardController.updateHeatmap(hazardType);
+            }, wait);
+            return;
+        }
+        drawn[hazardType] = hits;
+        MapHazardController.drawnAt[hazardType] = Date.now();
         try {
-            var data = this.state.getHazardHits(hazardType).map(function (hit) {
+            var data = (hits || []).map(function (hit) {
                 var hitObj = {};
                 $.extend(hitObj, hit.location, {'weight': hit.weight});
                 return hitObj;
@@ -79,10 +98,14 @@ var MapHazardController = {
     },
     setHeatmapVisibility: function (hazardType, visible) {
         MapHazardController.heatmap[hazardType].container.style.display = visible ? "block" : "none";
+        // A hidden heatmap isn't painted (gmaps-heatmap.js), so paint it as it is shown
+        if (visible && MapHazardController.heatmap[hazardType].redraw) MapHazardController.heatmap[hazardType].redraw();
 
         MapHazardController.visibleCount += visible ? 1 : -1;
-        if(visible)
+        if(visible) {
             MapHazardController.emptyHeatmap.container.style.display = "block";
+            if (MapHazardController.emptyHeatmap.redraw) MapHazardController.emptyHeatmap.redraw();
+        }
         else if(MapHazardController.visibleCount === 0)
             MapHazardController.emptyHeatmap.container.style.display = "none";
     }

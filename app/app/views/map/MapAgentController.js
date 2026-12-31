@@ -438,6 +438,20 @@ var MapAgentController = {
         MapAgentController.taskIdToAllocateManually = null;
         this.hidePolyline('manual_allocation')
     },
+    /**
+     * The <img> Google drew for a marker, found by its (unique) icon address. Searching the whole page for it for every
+     * drone at every update cost more and more as the swarm grew, so the element is kept on the marker and used again while
+     * it is still on the page with the same address; otherwise, or when more than one matches, the page is searched as before.
+     */
+    markerImage: function (marker) {
+        var url = marker.icon && marker.icon.url;
+        if (!url) return $();
+        var el = marker.__mgImg;
+        if (el && el.isConnected && el.getAttribute('src') === url) return $(el);
+        var found = $('img[src="' + url + '"]');
+        marker.__mgImg = found.length === 1 ? found[0] : null;
+        return found;
+    },
     updateAgentMarkerIcon: function (agent) {
         var marker = this.$el.gmap("get", "markers")[agent.getId()];
         var icon;
@@ -479,7 +493,7 @@ var MapAgentController = {
             //Add agent id to end of marker url, this makes them unique.
             marker.icon.url = marker.icon.url + "#" + agent.getId();
             //Grab actual marker element by the (now unique) image src and rotate it by the agent's heading
-            var markerImgEl = $('img[src=\"' + marker.icon.url + '\"]');
+            var markerImgEl = MapAgentController.markerImage(marker);
             markerImgEl.css({
                 'transform': 'rotate(' + agent.getHeading() + 'deg)'
             });

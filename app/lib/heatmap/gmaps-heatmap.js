@@ -109,6 +109,8 @@
     if (!this.map) { return; }
 
     var bounds = this.map.getBounds();
+    // HARIS: setData() now comes through here, maybe before the map has a view: update() waited for one too
+    if (!bounds || !this.getProjection()) { return; }
 
     var topLeft = new gmaps.LatLng(
       bounds.getNorthEast().lat(),
@@ -122,7 +124,21 @@
         Math.round(point.x) + 'px,' +
         Math.round(point.y) + 'px)';
 
+    // HARIS: Google calls draw() on every redraw of the map, which with moving markers is many times a second. Paint the
+    // heatmap again only when the view or the data changed, and not at all while it is hidden (redraw() on showing it).
+    var div = this.map.getDiv();
+    var ne = bounds.getNorthEast(), sw = bounds.getSouthWest();
+    var view = [ne.lat(), ne.lng(), sw.lat(), sw.lng()].join(',') + '|' + this.map.getZoom() + '|' + div.clientWidth + 'x' + div.clientHeight + '|' + (this.dataVersion || 0);
+    if (view === this.paintedView || this.container.style.display === 'none') return;
+    this.paintedView = view;
+
     this.update();
+  };
+
+  /** HARIS: paints it now whatever was painted before, as when it is shown again. */
+  HeatmapOverlay.prototype.redraw = function() {
+    this.paintedView = null;
+    this.draw();
   };
 
   HeatmapOverlay.prototype.resize = function() {
@@ -245,7 +261,9 @@
       d.push(dataObj);
     }
     this.data = d;
-    this.update();
+    this.dataVersion = (this.dataVersion || 0) + 1;
+    // HARIS: through draw(), so a hidden heatmap keeps its data but isn't painted until it is shown
+    this.draw();
   };
   // experimential. not ready yet.
   HeatmapOverlay.prototype.addData = function(pointOrArray) {
