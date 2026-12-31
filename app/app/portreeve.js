@@ -58,6 +58,7 @@
         if (wants && wants.radio) out.push(["radio", "Work out the radio links between the drones and the hub"]);
         if (wants && wants.seat) out.push(["seat:" + wants.seat, "Sit in the seat " + wants.seat + " and act as its operator"]);
         if (wants && wants.panels) out.push(["panels", "Show panels of its own"]);
+        if (wants && wants.maps) out.push(["maps", "Offer basemaps and overlays for the map, loaded from addresses it gives"]);
         return out;
     }
 
@@ -204,7 +205,7 @@
 
     var MAY = {world: "Send its own assets and areas", claims: "Move the mission's own simulated drones", clock: "Run the clock", actions: "Take operator commands", view: "Change what a seat's screen shows",
         planner: "Propose who does which task", detector: "See scans, and say what it detects in them", motion: "Work out how simulated vehicles move", radio: "Work out the radio links",
-        seat: "Sit in a seat and act as its operator", panels: "Show panels of its own", pictures: "Draw the mission in 3D and take the drones' pictures", "watch:state": "See the mission's drones and tasks",
+        seat: "Sit in a seat and act as its operator", panels: "Show panels of its own", maps: "Offer basemaps and overlays for the map", pictures: "Draw the mission in 3D and take the drones' pictures", "watch:state": "See the mission's drones and tasks",
         "watch:real": "See where real drones are", "watch:actions": "See the commands given to modules", "watch:events": "See what operators do on their pages"};
 
     /** One tick for each permission. ticked says which are on; changed, if given, is called with the new list. */
