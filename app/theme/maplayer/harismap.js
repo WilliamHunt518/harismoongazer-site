@@ -82,7 +82,11 @@
         });
     }
 
-    function abs(u) { return /^[a-z]+:\/\//i.test(u) || /^pmtiles:/.test(u) ? u : new URL(u, location.href).href; }
+    // A full address for a path on HARIS; URL() writes { } as %7B %7D, which would hide {z}/{x}/{y} from MapLibre
+    function abs(u) {
+        if (/^[a-z]+:\/\//i.test(u) || /^pmtiles:/.test(u)) return u;
+        return new URL(u, location.href).href.replace(/%7B/gi, "{").replace(/%7D/gi, "}");
+    }
     function srcUrl(b) {
         var u = b.url || "";
         if (/^pmtiles:\/\//.test(u)) return "pmtiles://" + abs(u.slice(10));

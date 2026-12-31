@@ -694,7 +694,27 @@
         this.__drawTiles();
         for (k in this.__markers) this.__markers[k].__place();
         for (k in this.__overlays) this.__overlays[k].__drawNow();
+        // With many lines open for editing their handles show only close in: when that changes, make or take them away
+        this.__syncHandles();
         for (k in this.__vectors) if (this.__vectors[k].__handles && this.__vectors[k].__handles.length) this.__vectors[k].__moveHandles();
+    };
+    // Whether editing handles are drawn: always with a few editable shapes; with more than 30 (a big swarm's allocation
+    // lines in Task Edit) only from zoom 18 (Google's), since hundreds of handles crowd the map and slow the page
+    Map.prototype.__syncHandles = function () {
+        var ok = this.__handlesShown();
+        if (ok === this.__handlesWereShown) return;
+        this.__handlesWereShown = ok;
+        for (var k in this.__vectors) if (this.__vectors[k].get("editable")) this.__vectors[k].__editHandles(true);
+    };
+    Map.prototype.__handlesShown = function () {
+        var now = Date.now();
+        if (this.__editCountAt == null || now - this.__editCountAt > 250) {
+            var n = 0;
+            for (var k in this.__vectors) if (this.__vectors[k].get("editable") && this.__vectors[k].get("visible") !== false) n++;
+            this.__editCount = n;
+            this.__editCountAt = now;
+        }
+        return this.__editCount <= 30 || this.getZoom() >= 18;
     };
 
     // Mouse: overlays drawn by the graphics card (shapes, ground overlays) take their own clicks first, as on Google
@@ -797,6 +817,12 @@
             layout: {"icon-image": ["get", "img"], "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true,
                 "icon-ignore-placement": true, "symbol-sort-key": ["get", "z"], "icon-anchor": "top-left", "icon-offset": ["get", "off"]},
             paint: {"icon-opacity": ["get", "op"]}});
+        // Their labels (MarkerWithLabel's) drawn by the graphics card too: labels that would overlap are left out, so a
+        // crowded swarm stays readable, and zooming in shows them all
+        if (!m.getLayer("gc-mark-labels")) m.addLayer({id: "gc-mark-labels", type: "symbol", source: "gc-marks", filter: ["!=", ["get", "t"], ""],
+            layout: {"text-field": ["get", "t"], "text-font": ["Noto Sans Medium"], "text-size": 11, "text-anchor": "top", "text-offset": [0, 0.9],
+                "text-allow-overlap": false, "text-optional": true, "text-padding": 1, "symbol-sort-key": ["-", 0, ["get", "z"]]},
+            paint: {"text-color": "#0d2a40", "text-halo-color": "rgba(255,255,255,0.92)", "text-halo-width": 1.6, "text-opacity": ["get", "op"]}});
         this.__gpuImages = {};
         this.__markGpu();
         if (!m.getLayer("gc-icons")) m.addLayer({id: "gc-icons", type: "symbol", source: "gc-icons",
@@ -830,6 +856,7 @@
     Map.prototype.__flushVectors = function () {
         if (!this.__ready) return;
         this.__vecDirty = false;
+        this.__syncHandles();
         var shapes = [], icons = [], m = this.__ml, iconsChanged = false;
         for (var k in this.__vectors) {
             var o = this.__vectors[k];
@@ -970,7 +997,7 @@
             var spec = mk.__iconSpec(), im = this.__gpuImage(spec);
             if (!im) continue;
             var ax = spec.ax != null ? spec.ax : im.w / 2, ay = spec.ay != null ? spec.ay : im.h;
-            feats.push({type: "Feature", properties: {mid: mk.__id, img: im.id, rot: num(mk.get("rotation"), 0), z: num(mk.get("zIndex"), 0),
+            feats.push({type: "Feature", properties: {mid: mk.__id, img: im.id, rot: num(mk.get("rotation"), 0), z: num(mk.get("zIndex"), 0), t: mk.__labelText(),
                 op: mk.get("opacity") != null ? num(mk.get("opacity"), 1) : 1, off: [-ax, -ay]},
                 geometry: {type: "Point", coordinates: [pos.lng(), pos.lat()]}});
         }
@@ -1061,7 +1088,9 @@
         var self = this, map = this.__on;
         (this.__handles || []).forEach(function (h) { h.remove(); });
         this.__handles = [];
+        this.__handlesHeld = false;
         if (!on || !(map instanceof Map) || !this.__handlePoints) return;
+        if (map.__ready && !map.__handlesShown()) { this.__handlesHeld = true; return; }
         map.__when(function () {
             self.__handlePoints().forEach(function (hp) {
                 var el = document.createElement("div");
@@ -1094,6 +1123,7 @@
         });
     };
     VectorOverlay.prototype.__moveHandles = function () {
+        if (this.__handlesHeld) return;
         var map = this.__on, hs = this.__handles || [], pts = this.__handlePoints ? this.__handlePoints() : [];
         if (!(map instanceof Map) || hs.length !== pts.length || this.__dragging) { if (!this.__dragging) this.__editHandles(true); else this.__repoint(pts); return; }
         this.__repoint(pts);
@@ -1415,6 +1445,36 @@
         if (typeof lab === "string") return lab || null;
         return lab && typeof lab === "object" && lab.text != null && !(lab instanceof OverlayView) ? lab : null;
     };
+    // The text of a MarkerWithLabel label, for drawing it with the graphics card ("" when it has none or it is hidden)
+    var labelTexts = {};
+    Marker.prototype.__labelText = function () {
+        var L = this.label;
+        if (!L || !L.labelDiv_ || this.get("labelVisible") === false) return "";
+        var c = this.get("labelContent");
+        if (c == null) return "";
+        if (typeof c !== "string") return String(c.textContent || "").trim();
+        if (c.indexOf("<") < 0 && c.indexOf("&") < 0) return c;
+        if (!(c in labelTexts)) { var d = document.createElement("div"); d.innerHTML = c; labelTexts[c] = (d.textContent || "").trim(); }
+        return labelTexts[c];
+    };
+    // While a marker is drawn by the graphics card its MarkerWithLabel label is too: the page element of the label is
+    // hidden and no longer moved with the marker (moving hundreds of them was much of a big swarm's cost)
+    Marker.prototype.__gpuLabel = function (gpu) {
+        var L = this.label, mk = this;
+        if (!L || !L.labelDiv_) return;
+        if (!L.__mgWrapped) {
+            L.__mgWrapped = true;
+            var setPosition = L.setPosition, draw = L.__mgDraw = L.draw;
+            L.setPosition = function () { if (mk.__onGpu) return; return setPosition.apply(this, arguments); };
+            L.draw = function () { if (mk.__onGpu) { mk.__gpuLabel(true); return; } return draw.apply(this, arguments); };
+        }
+        var hide = function (el) { if (el) el.style.display = "none"; };
+        if (gpu) { hide(L.labelDiv_); hide(L.eventDiv_); hide(L.crossDiv_); L.__mgHidden = true; }
+        else if (L.__mgHidden) {
+            L.__mgHidden = false;
+            try { if (L.getProjection && L.getProjection()) { L.__mgDraw.call(L); L.setVisible(); L.setPosition(); } } catch (e) { /* drawn next time */ }
+        }
+    };
     Marker.prototype.__iconSpec = function () {
         var icon = this.get("icon");
         if (!icon) return {url: window.HarisMap ? window.HarisMap.defaultMarker : "", w: 27, h: 43, ax: 13.5, ay: 43};
@@ -1431,7 +1491,9 @@
         if (!map) return;
         var gpu = !!map.__gpuOn && !this.__textLabel() && (function (sp) { return !sp.symbol && !sp.sprite && !!sp.url; })(this.__iconSpec());
         if (gpu || this.__onGpu) map.__markGpu();
+        var was = this.__onGpu;
         this.__onGpu = gpu;
+        if (gpu || was) this.__gpuLabel(gpu);
         if (gpu) { if (this.__el) this.__el.style.display = "none"; return; }
         var el = this.__el;
         if (!el) {

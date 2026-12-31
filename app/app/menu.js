@@ -109,7 +109,7 @@ function menuInit() {
 
     // ------ Map switch (Google / HARIS's own), the same choice as the Map button on a map ------
     var mapChoice = function () {
-        try { return window.localStorage.getItem("mg-map-engine") === "maplibre" ? "maplibre" : "google"; } catch (e) { return "google"; }
+        try { return window.localStorage.getItem("mg-map-engine") === "google" ? "google" : "maplibre"; } catch (e) { return "maplibre"; }
     };
     var showMap = function () {
         $(".mg-map-pick button").each(function () { $(this).attr("aria-pressed", String($(this).data("map") === mapChoice())); });

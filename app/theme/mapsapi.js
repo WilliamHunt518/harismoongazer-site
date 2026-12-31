@@ -1,5 +1,5 @@
-// Loads the page's map engine: Google's Maps JavaScript API (the default) or HARIS's own WebGL map (MapLibre, no Google, no
-// key), then theme/basemap.js. See theme/maplayer/README.md for how the engine is chosen.
+// Loads the page's map engine: HARIS's own WebGL map (MapLibre, no Google, no key; the default) or Google's Maps JavaScript
+// API, then theme/basemap.js. See theme/maplayer/README.md for how the engine is chosen.
 // Include it where the Maps <script> tag used to be, straight after setting window.HARIS_MAPS_KEY = "%HARIS_MAPS_KEY%",
 // with the API parameters (everything but the key) in data-params, then theme/basemap.js:
 //   <script src="theme/mapsapi.js" data-params="v=3.64&libraries=drawing,geometry,visualization"></script>
@@ -58,13 +58,14 @@
     // 2. the mission's own "map": {"engine": ...} (from the server)
     // 3. this browser's choice, made with the switch on the map (localStorage mg-map-engine)
     // 4. the computer's setting HARIS_MAP_ENGINE (from the server)
-    // 5. Google
-    var config = null;
+    // 5. HARIS's own map (Will, 31 Dec: the default; Google is one click away)
+    var config = null, configOk = false;
     try {
         var x = new XMLHttpRequest();
         x.open("GET", base + "maps/config?page=" + encodeURIComponent(location.pathname), false);   // synchronous, as the map script must be written now
         x.send();
         if (x.status === 200) config = JSON.parse(x.responseText);
+        configOk = !!config;
     } catch (e) { /* an older HARIS, or a page opened from files: Google, as before */ }
     config = config || {basemaps: [], overlays: []};
     function pick() {
@@ -79,7 +80,9 @@
         try { mine = window.localStorage.getItem("mg-map-engine") || ""; } catch (e) { /* storage blocked */ }
         if (mine === "google" || mine === "maplibre") return mine;
         if (config.engine === "maplibre" || config.engine === "google") return config.engine;
-        return "google";
+        // No HARIS answering (the website's recorded replays are plain files): Google's map, as before, since the
+        // street map of HARIS's own comes through HARIS
+        return configOk ? "maplibre" : "google";
     }
     var engine = pick();
     window.HarisMap = window.HarisMap || {};
